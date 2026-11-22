@@ -320,8 +320,8 @@ Obrazki z nieznanych stron internetowych – **nie** (zasada projektu).
 
 #### Automated
 
-- [ ] 2.1 Testy przechodzą: `node tests/run-tests.js`
-- [ ] 2.2 Zrzuty menu na komputerze i telefonie zgodne z makietą
+- [x] 2.1 Testy przechodzą: `node tests/run-tests.js` — 9231787
+- [x] 2.2 Zrzuty menu na komputerze i telefonie zgodne z makietą — 9231787
 
 #### Manual
 
