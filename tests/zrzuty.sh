@@ -33,7 +33,9 @@ fi
 # Edge bez okna nie umie zrobić okna węższego niż ~500 px, więc telefon udajemy ramką)
 shot() {
   local name="$1" size="$2" query="$3" page="${4:-index.html}"
-  "$EDGE" --headless=new --disable-gpu --hide-scrollbars --window-size="$size" \
+  # --force-prefers-reduced-motion = "ogranicz ruch": bez animacji, więc zrzut nie łapie
+  # ekranu w połowie pojawiania się (wtedy wszystko byłoby blade)
+  "$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-prefers-reduced-motion --window-size="$size" \
     --virtual-time-budget=5000 --screenshot="$OUT/$name.png" \
     "file:///$ROOT/$page?$query" >/dev/null 2>&1
   echo "  $OUT/$name.png"
@@ -45,13 +47,17 @@ echo "Robię zrzuty ekranu..."
 shot komputer-tytul    1280,800 "ekran=tytul"
 shot komputer-single   1280,800 "ekran=single"
 shot komputer-edytor   1280,800 "ekran=edytor"
+shot komputer-edytor-8 1280,800 "ekran=edytor&gracze=8"
 shot komputer-bot      1280,800 "ekran=bot"
 shot komputer-gra      1280,800 "ekran=gra"
 shot komputer-baner    1280,800 "ekran=gra&baner=1"
 shot komputer-gra-duza 1280,800 "ekran=gra-bot&plansza=duza"
 
 # Telefon (390×844 - typowy telefon trzymany pionowo)
-shot telefon-tytul     390,844  "ekran=tytul"   tests/telefon.html
-shot telefon-gra       390,844  "ekran=gra-bot" tests/telefon.html
+shot telefon-tytul     390,844  "ekran=tytul"            tests/telefon.html
+shot telefon-single    390,844  "ekran=single"           tests/telefon.html
+shot telefon-bot       390,844  "ekran=bot"              tests/telefon.html
+shot telefon-edytor-8  390,844  "ekran=edytor&gracze=8"  tests/telefon.html
+shot telefon-gra       390,844  "ekran=gra-bot"          tests/telefon.html
 
 echo "Gotowe: $OUT"

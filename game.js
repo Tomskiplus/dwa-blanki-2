@@ -6,19 +6,15 @@
 // --- Ustawienia (skrzynie z wartościami - zmieniaj śmiało!) ---
 
 const GRID = 20;            // rozmiar jednej kratki na kartce (w pikselach)
-const BLOCK = 60;           // rozmiar jednego kwadratu w kształtach (= 3 kratki)
 const LINE_WIDTH = 4;       // grubość czarnych linii
-const BLOCK_COLOR = "#ffffff";        // kolor wypełnienia kształtów
 const HOVER_COLOR = "#ffe066";        // kolor ramki wybranej jednostki na planszy
-const SELECTED_COLOR = "#dcebff";     // kolor wybranego przycisku (np. rozmiar planszy)
-const FLOAT_AMOUNT = 4;     // jak mocno kształty "pływają" w górę i w dół (0 = stoją)
+const SELECTED_COLOR = "#dcebff";     // kolor wybranego przycisku (np. zakładka BUDYNKI)
 
 // Nowy wygląd (kolory jak w makiecie context/design/propozycja-ui.html)
 const INK_COLOR = "#17171c";          // czarny "długopis" - ramki i napisy
-const ACCENT_COLOR = "#ffd23f";       // żółty: przycisk pod myszką i ważne przyciski (START)
+const ACCENT_COLOR = "#ffd23f";       // żółty: przycisk pod myszką i ważne przyciski (KONIEC TURY)
 const ACCENT_HOVER_COLOR = "#ffc21a"; // ważny przycisk pod myszką - trochę ciemniejszy żółty
 const TITLE_SHADOW_COLOR = "#a9c1dc"; // niebieski cień pod wielkimi napisami
-const DECOR_COLOR_KEEP = 0.75;        // ile koloru gracza mają ozdoby na tytule (1 = pełny kolor)
 
 // Czcionki (pliki są w assets/fonts/, podpięte w style.css).
 // Na końcu każdej listy jest czcionka "zapasowa", gdyby plik się nie wczytał.
@@ -53,7 +49,8 @@ let message = "";                // napis pokazywany po kliknięciu
 let time = 0;                    // licznik czasu do animacji
 
 // Na którym ekranie jesteśmy: "title", "singleMenu", "editorSetup", "botSetup", "game", "victory",
-// a w grze przez internet (online.js) także "multiMenu", "searching" i "onlineEnd"
+// a w grze przez internet (online.js) także "multiMenu", "searching" i "onlineEnd".
+// Pierwsze cztery to strona HTML (ui-menu.js), reszta jest rysowana na canvasie.
 let currentScreen = "title";
 
 // Ustawienia wybrane w edytorze
@@ -74,21 +71,6 @@ const botSetup = {
 // Gra z botem: null = nie (EDYTOR albo gra przez internet),
 // albo { humanSlot: 0, botSlot: 1, mode } - gracz 0 to ty, gracz 1 to bot
 let vsBot = null;
-
-// Wiersze wyboru kraju na ekranie EDYTOR: 2 kolumny po 4 graczy
-const COUNTRY_ROW_TOP = 140;
-const COUNTRY_ROW_STEP = 44;
-
-// Gdzie stoi wiersz gracza "index" (lewy górny róg)
-function countryRowPos(index) {
-  const column = index < 4 ? 0 : 1;
-  return { x: column === 0 ? 60 : 420, y: COUNTRY_ROW_TOP + (index % 4) * COUNTRY_ROW_STEP };
-}
-
-// Wiersze wyboru kraju na ekranie 1 VS BOT: "Ty" i "Bot", jeden pod drugim na środku
-function botCountryRowPos(index) {
-  return { x: 236, y: 100 + index * 48 };
-}
 
 // Zmienia kraj gracza "index" w liście "countries" o krok w lewo (-1) albo w prawo (+1);
 // po ostatnim jest znowu pierwszy
@@ -128,6 +110,7 @@ function goToScreen(screenName) {
     clearChat();          // czat jest tylko w grze (chat.js)
     boardDesign = null;   // tło z kodu trwa do końca gry (designs.js)
   }
+  showHtmlScreen(screenName);   // ui-menu.js: pokaż stronę HTML albo canvas
 }
 
 // =====================================================
@@ -157,62 +140,6 @@ function drawPaper() {
     ctx.lineTo(canvas.width, y);
     ctx.stroke();
   }
-}
-
-// =====================================================
-//  OZDOBY - jednostki i wieża na ekranie tytułowym
-// =====================================================
-
-// Rysuje jeden prostokąt z czarną ramką (nasz podstawowy klocek LEGO)
-function drawBlock(x, y, w, h) {
-  ctx.fillStyle = BLOCK_COLOR;
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = LINE_WIDTH;
-  ctx.strokeRect(x, y, w, h);
-}
-
-// Ozdoba = prawdziwa jednostka z gry (ten sam rysunek co na planszy, z drawings.js).
-// x, y = lewy górny róg, tilt = lekkie przechylenie (w radianach), countryIndex = numer kraju.
-// Zmienisz rysunek jednostki w drawings.js - ozdoba zmieni się sama.
-function drawDecorUnit(unitKey, x, y, tilt, countryIndex) {
-  const type = UNIT_TYPES[unitKey];
-  const draw = UNIT_DRAWINGS[unitKey];
-  if (!type || !draw) return;  // ktoś zmienił nazwę jednostki - po prostu nie rysujemy
-
-  // Wymiary jednostki w kratkach, żeby obrócić ją wokół jej środka
-  const width = Math.max(...type.shape.map(([cx]) => cx)) + 1;
-  const height = Math.max(...type.shape.map(([, cy]) => cy)) + 1;
-  const centerX = x + width * BLOCK / 2;
-  const centerY = y + height * BLOCK / 2;
-
-  ctx.save();
-  ctx.translate(centerX, centerY);
-  ctx.rotate(tilt);
-  ctx.translate(-centerX, -centerY);
-  const color = lightColor(COUNTRIES[countryIndex].color, DECOR_COLOR_KEEP);
-  drawPictureAt(type.shape, draw, x, y, BLOCK, 0, color);
-  ctx.restore();
-}
-
-// Kształt wieży: kwadrat stojący na wysokim prostokącie
-function drawTower(x, y) {
-  drawBlock(x, y, BLOCK, BLOCK);              // kwadrat na górze
-  drawBlock(x, y + BLOCK, BLOCK, 2 * BLOCK);  // prostokąt (2 kwadraty wysokości)
-}
-
-// Zwraca przesunięcie w górę/dół do "pływania".
-// Math.sin daje liczby od -1 do 1, które płynnie się zmieniają - jak fala.
-function floatOffset(delay) {
-  return Math.sin(time * 0.03 + delay) * FLOAT_AMOUNT;
-}
-
-// Rysuje wszystkie ozdoby w ich miejscach:
-// słoń bojowy w twoim kolorze, elitarny wojownik orłów w kolorze bota (z ekranu 1 VS BOT) i wieża
-function drawDecorations() {
-  drawDecorUnit("slon", 40, 380 + floatOffset(0), -0.07, botSetup.countries[0]);
-  drawDecorUnit("eWojownikOrlow", 280, 460 + floatOffset(2), -0.05, botSetup.countries[1]);
-  drawTower(700, 380 + floatOffset(4));
 }
 
 // =====================================================
@@ -250,53 +177,6 @@ function drawBigTitle(text, y, size) {
   ctx.fillStyle = TITLE_SHADOW_COLOR;
   ctx.fillText(text, canvas.width / 2 + shadow, y + shadow);
   ctx.fillStyle = INK_COLOR;
-  ctx.fillText(text, canvas.width / 2, y);
-}
-
-// Logo na ekranie tytułowym: "DWA BLANKI" i żółta, przechylona plakietka "II" (jak w makiecie)
-function drawLogo(y, size) {
-  const word = "DWA BLANKI";
-  const badgeText = "II";
-  const badgeSize = Math.round(size * 0.78);
-  const gap = Math.round(size * 0.25);
-
-  // Mierzymy obie części, żeby całe logo stało na środku
-  ctx.font = fontFor(size, "title");
-  const wordWidth = ctx.measureText(word).width;
-  ctx.font = fontFor(badgeSize, "title");
-  const badgeWidth = ctx.measureText(badgeText).width + badgeSize * 0.5;
-  const left = (canvas.width - (wordWidth + gap + badgeWidth)) / 2;
-
-  // 1. Napis z niebieskim cieniem
-  ctx.font = fontFor(size, "title");
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  const shadow = Math.round(size * 0.06);
-  ctx.fillStyle = TITLE_SHADOW_COLOR;
-  ctx.fillText(word, left + shadow, y + shadow);
-  ctx.fillStyle = INK_COLOR;
-  ctx.fillText(word, left, y);
-
-  // 2. Plakietka "II" - przechylona o -7 stopni wokół swojego środka
-  const badgeHeight = badgeSize * 1.15;
-  const badgeX = left + wordWidth + gap;
-  ctx.save();
-  ctx.translate(badgeX + badgeWidth / 2, y);
-  ctx.rotate(-7 * Math.PI / 180);
-  drawChunkyBox(-badgeWidth / 2, -badgeHeight / 2, badgeWidth, badgeHeight, 12, 5, ACCENT_COLOR);
-  ctx.font = fontFor(badgeSize, "title");
-  ctx.textAlign = "center";
-  ctx.fillStyle = INK_COLOR;
-  ctx.fillText(badgeText, 0, badgeSize * 0.06);
-  ctx.restore();
-}
-
-// Dopisek "ręcznie" pod logo
-function drawTagline(text, y) {
-  ctx.font = fontFor(30, "hand");
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#5d6070";
   ctx.fillText(text, canvas.width / 2, y);
 }
 
@@ -373,101 +253,11 @@ function drawMessage(y) {
 }
 
 // =====================================================
-//  PRZYCISKI KAŻDEGO EKRANU
+//  PRZYCISKI EKRANÓW NA CANVASIE (gra, zwycięstwo, online)
 //  Każdy przycisk: napis, pozycja (x, y), rozmiar (w, h)
 //  i onClick - co się dzieje po kliknięciu.
+//  Przyciski menu (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) są w HTML - patrz ui-menu.js.
 // =====================================================
-
-function getTitleButtons() {
-  return [
-    { label: "SINGLEPLAYER", x: 260, y: 200, w: 280, h: 60,
-      onClick: () => goToScreen("singleMenu") },
-    // Gra przez internet - ekrany są w online.js
-    { label: "MULTIPLAYER", x: 260, y: 280, w: 280, h: 60,
-      onClick: openMultiplayer },
-  ];
-}
-
-function getSingleMenuButtons() {
-  return [
-    { label: "1 VS BOT", x: 260, y: 200, w: 280, h: 60,
-      onClick: () => goToScreen("botSetup") },
-    { label: "EDYTOR", x: 260, y: 280, w: 280, h: 60,
-      onClick: () => goToScreen("editorSetup") },
-    { label: "WSTECZ", x: 20, y: 530, w: 160, h: 50, fontSize: 22,
-      onClick: () => goToScreen("title") },
-  ];
-}
-
-function getEditorSetupButtons() {
-  const buttons = [
-    // Mniej graczy (ale nie mniej niż MIN_PLAYERS)
-    { label: "−", x: 390, y: 84, w: 42, h: 42, fontSize: 28,
-      onClick: () => { setup.playerCount = Math.max(MIN_PLAYERS, setup.playerCount - 1); } },
-    // Więcej graczy (ale nie więcej niż MAX_PLAYERS)
-    { label: "+", x: 490, y: 84, w: 42, h: 42, fontSize: 28,
-      onClick: () => { setup.playerCount = Math.min(MAX_PLAYERS, setup.playerCount + 1); } },
-    { label: "START", x: 260, y: 450, w: 280, h: 60, primary: true,
-      onClick: startGame },
-    { label: "WSTECZ", x: 20, y: 530, w: 160, h: 50, fontSize: 22,
-      onClick: () => goToScreen("singleMenu") },
-  ];
-
-  buttons.push(...getSizeButtons(setup, 360));
-
-  // Strzałki ◀ ▶ przy każdym graczu - zmieniają jego kraj
-  for (let i = 0; i < setup.playerCount; i++) {
-    buttons.push(...getCountryArrows(setup.countries, i, countryRowPos(i)));
-  }
-
-  return buttons;
-}
-
-// Po jednym przycisku dla każdego rozmiaru planszy (pętla po BOARD_SIZES z data.js).
-// settings = ustawienia ekranu (setup albo botSetup), y = wysokość przycisków
-function getSizeButtons(settings, y) {
-  return Object.keys(BOARD_SIZES).map((key, index) => {
-    const size = BOARD_SIZES[key];
-    return {
-      label: size.name + " " + size.cols + "×" + size.rows,
-      x: 115 + index * 195, y: y, w: 180, h: 50, fontSize: 18,
-      selected: settings.sizeKey === key,
-      onClick: () => { settings.sizeKey = key; },
-    };
-  });
-}
-
-// Strzałki ◀ ▶ zmieniające kraj gracza "index" (wiersz stoi w miejscu "pos")
-function getCountryArrows(countries, index, pos) {
-  return [
-    { label: "◀", x: pos.x + 110, y: pos.y, w: 34, h: 34, fontSize: 16,
-      onClick: () => changeCountry(countries, index, -1) },
-    { label: "▶", x: pos.x + 294, y: pos.y, w: 34, h: 34, fontSize: 16,
-      onClick: () => changeCountry(countries, index, 1) },
-  ];
-}
-
-// Przyciski ekranu 1 VS BOT: kraje, tryb bota, plansza, START i WSTECZ
-function getBotSetupButtons() {
-  const buttons = [
-    { label: "OFENSYWNY", x: 205, y: 236, w: 185, h: 46, fontSize: 20,
-      selected: botSetup.mode === "offensive",
-      onClick: () => { botSetup.mode = "offensive"; } },
-    { label: "DEFENSYWNY", x: 410, y: 236, w: 185, h: 46, fontSize: 20,
-      selected: botSetup.mode === "defensive",
-      onClick: () => { botSetup.mode = "defensive"; } },
-    { label: "START", x: 260, y: 455, w: 280, h: 60, primary: true,
-      onClick: startBotGame },
-    { label: "WSTECZ", x: 20, y: 530, w: 160, h: 50, fontSize: 22,
-      onClick: () => goToScreen("singleMenu") },
-  ];
-  buttons.push(...getSizeButtons(botSetup, 375));
-  // Strzałki krajów: wiersz 0 = ty, wiersz 1 = bot
-  for (let i = 0; i < 2; i++) {
-    buttons.push(...getCountryArrows(botSetup.countries, i, botCountryRowPos(i)));
-  }
-  return buttons;
-}
 
 function getGameButtons() {
   // Gdy widać baner zmiany tury, przyciski są "zasłonięte"
@@ -603,10 +393,6 @@ function getVictoryButtons() {
 
 // Zwraca przyciski ekranu, na którym teraz jesteśmy
 function getButtons() {
-  if (currentScreen === "title") return getTitleButtons();
-  if (currentScreen === "singleMenu") return getSingleMenuButtons();
-  if (currentScreen === "editorSetup") return getEditorSetupButtons();
-  if (currentScreen === "botSetup") return getBotSetupButtons();
   if (currentScreen === "game") return getGameButtons();
   if (currentScreen === "victory") return getVictoryButtons();
   if (currentScreen === "multiMenu") return getMultiMenuButtons();   // online.js
@@ -615,81 +401,10 @@ function getButtons() {
   return [];
 }
 
-// =====================================================
-//  EKRANY MENU
-// =====================================================
-
-function drawTitleScreen() {
-  drawPaper();        // 1. czysta kartka
-  drawDecorations();  // 2. ozdoby: słoń, wojownik orłów i wieża
-  drawLogo(92, 64);   // 3. logo "DWA BLANKI II"
-  drawTagline("strategia prosto z zeszytu w kratkę", 158);
-  getButtons().forEach(drawButton);       // 4. przyciski
-  drawMessage(375);   // 5. komunikat po kliknięciu
-}
-
-function drawSingleMenuScreen() {
-  drawPaper();
-  drawBigTitle("SINGLEPLAYER", 100, 56);
-  getButtons().forEach(drawButton);
-  drawMessage(390);
-}
-
-function drawEditorSetupScreen() {
-  drawPaper();
-  drawBigTitle("EDYTOR", 50, 46);
-
-  // Liczba graczy: napis, a obok przyciski − i + z liczbą pomiędzy
-  drawText("Liczba graczy:", 290, 105, 24, "#000000");
-  drawText(String(setup.playerCount), 461, 105, 32, "#000000");
-
-  // Wiersz dla każdego gracza: kwadracik w kolorze kraju, "Gracz N", ◀ nazwa kraju ▶
-  for (let i = 0; i < setup.playerCount; i++) {
-    drawCountryRow(countryRowPos(i), "Gracz " + (i + 1), setup.countries[i]);
-  }
-
-  // Rozmiar planszy
-  drawText("Plansza", canvas.width / 2, 340, 24, "#000000");
-
-  getButtons().forEach(drawButton);
-}
-
-// Jeden wiersz wyboru kraju: kwadracik w kolorze kraju, podpis (np. "Gracz 1") i nazwa kraju
-// (strzałki ◀ ▶ to przyciski - rysuje je drawButton)
-function drawCountryRow(pos, label, countryIndex) {
-  const country = COUNTRIES[countryIndex];
-  ctx.fillStyle = country.color;
-  ctx.fillRect(pos.x, pos.y + 5, 24, 24);
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(pos.x, pos.y + 5, 24, 24);
-  drawText(label, pos.x + 32, pos.y + 17, 16, "#000000", "left");
-  // Długie nazwy (np. "Ciemnopomarańczowy") pomniejszamy, żeby zmieściły się między strzałkami
-  // (126 = miejsce między strzałkami z małym odstępem z obu stron)
-  const nameSize = fitFont(country.name, 14, "ui", 126, 8);
-  drawText(country.name, pos.x + 219, pos.y + 17, nameSize, "#000000");
-}
-
-// Krótki opis, jak gra bot w danym trybie
+// Krótki opis, jak gra bot w danym trybie (pokazuje go ekran 1 VS BOT w ui-menu.js)
 function botModeInfo(mode) {
   if (mode === "offensive") return "Zbiera " + BOT_ARMY_TO_ATTACK + " wojaków i rusza do ataku.";
   return "Broni bazy. Walczy, gdy podejdziesz na " + BOT_DEFEND_RADIUS + " pól.";
-}
-
-function drawBotSetupScreen() {
-  drawPaper();
-  drawBigTitle("1 VS BOT", 50, 46);
-
-  drawCountryRow(botCountryRowPos(0), "Ty", botSetup.countries[0]);
-  drawCountryRow(botCountryRowPos(1), "Bot", botSetup.countries[1]);
-
-  // Tryb bota: przyciski OFENSYWNY / DEFENSYWNY i opis pod nimi
-  drawText("Tryb bota", canvas.width / 2, 220, 24, "#000000");
-  drawText(botModeInfo(botSetup.mode), canvas.width / 2, 305, 16, "#555555");
-
-  drawText("Plansza", canvas.width / 2, 355, 24, "#000000");
-
-  getButtons().forEach(drawButton);
 }
 
 // =====================================================
@@ -1410,12 +1125,12 @@ function drawPicture(shape, draw, cells, rotation, fillColor) {
   const minX = Math.min(...cells.map(c => c.x));
   const minY = Math.min(...cells.map(c => c.y));
   const corner = cellToPixel(minX, minY);
-  drawPictureAt(shape, draw, corner.x, corner.y, board.cell, rotation, fillColor);
+  drawPictureAt(ctx, shape, draw, corner.x, corner.y, board.cell, rotation, fillColor);
 }
 
-// To samo, ale w dowolnym miejscu canvasu (x, y = lewy górny róg, s = rozmiar kratki).
-// Używa tego plansza (drawPicture) i ozdoby na ekranie tytułowym (drawDecorUnit).
-function drawPictureAt(shape, draw, x, y, s, rotation, fillColor) {
+// To samo, ale dowolnym pędzlem i w dowolnym miejscu (x, y = lewy górny róg, s = rozmiar kratki).
+// pen = pędzel (ctx) canvasu, na którym rysujemy - planszy albo np. małej ozdoby w menu (ui-menu.js).
+function drawPictureAt(pen, shape, draw, x, y, s, rotation, fillColor) {
   // Wymiary kształtu przed obrotem (w kratkach)
   const width = Math.max(...shape.map(([cx]) => cx)) + 1;
   const height = Math.max(...shape.map(([, cy]) => cy)) + 1;
@@ -1425,16 +1140,16 @@ function drawPictureAt(shape, draw, x, y, s, rotation, fillColor) {
   const shifts = [[0, 0], [height, 0], [width, height], [0, width]];
   const [shiftX, shiftY] = shifts[rotation];
 
-  ctx.save();  // zapamiętujemy ustawienia pędzla, żeby potem je przywrócić
-  ctx.translate(x + shiftX * s, y + shiftY * s);
-  ctx.rotate(rotation * Math.PI / 2);
-  ctx.strokeStyle = "#1a1a1a";                       // czarny "długopis"
-  ctx.fillStyle = fillColor || "rgba(0, 0, 0, 0)";  // kolor środka rysunku (albo przezroczysty)
-  ctx.lineWidth = Math.max(1.5, s * 0.08);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  draw(ctx, s);
-  ctx.restore(); // przywracamy pędzel (bez przesunięcia i obrotu)
+  pen.save();  // zapamiętujemy ustawienia pędzla, żeby potem je przywrócić
+  pen.translate(x + shiftX * s, y + shiftY * s);
+  pen.rotate(rotation * Math.PI / 2);
+  pen.strokeStyle = "#1a1a1a";                       // czarny "długopis"
+  pen.fillStyle = fillColor || "rgba(0, 0, 0, 0)";  // kolor środka rysunku (albo przezroczysty)
+  pen.lineWidth = Math.max(1.5, s * 0.08);
+  pen.lineCap = "round";
+  pen.lineJoin = "round";
+  draw(pen, s);
+  pen.restore(); // przywracamy pędzel (bez przesunięcia i obrotu)
 }
 
 // Pasek życia nad obiektem - rysujemy go tylko, gdy obiekt jest ranny
@@ -2097,12 +1812,9 @@ document.addEventListener("keydown", function (event) {
 function gameLoop() {
   time++;
 
-  // Rysujemy ekran, na którym teraz jesteśmy
-  if (currentScreen === "title") drawTitleScreen();
-  else if (currentScreen === "singleMenu") drawSingleMenuScreen();
-  else if (currentScreen === "editorSetup") drawEditorSetupScreen();
-  else if (currentScreen === "botSetup") drawBotSetupScreen();
-  else if (currentScreen === "game") {
+  // Rysujemy ekran, na którym teraz jesteśmy.
+  // Ekranów menu (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) nie rysujemy - to strona HTML (ui-menu.js).
+  if (currentScreen === "game") {
     runBotStep();      // w turze bota: co pół sekundy jeden krok bota
     drawGameScreen();
   }
@@ -2132,7 +1844,7 @@ function loadFonts() {
 // Zrzuty ekranu: adres z "?ekran=..." od razu otwiera wybrany ekran (używa tego tests/zrzuty.sh).
 // Zwykła gra (adres bez "?") działa jak zawsze. Przykład: index.html?ekran=gra-bot&plansza=duza
 //   ekran = single, edytor, bot, gra (EDYTOR, 2 graczy), gra-bot (1 VS BOT)
-//   plansza = mala, srednia, duza;  baner=1 = zostaw baner "Tura gracza"
+//   plansza = mala, srednia, duza;  gracze = 2-8 (EDYTOR);  baner=1 = zostaw baner "Tura gracza"
 function openScreenFromAddress() {
   const params = new URLSearchParams(window.location.search);
   const screen = params.get("ekran");
@@ -2141,6 +1853,8 @@ function openScreenFromAddress() {
     setup.sizeKey = size;
     botSetup.sizeKey = size;
   }
+  const players = Number(params.get("gracze"));
+  if (players >= MIN_PLAYERS && players <= MAX_PLAYERS) setup.playerCount = players;
 
   if (screen === "single") goToScreen("singleMenu");
   else if (screen === "edytor") goToScreen("editorSetup");
