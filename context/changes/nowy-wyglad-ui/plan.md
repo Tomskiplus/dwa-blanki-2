@@ -73,7 +73,7 @@ list co dziś (`getBuildingMenu(building)` zwraca już `label`, `onClick`, `hint
 
 | # | Decyzja | Kiedy | Propozycja |
 |---|---|---|---|
-| D1 | Czcionki: pobrać raz pliki `.woff2` Bungee, Rubik, Caveat (licencja SIL OFL – wolno dołączyć do gry) z Google Fonts do `assets/fonts/` | przed Fazą 1 | Tak – gra nie zależy wtedy od internetu i nie łączy się z Google przy każdym uruchomieniu |
+| D1 | Czcionki: pobrać raz pliki `.woff2` Bungee, Rubik, Caveat (licencja SIL OFL – wolno dołączyć do gry) z Google Fonts do `assets/fonts/` | przed Fazą 1 | ✅ TATA: tak (2026-11-22) – pliki w `assets/fonts/` |
 | D2 | Skąd biorą się ilustracje (patrz Faza 5) | przed Fazą 5 | Patrz „Źródło ilustracji” |
 | D3 | Ulepszone wersje jednostek (np. piechur ulepszony): osobny obrazek czy obrazek podstawowy + znaczek „UL” | przed Fazą 5 | Znaczek „UL” na start (o 12 obrazków mniej), osobne obrazki później |
 
@@ -308,8 +308,8 @@ Obrazki z nieznanych stron internetowych – **nie** (zasada projektu).
 
 #### Automated
 
-- [ ] 1.1 Testy przechodzą: `node tests/run-tests.js`
-- [ ] 1.2 Zrzuty ekranu tytułu, 1 VS BOT i gry: nowe czcionki widoczne, nic nie wychodzi poza przyciski
+- [x] 1.1 Testy przechodzą: `node tests/run-tests.js` — 11d7f3d
+- [x] 1.2 Zrzuty ekranu tytułu, 1 VS BOT i gry: nowe czcionki widoczne, nic nie wychodzi poza przyciski — 11d7f3d
 
 #### Manual
 

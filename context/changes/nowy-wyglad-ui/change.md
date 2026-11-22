@@ -1,7 +1,7 @@
 ---
 change_id: nowy-wyglad-ui
 title: Nowy wygląd – menu, panel gry, telefon i ilustracje jednostek
-status: planned
+status: implementing
 created: 2026-11-22
 updated: 2026-11-22
 archived_at: null
@@ -27,5 +27,7 @@ Makieta (wzór, do którego dążymy): `context/design/propozycja-ui.html`
   narysowane rysunkami z gry; trzecia ozdoba (wieża) na razie zostaje.
 - Ilustracje z makiety były za proste – **przygotowanie ilustracji to osobna faza planu**.
 - Plan pisany tak, żeby autor gry mógł dalej prowadzić tę rozmowę z Claude.
+
+- D1 (czcionki): TATA zgodził się pobrać pliki do `assets/fonts/` (2026-11-22).
 
 Plan: `plan.md` (w tym folderze).
