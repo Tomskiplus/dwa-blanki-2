@@ -285,7 +285,7 @@ function drawChat() {
     return;
   }
 
-  ctx.font = "bold 14px Arial, sans-serif";
+  ctx.font = fontFor(14, "ui");
   // Jak szeroka ma być karteczka? Tak jak najdłuższa linijka
   let width = 0;
   for (const line of lines) {
@@ -303,7 +303,7 @@ function drawChat() {
     // Najpierw podpis w kolorze gracza (z ciemnym obrysem - żeby np. żółty był czytelny),
     // zaraz za nim tekst na czarno
     if (label !== "") {
-      ctx.font = "bold 14px Arial, sans-serif";
+      ctx.font = fontFor(14, "ui");
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       ctx.strokeStyle = "#333333";
@@ -312,7 +312,7 @@ function drawChat() {
       ctx.strokeText(label, 18, y);
     }
     drawText(label, 18, y, 14, line.color, "left");
-    ctx.font = "bold 14px Arial, sans-serif";
+    ctx.font = fontFor(14, "ui");
     const labelWidth = ctx.measureText(label).width;
     drawText(line.text, 18 + labelWidth, y, 14, line.name === "" ? line.color : "#000000", "left");
   });

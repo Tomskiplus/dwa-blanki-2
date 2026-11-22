@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>DWA BLANKI II - podgląd telefonu</title>
+  <style>
+    /* Strona-ramka: pokazuje grę w okienku wielkości telefonu (390×844).
+       Po co? Przeglądarka bez okna (tests/zrzuty.sh) nie umie zrobić okna węższego niż ~500 px,
+       a tu "telefon" to po prostu ramka (iframe) o dokładnej szerokości. Działa też zwykłe otwarcie. */
+    body { margin: 0; background: #111; }
+    iframe { display: block; width: 390px; height: 844px; border: 0; }
+  </style>
+</head>
+<body>
+  <iframe id="phone" title="Gra na telefonie"></iframe>
+  <script>
+    // Parametry z adresu ramki (np. ?ekran=gra-bot) przekazujemy dalej do gry
+    document.getElementById("phone").src = "../index.html" + window.location.search;
+  </script>
+</body>
+</html>

@@ -42,3 +42,8 @@ Gracze grają po kolei przy jednym komputerze.
 3. Albo otwórz `index.html` w przeglądarce.
 
 Testy zasad: `node tests/run-tests.js`
+Zrzuty ekranu (wygląd): `bash tests/zrzuty.sh`
+
+## Czcionki
+
+Bungee, Rubik i Caveat – licencja SIL Open Font License 1.1 (pliki i licencje w `assets/fonts/`).

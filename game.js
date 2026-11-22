@@ -9,9 +9,25 @@ const GRID = 20;            // rozmiar jednej kratki na kartce (w pikselach)
 const BLOCK = 60;           // rozmiar jednego kwadratu w kształtach (= 3 kratki)
 const LINE_WIDTH = 4;       // grubość czarnych linii
 const BLOCK_COLOR = "#ffffff";        // kolor wypełnienia kształtów
-const HOVER_COLOR = "#ffe066";        // kolor przycisku po najechaniu myszką
-const SELECTED_COLOR = "#bfe3ff";     // kolor wybranego przycisku (np. rozmiar planszy)
+const HOVER_COLOR = "#ffe066";        // kolor ramki wybranej jednostki na planszy
+const SELECTED_COLOR = "#dcebff";     // kolor wybranego przycisku (np. rozmiar planszy)
 const FLOAT_AMOUNT = 4;     // jak mocno kształty "pływają" w górę i w dół (0 = stoją)
+
+// Nowy wygląd (kolory jak w makiecie context/design/propozycja-ui.html)
+const INK_COLOR = "#17171c";          // czarny "długopis" - ramki i napisy
+const ACCENT_COLOR = "#ffd23f";       // żółty: przycisk pod myszką i ważne przyciski (START)
+const ACCENT_HOVER_COLOR = "#ffc21a"; // ważny przycisk pod myszką - trochę ciemniejszy żółty
+const TITLE_SHADOW_COLOR = "#a9c1dc"; // niebieski cień pod wielkimi napisami
+const DECOR_COLOR_KEEP = 0.75;        // ile koloru gracza mają ozdoby na tytule (1 = pełny kolor)
+
+// Czcionki (pliki są w assets/fonts/, podpięte w style.css).
+// Na końcu każdej listy jest czcionka "zapasowa", gdyby plik się nie wczytał.
+const FONTS = {
+  title: "Bungee, 'Arial Black', sans-serif",     // wielkie tytuły
+  ui: "Rubik, 'Segoe UI', Arial, sans-serif",      // napisy i przyciski
+  hand: "Caveat, 'Comic Sans MS', cursive",        // dopiski "pisane ręcznie"
+};
+const FONT_WAIT_MS = 1500;  // najdłużej tyle czekamy na czcionki przed startem gry
 
 const RECRUIT_TOP = 192;    // gdzie w panelu zaczyna się lista jednostek budynku
 const RECRUIT_STEP = 28;    // odstęp między przyciskami jednostek (8 jednostek musi się zmieścić)
@@ -120,10 +136,10 @@ function goToScreen(screenName) {
 
 // Rysuje tło jak w zeszycie w kratkę
 function drawPaper() {
-  ctx.fillStyle = "#fdfdf8";
+  ctx.fillStyle = "#fbfaf4";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.strokeStyle = "#d6e4f0";
+  ctx.strokeStyle = "rgba(61, 123, 253, 0.13)";  // jasnoniebieska kratka (prześwituje przez nią kartka)
   ctx.lineWidth = 1;
 
   // Linie pionowe - pętla idzie co jedną kratkę
@@ -144,7 +160,7 @@ function drawPaper() {
 }
 
 // =====================================================
-//  KLOCKI - ozdobne kształty z ekranu tytułowego
+//  OZDOBY - jednostki i wieża na ekranie tytułowym
 // =====================================================
 
 // Rysuje jeden prostokąt z czarną ramką (nasz podstawowy klocek LEGO)
@@ -156,61 +172,30 @@ function drawBlock(x, y, w, h) {
   ctx.strokeRect(x, y, w, h);
 }
 
-// Kształt 1: grupa 7 kwadratów (1 na górze, pod spodem 2 rzędy po 3)
-function drawSquareGroup(x, y) {
-  // Kwadrat na samej górze - w środkowej kolumnie
-  drawBlock(x + BLOCK, y, BLOCK, BLOCK);
+// Ozdoba = prawdziwa jednostka z gry (ten sam rysunek co na planszy, z drawings.js).
+// x, y = lewy górny róg, tilt = lekkie przechylenie (w radianach), countryIndex = numer kraju.
+// Zmienisz rysunek jednostki w drawings.js - ozdoba zmieni się sama.
+function drawDecorUnit(unitKey, x, y, tilt, countryIndex) {
+  const type = UNIT_TYPES[unitKey];
+  const draw = UNIT_DRAWINGS[unitKey];
+  if (!type || !draw) return;  // ktoś zmienił nazwę jednostki - po prostu nie rysujemy
 
-  // Dwa rzędy po 3 kwadraty
-  for (let row = 1; row <= 2; row++) {
-    for (let col = 0; col < 3; col++) {
-      drawBlock(x + col * BLOCK, y + row * BLOCK, BLOCK, BLOCK);
-    }
-  }
+  // Wymiary jednostki w kratkach, żeby obrócić ją wokół jej środka
+  const width = Math.max(...type.shape.map(([cx]) => cx)) + 1;
+  const height = Math.max(...type.shape.map(([, cy]) => cy)) + 1;
+  const centerX = x + width * BLOCK / 2;
+  const centerY = y + height * BLOCK / 2;
+
+  ctx.save();
+  ctx.translate(centerX, centerY);
+  ctx.rotate(tilt);
+  ctx.translate(-centerX, -centerY);
+  const color = lightColor(COUNTRIES[countryIndex].color, DECOR_COLOR_KEEP);
+  drawPictureAt(type.shape, draw, x, y, BLOCK, 0, color);
+  ctx.restore();
 }
 
-// Kształt 2: "ołówek" - kwadrat, długi prostokąt i trójkątny grot
-function drawPencil(x, y) {
-  const S = BLOCK;
-  const tipStart = x + 3 * S;     // gdzie kończy się prostokąt i zaczyna grot
-  const middleY = y + S / 2;      // środek wysokości
-
-  // Kwadrat z tyłu i długi prostokąt (2 kwadraty długości)
-  drawBlock(x, y, S, S);
-  drawBlock(x + S, y, 2 * S, S);
-
-  // Trójkątny grot
-  ctx.beginPath();
-  ctx.moveTo(tipStart, y);          // lewy górny róg grota
-  ctx.lineTo(tipStart + S, middleY); // czubek
-  ctx.lineTo(tipStart, y + S);      // lewy dolny róg grota
-  ctx.closePath();
-  ctx.fillStyle = BLOCK_COLOR;
-  ctx.fill();
-  ctx.stroke();
-
-  // Pozioma linia przez środek
-  ctx.beginPath();
-  ctx.moveTo(x + S * 0.3, middleY);
-  ctx.lineTo(tipStart + S * 0.42, middleY);
-  ctx.stroke();
-
-  // Dwa wygięte łuki w grocie (jak dwa nawiasy ">")
-  ctx.lineWidth = LINE_WIDTH - 1;
-  drawCurve(tipStart + S * 0.02, y + S * 0.18, tipStart + S * 0.52, middleY, y + S * 0.82);
-  drawCurve(tipStart + S * 0.14, y + S * 0.22, tipStart + S * 0.72, middleY, y + S * 0.78);
-}
-
-// Pomocnicza funkcja: łuk od (startX, topY) do (startX, bottomY),
-// wygięty w prawo w stronę punktu (bendX, bendY)
-function drawCurve(startX, topY, bendX, bendY, bottomY) {
-  ctx.beginPath();
-  ctx.moveTo(startX, topY);
-  ctx.quadraticCurveTo(bendX, bendY, startX, bottomY);
-  ctx.stroke();
-}
-
-// Kształt 3: kwadrat stojący na wysokim prostokącie
+// Kształt wieży: kwadrat stojący na wysokim prostokącie
 function drawTower(x, y) {
   drawBlock(x, y, BLOCK, BLOCK);              // kwadrat na górze
   drawBlock(x, y + BLOCK, BLOCK, 2 * BLOCK);  // prostokąt (2 kwadraty wysokości)
@@ -222,10 +207,11 @@ function floatOffset(delay) {
   return Math.sin(time * 0.03 + delay) * FLOAT_AMOUNT;
 }
 
-// Rysuje wszystkie ozdobne kształty w ich miejscach
+// Rysuje wszystkie ozdoby w ich miejscach:
+// słoń bojowy w twoim kolorze, elitarny wojownik orłów w kolorze bota (z ekranu 1 VS BOT) i wieża
 function drawDecorations() {
-  drawSquareGroup(40, 380 + floatOffset(0));
-  drawPencil(280, 460 + floatOffset(2));
+  drawDecorUnit("slon", 40, 380 + floatOffset(0), -0.07, botSetup.countries[0]);
+  drawDecorUnit("eWojownikOrlow", 280, 460 + floatOffset(2), -0.05, botSetup.countries[1]);
   drawTower(700, 380 + floatOffset(4));
 }
 
@@ -233,26 +219,122 @@ function drawDecorations() {
 //  NAPISY I PRZYCISKI (wspólne dla wszystkich ekranów)
 // =====================================================
 
+// Składa opis czcionki dla canvasu, np. "700 20px Rubik, ..."
+// kind = "title" (Bungee), "ui" (Rubik, domyślnie) albo "hand" (Caveat)
+function fontFor(size, kind) {
+  if (kind === "title") return "400 " + size + "px " + FONTS.title;  // Bungee ma tylko jedną grubość
+  if (kind === "hand") return "700 " + size + "px " + FONTS.hand;
+  return "700 " + size + "px " + FONTS.ui;
+}
+
+// Ustawia czcionkę tak, żeby napis zmieścił się w szerokości maxWidth.
+// Zaczyna od rozmiaru size i zmniejsza o 1, aż się zmieści (ale nie mniej niż minSize).
+// Zwraca rozmiar, który wyszedł.
+function fitFont(text, size, kind, maxWidth, minSize) {
+  ctx.font = fontFor(size, kind);
+  while (size > minSize && ctx.measureText(text).width > maxWidth) {
+    size--;
+    ctx.font = fontFor(size, kind);
+  }
+  return size;
+}
+
 // Wielki napis na środku u góry ekranu (z niebieskim cieniem)
 function drawBigTitle(text, y, size) {
-  ctx.font = "900 " + size + "px 'Arial Black', Arial, sans-serif";
+  size = fitFont(text, size, "title", canvas.width - 60, 20);  // długi napis zmniejszamy
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
   // Najpierw "cień" przesunięty trochę w bok, potem właściwy napis
-  ctx.fillStyle = "#9fb8d0";
-  ctx.fillText(text, canvas.width / 2 + 5, y + 5);
-  ctx.fillStyle = "#000000";
+  const shadow = Math.round(size * 0.06);
+  ctx.fillStyle = TITLE_SHADOW_COLOR;
+  ctx.fillText(text, canvas.width / 2 + shadow, y + shadow);
+  ctx.fillStyle = INK_COLOR;
+  ctx.fillText(text, canvas.width / 2, y);
+}
+
+// Logo na ekranie tytułowym: "DWA BLANKI" i żółta, przechylona plakietka "II" (jak w makiecie)
+function drawLogo(y, size) {
+  const word = "DWA BLANKI";
+  const badgeText = "II";
+  const badgeSize = Math.round(size * 0.78);
+  const gap = Math.round(size * 0.25);
+
+  // Mierzymy obie części, żeby całe logo stało na środku
+  ctx.font = fontFor(size, "title");
+  const wordWidth = ctx.measureText(word).width;
+  ctx.font = fontFor(badgeSize, "title");
+  const badgeWidth = ctx.measureText(badgeText).width + badgeSize * 0.5;
+  const left = (canvas.width - (wordWidth + gap + badgeWidth)) / 2;
+
+  // 1. Napis z niebieskim cieniem
+  ctx.font = fontFor(size, "title");
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  const shadow = Math.round(size * 0.06);
+  ctx.fillStyle = TITLE_SHADOW_COLOR;
+  ctx.fillText(word, left + shadow, y + shadow);
+  ctx.fillStyle = INK_COLOR;
+  ctx.fillText(word, left, y);
+
+  // 2. Plakietka "II" - przechylona o -7 stopni wokół swojego środka
+  const badgeHeight = badgeSize * 1.15;
+  const badgeX = left + wordWidth + gap;
+  ctx.save();
+  ctx.translate(badgeX + badgeWidth / 2, y);
+  ctx.rotate(-7 * Math.PI / 180);
+  drawChunkyBox(-badgeWidth / 2, -badgeHeight / 2, badgeWidth, badgeHeight, 12, 5, ACCENT_COLOR);
+  ctx.font = fontFor(badgeSize, "title");
+  ctx.textAlign = "center";
+  ctx.fillStyle = INK_COLOR;
+  ctx.fillText(badgeText, 0, badgeSize * 0.06);
+  ctx.restore();
+}
+
+// Dopisek "ręcznie" pod logo
+function drawTagline(text, y) {
+  ctx.font = fontFor(30, "hand");
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#5d6070";
   ctx.fillText(text, canvas.width / 2, y);
 }
 
 // Zwykły napis (align = "left", "center" albo "right")
 function drawText(text, x, y, size, color, align) {
-  ctx.font = "bold " + size + "px Arial, sans-serif";
+  ctx.font = fontFor(size, "ui");
   ctx.fillStyle = color;
   ctx.textAlign = align || "center";
   ctx.textBaseline = "middle";
   ctx.fillText(text, x, y);
+}
+
+// Rysuje ścieżkę prostokąta z zaokrąglonymi rogami (r = promień rogu).
+// Sama ścieżka - kolor i ramkę dodaje ten, kto ją wywołuje (fill / stroke).
+function roundedRectPath(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);  // róg nie może być większy niż połowa boku
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);  // prawy górny róg
+  ctx.arcTo(x + w, y + h, x, y + h, r);  // prawy dolny
+  ctx.arcTo(x, y + h, x, y, r);          // lewy dolny
+  ctx.arcTo(x, y, x + w, y, r);          // lewy górny
+  ctx.closePath();
+}
+
+// "Gruby" prostokąt jak w makiecie: zaokrąglone rogi, czarna ramka i twardy cień pod spodem
+// (cień = ten sam kształt przesunięty o "depth" pikseli w dół - wygląda jak wypukły klocek)
+function drawChunkyBox(x, y, w, h, radius, depth, fillColor) {
+  ctx.fillStyle = INK_COLOR;
+  roundedRectPath(x, y + depth, w, h, radius);
+  ctx.fill();
+
+  ctx.fillStyle = fillColor;
+  roundedRectPath(x, y, w, h, radius);
+  ctx.fill();
+  ctx.strokeStyle = INK_COLOR;
+  ctx.lineWidth = 3;
+  ctx.stroke();
 }
 
 // Sprawdza, czy punkt (px, py) jest w środku prostokąta (np. przycisku)
@@ -261,28 +343,27 @@ function isInside(px, py, btn) {
          py >= btn.y && py <= btn.y + btn.h;
 }
 
-// Rysuje jeden przycisk.
-// Żółty, gdy myszka jest nad nim; niebieskawy, gdy jest wybrany (btn.selected)
+// Rysuje jeden przycisk - zaokrąglony, z twardym cieniem jak w makiecie.
+// Biały; niebieskawy, gdy jest wybrany (btn.selected); żółty, gdy myszka jest nad nim.
+// btn.primary = ważny przycisk (START, KONIEC TURY) - żółty zawsze.
+// Pod myszką przycisk "podskakuje" o 1 piksel do góry, a cień robi się głębszy.
 function drawButton(btn) {
   const hovered = isInside(mouse.x, mouse.y, btn);
 
-  ctx.fillStyle = "#ffffff";
-  if (btn.selected) ctx.fillStyle = SELECTED_COLOR;
-  if (hovered) ctx.fillStyle = HOVER_COLOR;
-  ctx.fillRect(btn.x, btn.y, btn.w, btn.h);
+  let fill = "#ffffff";
+  if (btn.selected) fill = SELECTED_COLOR;
+  if (btn.primary) fill = ACCENT_COLOR;
+  if (hovered) fill = btn.primary ? ACCENT_HOVER_COLOR : ACCENT_COLOR;
 
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = LINE_WIDTH;
-  ctx.strokeRect(btn.x, btn.y, btn.w, btn.h);
+  // Mały przycisk = mniejszy cień i mniejsze rogi (żeby nie wchodził na sąsiada)
+  const depth = (btn.h >= 40 ? 4 : 3) + (hovered ? 1 : 0);
+  const radius = Math.min(14, btn.h / 3);
+  const lift = hovered ? -1 : 0;
+  drawChunkyBox(btn.x, btn.y + lift, btn.w, btn.h, radius, depth, fill);
 
   // Za długi napis? Zmniejszamy czcionkę, aż się zmieści w przycisku (ale nie mniej niż 9)
-  let size = btn.fontSize || 28;
-  ctx.font = "bold " + size + "px Arial, sans-serif";
-  while (size > 9 && ctx.measureText(btn.label).width > btn.w - 8) {
-    size--;
-    ctx.font = "bold " + size + "px Arial, sans-serif";
-  }
-  drawText(btn.label, btn.x + btn.w / 2, btn.y + btn.h / 2 + 2, size, "#000000");
+  const size = fitFont(btn.label, btn.fontSize || 26, "ui", btn.w - 12, 9);
+  drawText(btn.label, btn.x + btn.w / 2, btn.y + lift + btn.h / 2 + 1, size, INK_COLOR);
 }
 
 // Napis, który pojawia się po kliknięciu (np. "wkrótce!")
@@ -326,7 +407,7 @@ function getEditorSetupButtons() {
     // Więcej graczy (ale nie więcej niż MAX_PLAYERS)
     { label: "+", x: 490, y: 84, w: 42, h: 42, fontSize: 28,
       onClick: () => { setup.playerCount = Math.min(MAX_PLAYERS, setup.playerCount + 1); } },
-    { label: "START", x: 260, y: 450, w: 280, h: 60,
+    { label: "START", x: 260, y: 450, w: 280, h: 60, primary: true,
       onClick: startGame },
     { label: "WSTECZ", x: 20, y: 530, w: 160, h: 50, fontSize: 22,
       onClick: () => goToScreen("singleMenu") },
@@ -375,7 +456,7 @@ function getBotSetupButtons() {
     { label: "DEFENSYWNY", x: 410, y: 236, w: 185, h: 46, fontSize: 20,
       selected: botSetup.mode === "defensive",
       onClick: () => { botSetup.mode = "defensive"; } },
-    { label: "START", x: 260, y: 455, w: 280, h: 60,
+    { label: "START", x: 260, y: 455, w: 280, h: 60, primary: true,
       onClick: startBotGame },
     { label: "WSTECZ", x: 20, y: 530, w: 160, h: 50, fontSize: 22,
       onClick: () => goToScreen("singleMenu") },
@@ -446,7 +527,7 @@ function getGameButtons() {
       onClick: goToNextEra });
   }
 
-  buttons.push({ label: "KONIEC TURY", x: x, y: 530, w: w, h: 52, fontSize: 20,
+  buttons.push({ label: "KONIEC TURY", x: x, y: 530, w: w, h: 52, fontSize: 20, primary: true,
     onClick: finishTurn });
   buttons.push(menuButton);
   buttons.push(...getChatButtons());   // WYCISZ CZAT (chat.js)
@@ -540,8 +621,9 @@ function getButtons() {
 
 function drawTitleScreen() {
   drawPaper();        // 1. czysta kartka
-  drawDecorations();  // 2. ozdobne kształty
-  drawBigTitle("DWA BLANKI II", 100, 68); // 3. wielki napis
+  drawDecorations();  // 2. ozdoby: słoń, wojownik orłów i wieża
+  drawLogo(92, 64);   // 3. logo "DWA BLANKI II"
+  drawTagline("strategia prosto z zeszytu w kratkę", 158);
   getButtons().forEach(drawButton);       // 4. przyciski
   drawMessage(375);   // 5. komunikat po kliknięciu
 }
@@ -583,12 +665,8 @@ function drawCountryRow(pos, label, countryIndex) {
   ctx.strokeRect(pos.x, pos.y + 5, 24, 24);
   drawText(label, pos.x + 32, pos.y + 17, 16, "#000000", "left");
   // Długie nazwy (np. "Ciemnopomarańczowy") pomniejszamy, żeby zmieściły się między strzałkami
-  let nameSize = 14;
-  ctx.font = "bold " + nameSize + "px Arial, sans-serif";
-  while (ctx.measureText(country.name).width > 140 && nameSize > 9) {
-    nameSize--;
-    ctx.font = "bold " + nameSize + "px Arial, sans-serif";
-  }
+  // (126 = miejsce między strzałkami z małym odstępem z obu stron)
+  const nameSize = fitFont(country.name, 14, "ui", 126, 8);
   drawText(country.name, pos.x + 219, pos.y + 17, nameSize, "#000000");
 }
 
@@ -1328,15 +1406,19 @@ function drawUnitPicture(unitKey, cells, rotation, fillColor) {
 // Wspólny "obracacz" rysunków - dla jednostek i budowli.
 // shape = kształt przed obrotem, draw = funkcja rysująca z drawings.js
 function drawPicture(shape, draw, cells, rotation, fillColor) {
-  // Wymiary kształtu przed obrotem (w kratkach)
-  const width = Math.max(...shape.map(([x]) => x)) + 1;
-  const height = Math.max(...shape.map(([, y]) => y)) + 1;
-
   // Lewy górny róg jednostki na planszy
   const minX = Math.min(...cells.map(c => c.x));
   const minY = Math.min(...cells.map(c => c.y));
   const corner = cellToPixel(minX, minY);
-  const s = board.cell;
+  drawPictureAt(shape, draw, corner.x, corner.y, board.cell, rotation, fillColor);
+}
+
+// To samo, ale w dowolnym miejscu canvasu (x, y = lewy górny róg, s = rozmiar kratki).
+// Używa tego plansza (drawPicture) i ozdoby na ekranie tytułowym (drawDecorUnit).
+function drawPictureAt(shape, draw, x, y, s, rotation, fillColor) {
+  // Wymiary kształtu przed obrotem (w kratkach)
+  const width = Math.max(...shape.map(([cx]) => cx)) + 1;
+  const height = Math.max(...shape.map(([, cy]) => cy)) + 1;
 
   // Po obrocie rysunek "ucieka" w lewo/w górę - przesuwamy go z powrotem.
   // (tak samo, jak shapeCells w rules.js przesuwa kratki do (0, 0))
@@ -1344,7 +1426,7 @@ function drawPicture(shape, draw, cells, rotation, fillColor) {
   const [shiftX, shiftY] = shifts[rotation];
 
   ctx.save();  // zapamiętujemy ustawienia pędzla, żeby potem je przywrócić
-  ctx.translate(corner.x + shiftX * s, corner.y + shiftY * s);
+  ctx.translate(x + shiftX * s, y + shiftY * s);
   ctx.rotate(rotation * Math.PI / 2);
   ctx.strokeStyle = "#1a1a1a";                       // czarny "długopis"
   ctx.fillStyle = fillColor || "rgba(0, 0, 0, 0)";  // kolor środka rysunku (albo przezroczysty)
@@ -1733,7 +1815,7 @@ function drawPanelInfo(left, y) {
 
 // Pisze tekst w kilku linijkach, żeby zmieścił się w szerokości maxWidth
 function drawWrappedText(text, x, y, maxWidth, lineHeight, size, color) {
-  ctx.font = "bold " + size + "px Arial, sans-serif";
+  ctx.font = fontFor(size, "ui");
   const words = text.split(" ");
   let line = "";
 
@@ -1913,11 +1995,15 @@ function drawGameScreen() {
 
 // Zamienia pozycję myszki na ekranie na pozycję na canvasie.
 // Potrzebne, bo canvas może być zmniejszony na małym ekranie.
+// clientLeft/clientTop = grubość czarnej ramki z CSS - pomijamy ją, żeby kliknięcie trafiało
+// dokładnie tam, gdzie jest kursor (clientWidth/clientHeight = sama kartka, bez ramki).
 function getMousePos(event) {
   const rect = canvas.getBoundingClientRect();
+  const left = rect.left + canvas.clientLeft;
+  const top = rect.top + canvas.clientTop;
   return {
-    x: (event.clientX - rect.left) * (canvas.width / rect.width),
-    y: (event.clientY - rect.top) * (canvas.height / rect.height),
+    x: (event.clientX - left) * (canvas.width / canvas.clientWidth),
+    y: (event.clientY - top) * (canvas.height / canvas.clientHeight),
   };
 }
 
@@ -2028,4 +2114,44 @@ function gameLoop() {
   requestAnimationFrame(gameLoop); // poproś przeglądarkę o następną klatkę
 }
 
-gameLoop(); // start!
+// =====================================================
+//  START
+// =====================================================
+
+// Czeka, aż przeglądarka wczyta nasze czcionki (Bungee, Rubik, Caveat).
+// Canvas sam nie czeka - bez tego pierwsze klatki byłyby narysowane zwykłym Arialem.
+// Gdyby czcionki się nie wczytały, po FONT_WAIT_MS i tak startujemy (z czcionką zapasową).
+function loadFonts() {
+  if (!document.fonts) return Promise.resolve();   // bardzo stara przeglądarka - nie czekamy
+  const sample = "DWA BLANKI ąęłóśżź";            // polskie litery = wczytaj też plik latin-ext
+  const loading = Promise.all(["title", "ui", "hand"].map(kind => document.fonts.load(fontFor(20, kind), sample)));
+  const tooLong = new Promise(resolve => setTimeout(resolve, FONT_WAIT_MS));
+  return Promise.race([loading, tooLong]).catch(() => {});
+}
+
+// Zrzuty ekranu: adres z "?ekran=..." od razu otwiera wybrany ekran (używa tego tests/zrzuty.sh).
+// Zwykła gra (adres bez "?") działa jak zawsze. Przykład: index.html?ekran=gra-bot&plansza=duza
+//   ekran = single, edytor, bot, gra (EDYTOR, 2 graczy), gra-bot (1 VS BOT)
+//   plansza = mala, srednia, duza;  baner=1 = zostaw baner "Tura gracza"
+function openScreenFromAddress() {
+  const params = new URLSearchParams(window.location.search);
+  const screen = params.get("ekran");
+  const size = params.get("plansza");
+  if (size && BOARD_SIZES[size]) {
+    setup.sizeKey = size;
+    botSetup.sizeKey = size;
+  }
+
+  if (screen === "single") goToScreen("singleMenu");
+  else if (screen === "edytor") goToScreen("editorSetup");
+  else if (screen === "bot") goToScreen("botSetup");
+  else if (screen === "gra") startGame();
+  else if (screen === "gra-bot") startBotGame();
+
+  if (currentScreen === "game") showTurnBanner = params.get("baner") === "1";
+}
+
+loadFonts().then(function () {
+  openScreenFromAddress();
+  gameLoop(); // start!
+});

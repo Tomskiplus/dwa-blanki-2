@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# =====================================================
+#  Zrzuty ekranu gry - przeglądarka Edge bez okna ("headless") robi zdjęcia ekranów.
+#  Po co? Żeby sprawdzić wygląd (np. czy napis mieści się w przycisku) bez klikania.
+#
+#  Użycie (w terminalu Git Bash, w folderze gry):
+#     bash tests/zrzuty.sh                 -> zrzuty lądują w folderze tymczasowym
+#     bash tests/zrzuty.sh C:/jakis/folder -> zrzuty lądują we wskazanym folderze
+#
+#  Ekran wybiera parametr w adresie, np. index.html?ekran=bot (patrz openScreenFromAddress w game.js).
+#  Zrzuty NIE trafiają do repozytorium - to tylko podgląd.
+# =====================================================
+
+# Gdzie jest Edge (można podmienić: EDGE="..." bash tests/zrzuty.sh)
+EDGE="${EDGE:-/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe}"
+
+# Zamienia ścieżkę Git Basha (/c/Users/...) na taką, którą rozumie Edge (C:/Users/...)
+to_windows_path() {
+  if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else echo "$1"; fi
+}
+
+ROOT="$(to_windows_path "$(cd "$(dirname "$0")/.." && pwd)")"   # folder gry
+OUT="$(to_windows_path "${1:-${TEMP:-/tmp}/dwa-blanki-zrzuty}")"  # folder na zrzuty
+mkdir -p "$OUT"
+
+if [ ! -f "$EDGE" ]; then
+  echo "Nie znalazłem przeglądarki Edge: $EDGE"
+  exit 1
+fi
+
+# Robi jeden zrzut: shot <nazwa> <szerokość,wysokość> <parametry adresu> [strona]
+# strona = index.html (domyślnie) albo tests/telefon.html (gra w ramce telefonu 390×844 -
+# Edge bez okna nie umie zrobić okna węższego niż ~500 px, więc telefon udajemy ramką)
+shot() {
+  local name="$1" size="$2" query="$3" page="${4:-index.html}"
+  "$EDGE" --headless=new --disable-gpu --hide-scrollbars --window-size="$size" \
+    --virtual-time-budget=5000 --screenshot="$OUT/$name.png" \
+    "file:///$ROOT/$page?$query" >/dev/null 2>&1
+  echo "  $OUT/$name.png"
+}
+
+echo "Robię zrzuty ekranu..."
+
+# Komputer (1280×800)
+shot komputer-tytul    1280,800 "ekran=tytul"
+shot komputer-single   1280,800 "ekran=single"
+shot komputer-edytor   1280,800 "ekran=edytor"
+shot komputer-bot      1280,800 "ekran=bot"
+shot komputer-gra      1280,800 "ekran=gra"
+shot komputer-baner    1280,800 "ekran=gra&baner=1"
+shot komputer-gra-duza 1280,800 "ekran=gra-bot&plansza=duza"
+
+# Telefon (390×844 - typowy telefon trzymany pionowo)
+shot telefon-tytul     390,844  "ekran=tytul"   tests/telefon.html
+shot telefon-gra       390,844  "ekran=gra-bot" tests/telefon.html
+
+echo "Gotowe: $OUT"
