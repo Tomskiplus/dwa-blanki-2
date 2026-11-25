@@ -109,13 +109,13 @@ Tomek, jeśli twoja jednostka wygląda w zeszycie inaczej, popraw jej opis, zani
 | ✔ | Klucz | Nazwa | Subject: … |
 |---|---|---|---|
 | ☐ | chlop | Chłop | a cheerful peasant builder in a linen shirt and straw hat, carrying a wooden mallet and a basket of tools. Background: a village building site with timber scaffolding. |
-| ☐ | piechur | Piechur | *(próbka – prompt wyżej)* |
+| ✅ | piechur | Piechur | *(próbka – prompt wyżej)* |
 | ☐ | wlocznik | Włócznik | a simple spearman in leather armor and a leather cap, holding a long wooden spear upright and a small wooden shield. Background: a village gate and fields. |
 | ☐ | pikinier | Pikinier | a pikeman in a steel breastplate and open helmet, holding a very long pike upright (the pike reaches high above his head). Background: a camp with tents on a plain. |
 | ☐ | halabardnik | Halabardnik | a halberdier in a polished breastplate and morion helmet, holding a halberd with an axe blade and spike. Background: a stone courtyard of a fortress. |
 | ☐ | wojownikOrlow | Wojownik orłów | an Aztec eagle warrior wearing a wooden eagle-head helmet with an open beak and a feathered cloak, holding a long wooden spear and a round feathered shield. Background: a jungle valley with a stepped stone temple in the distance. |
 | ☐ | eWojownikOrlow | Elit. wojownik orłów | an elite Aztec eagle warrior with a magnificent eagle-head helmet, large wings of feathers on the back and a rich feathered shield, holding a long ornate spear. Background: a sunlit stepped stone temple and mountains. |
-| ☐ | lucznik | Łucznik | *(próbka – prompt wyżej)* |
+| ✅ | lucznik | Łucznik | *(próbka – prompt wyżej)* |
 | ☐ | oszczepnik | Oszczepnik | a javelin thrower in a light tunic and leather bracers, holding three javelins, one raised ready to throw. Background: a sunny meadow with a wooden fence. |
 | ☐ | wyszkolonyLucznik | Wyszkolony łucznik | a veteran archer in a brigandine coat and steel cap, drawing a long yew bow, many arrows in a leather quiver. Background: castle ramparts and a distant forest. |
 | ☐ | eOszczepnik | Elit. oszczepnik | an elite javelin thrower in an ornate scale vest and a crested helmet, holding a bundle of fine javelins. Background: a rocky hillside under a dramatic sky. |
@@ -161,7 +161,7 @@ Dla budynków ten sam BLOK STYLU. Słowo „subject” oznacza cały budynek, w 
 | ☐ | wiezaDrewniana | Wieża drewniana | a tall wooden watchtower with a dark shingled roof, a small window and a ladder. Background: a forest clearing. |
 | ☐ | wiezaKamienna | Wieża kamienna | a round stone defensive tower with battlements, a wooden door and narrow arrow slits. Background: a hill above a river. |
 | ☐ | zamek | Zamek | a mighty stone castle with two tall towers and two gates, plain cream banners on the towers. Background: a lake and mountains. |
-| ☐ | koszary | Koszary | *(próbka – prompt wyżej)* |
+| ✅ | koszary | Koszary | *(próbka – prompt wyżej)* |
 | ☐ | strzelnica | Strzelnica | an archery range: a wooden shed with bows on racks and round straw targets standing in a row on the grass. Background: a meadow and a forest. |
 | ☐ | stajnia | Stajnia | a wooden stable with stone foundations, horses looking out of the stall doors, hay bales outside. Background: green pastures and a fence. |
 
@@ -194,7 +194,7 @@ Zabawne „portrety” w tym samym stylu – humor polega na tym, że zwierzę p
 |---|---|---|---|
 | ☐ | jez | Jeż | a brave hedgehog standing on its hind legs like a little knight, spiky brown quills, holding a small plain yellow wooden sign in front of itself. Background: a mossy forest floor with mushrooms. |
 | ☐ | zaba | Żaba | a big green frog with dark green spots and huge bulging golden eyes, sitting proudly on a stone like a nobleman posing for a portrait, its long tongue just slightly visible. Background: a pond with water lilies and reeds. |
-| ☐ | kotAk | Kot z AK-47 | a dignified grey tabby cat standing upright like a nobleman in a Renaissance portrait, wearing a velvet doublet and a ruff collar, holding a cartoonish AK-47 style rifle across its chest, pointing it at no one, calm and proud expression – a funny anachronism. Background: a palace hall with heavy curtains and a window to a landscape. |
+| ✅ | kotAk | Kot z AK-47 | a dignified grey tabby cat standing upright like a nobleman in a Renaissance portrait, wearing a velvet doublet and a ruff collar, holding a cartoonish AK-47 style rifle across its chest, pointing it at no one, calm and proud expression – a funny anachronism. Background: a palace hall with heavy curtains and a window to a landscape. |
 
 Kot – uwagi (decyzja TATY 2026-11-25: robimy):
 - Karabin trzymany „na piersi”, w nikogo niewymierzony, bez strzelania – śmieszny anachronizm, a nie scena walki.
