@@ -377,8 +377,8 @@ Obrazki z nieznanych stron internetowych – **nie** (zasada projektu).
 
 #### Manual
 
-- [ ] 4.3 Na prawdziwym telefonie (Live Preview albo GitHub Pages): cała gra z botem na dużej planszy
-- [ ] 4.4 Komputer: strzałki przesuwają, kółko przybliża, ramka myszką dalej robi oddział
+- [x] 4.3 Na prawdziwym telefonie (Live Preview albo GitHub Pages): cała gra z botem na dużej planszy — sprawdzone ręcznie 2026-11-25
+- [x] 4.4 Komputer: strzałki przesuwają, kółko przybliża, ramka myszką dalej robi oddział — sprawdzone ręcznie 2026-11-25
 
 ### Phase 5: Ilustracje jednostek i budynków
 
