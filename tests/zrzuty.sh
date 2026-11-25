@@ -58,6 +58,8 @@ shot komputer-jednostka 1280,800 "ekran=gra&zaznacz=jednostka"
 shot komputer-stawianie 1280,800 "ekran=gra&zaznacz=stawianie"
 shot komputer-zwyciestwo 1280,800 "ekran=zwyciestwo"
 shot komputer-przyblizona 1280,800 "ekran=gra-bot&plansza=duza&przybliz=2"
+shot komputer-obraz     1280,800 "ekran=gra&obraz=piechur"
+shot komputer-obraz-kot 1280,800 "ekran=gra&obraz=kotAk"
 
 # Telefon (390×844 - typowy telefon trzymany pionowo)
 shot telefon-tytul     390,844  "ekran=tytul"            tests/telefon.html

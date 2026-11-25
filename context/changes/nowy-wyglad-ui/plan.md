@@ -291,6 +291,16 @@ Obrazki z nieznanych stron internetowych – **nie** (zasada projektu).
 6. Miniaturki na listach w panelu: na razie rysunki z planszy (czytelne w małym rozmiarze);
    ilustracje tylko w karcie i podglądzie.
 
+Jak zrobiliśmy (2026-11-25):
+- Generuje TATA w ChatGPT Plus (regulamin sprawdzony – wnioski w `ilustracje.md`). Próbka: piechur, łucznik,
+  koszary + kot z AK-47 (TATA zdecydował, że kot też dostaje obrazek).
+- Zamiast ręcznego `przytnij-obraz.html`: **`tools/convert-art.sh`** – surowe pliki z `assets/surowe/`
+  (poza gitem) → Edge bez okna (`tools/convert-art.html`, canvas) → 512×512 `.webp` w `assets/units|buildings/`
+  i nowa lista `ART_FILES` w `art.js`. Bez instalowania programów.
+- `pictureTag()` (ui-panel.js): karta i powiększenie pokazują ilustrację, gdy jest w `ART_FILES`;
+  pod powiększeniem podpis „Ilustracja: wygenerowana w ChatGPT (OpenAI).” (wymóg regulaminu), też w README.
+- Zrzuty: `?ekran=gra&obraz=<klucz>` otwiera powiększony obrazek.
+
 ### Success Criteria:
 #### Automated Verification:
 - Testy przechodzą: `node tests/run-tests.js`

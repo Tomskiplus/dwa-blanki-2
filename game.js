@@ -1584,6 +1584,7 @@ function loadFonts() {
 //   zaznacz = ratusz, jednostka albo stawianie (co ma być wybrane w panelu)
 //   przybliz = ile razy kliknąć "+" (plansza przybliżona + minimapa);  wieksza=1 = większa plansza (telefon)
 //   dotyk=1 = udajemy ekran dotykowy (przycisk Ramka, podpowiedzi dla palca)
+//   obraz = klucz jednostki albo budynku - od razu otwiera powiększony obrazek (np. obraz=piechur)
 function openScreenFromAddress() {
   const params = new URLSearchParams(window.location.search);
   const screen = params.get("ekran");
@@ -1622,6 +1623,11 @@ function openScreenFromAddress() {
     if (params.get("wieksza") === "1") toggleBigBoard();
     const zoomSteps = Number(params.get("przybliz")) || 0;
     for (let i = 0; i < zoomSteps; i++) zoomStep(ZOOM_BUTTON_STEP);
+    // Powiększony obrazek (ui-panel.js)
+    const art = params.get("obraz");
+    if (art && (UNIT_TYPES[art] || BUILDING_TYPES[art])) {
+      openArt(UNIT_TYPES[art] ? "unit" : "building", art, game.players[game.current].color);
+    }
   }
 }
 

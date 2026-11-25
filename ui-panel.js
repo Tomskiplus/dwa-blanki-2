@@ -176,8 +176,23 @@ function paintCells(pen, type, x, y, s, color) {
 // <img> z obrazkiem. Sam adres wstawia fillPictures - dzięki temu kod HTML panelu jest krótki
 // i można go co klatkę porównywać ze starym.
 function pictureTag(kind, key, color, size, className) {
+  // Duży obrazek (karta, powiększenie) i jest namalowana ilustracja? Pokazujemy ją zamiast rysunku
+  if (className === "art" && hasPaintedArt(kind, key)) {
+    return '<img class="art art-painted" alt="" src="' + paintedArtUrl(kind, key) + '" decoding="async">';
+  }
   return '<img class="' + className + '" alt="" data-kind="' + kind + '" data-key="' + key + '" ' +
     'data-color="' + color + '" data-size="' + size + '">';
+}
+
+// Czy jednostka/budynek ma namalowaną ilustrację? (lista ART_FILES w art.js robi tools/convert-art.sh)
+function hasPaintedArt(kind, key) {
+  const list = kind === "unit" ? ART_FILES.units : ART_FILES.buildings;
+  return list.includes(key);
+}
+
+// Adres pliku z ilustracją, np. assets/units/piechur.webp
+function paintedArtUrl(kind, key) {
+  return "assets/" + (kind === "unit" ? "units" : "buildings") + "/" + key + ".webp";
 }
 
 // Wstawia adresy obrazków do wszystkich <img data-key> w elemencie "root"
@@ -508,6 +523,10 @@ function openArt(kind, key, color) {
   box.innerHTML = pictureTag(kind, key, color, ART_SIZE, "art");
   fillPictures(box);
   setText(document.getElementById("artview-name"), typeByKind(kind, key).name);
+  // Podpis pod obrazkiem. Regulamin OpenAI: trzeba wyraźnie napisać, że obrazek zrobiło AI.
+  setText(document.getElementById("artview-spec"), hasPaintedArt(kind, key)
+    ? "Ilustracja: wygenerowana w ChatGPT (OpenAI)."
+    : "Na razie rysunek z planszy. Namalowany obraz dojdzie później.");
   artView.hidden = false;
 }
 

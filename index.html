@@ -253,7 +253,7 @@
         <div class="modal art-modal" role="dialog" aria-label="Obrazek">
           <div class="art-big" id="artview-art"></div>
           <h2 id="artview-name">Piechur</h2>
-          <p class="art-spec">Na razie rysunek z planszy. Tu wejdzie namalowany obraz (faza 5 planu).</p>
+          <p class="art-spec" id="artview-spec"></p>
           <button class="btn btn-primary" data-act="close-art">Zamknij</button>
         </div>
       </div>
@@ -285,6 +285,8 @@
   <script src="chat-filter.js"></script>
   <script src="chat.js"></script>
 
+  <!-- Lista namalowanych ilustracji (robi ją tools/convert-art.sh) -->
+  <script src="art.js"></script>
   <script src="game.js"></script>
   <!-- Menu w HTML (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) - po game.js, bo korzysta z jego ustawień -->
   <script src="ui-menu.js"></script>

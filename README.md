@@ -47,3 +47,9 @@ Zrzuty ekranu (wygląd): `bash tests/zrzuty.sh`
 ## Czcionki
 
 Bungee, Rubik i Caveat – licencja SIL Open Font License 1.1 (pliki i licencje w `assets/fonts/`).
+
+## Ilustracje
+
+Ilustracje jednostek i budynków (`assets/units/`, `assets/buildings/`) są **wygenerowane w ChatGPT (OpenAI)**
+w stylu renesansowego obrazu olejnego. Nowe obrazki: wrzuć surowe pliki do `assets/surowe/`
+(nazwa = klucz z `data.js`) i uruchom `bash tools/convert-art.sh`.

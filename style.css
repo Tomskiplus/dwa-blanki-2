@@ -743,6 +743,8 @@ kbd {
   height: calc(100% - 9px);
   object-fit: contain;
 }
+/* Namalowana ilustracja wypełnia całą ramkę (lekko przycięta góra i dół - głowa zostaje w kadrze) */
+.portrait .art-painted, .art-big .art-painted { object-fit: cover; object-position: center 30%; }
 /* Pasek w kolorze gracza na dole ramki - jak w karcie z kolekcji */
 .portrait::after, .art-big::after {
   content: "";

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Przerabianie obrazków</title>
+</head>
+<body>
+  <!-- Strona-pomocnik dla tools/convert-art.sh (nie jest częścią gry).
+       Wczytuje surowe obrazki z assets/surowe/, przycina je do kwadratu, zmniejsza do 512×512
+       i zamienia na .webp. Wynik wypisuje jako tekst - skrypt zapisuje go do plików. -->
+  <pre id="wynik"></pre>
+
+  <!-- data.js: stąd wiemy, czy obrazek to jednostka, czy budynek -->
+  <script src="../data.js"></script>
+  <script>
+    const ART_SIZE_PX = 512;     // obrazki w grze mają 512×512 pikseli
+    const WEBP_QUALITY = 0.86;   // jakość .webp (0-1): mniej = mniejszy plik, ale brzydszy
+
+    // Lista plików przychodzi w adresie: convert-art.html?pliki=piechur.png,koszary.jpg
+    const names = (new URLSearchParams(location.search).get("pliki") || "").split(",").filter(Boolean);
+
+    // Wczytuje jeden obrazek (czeka, aż przeglądarka go odczyta)
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("nie da się wczytać"));
+        img.src = src;
+      });
+    }
+
+    // Środek obrazka przycięty do kwadratu i zmniejszony do ART_SIZE_PX.
+    // Zmniejszamy "po schodkach" (za każdym razem o połowę) - tak wychodzi ostrzej niż jednym skokiem.
+    function toSquareWebp(img) {
+      const side = Math.min(img.width, img.height);
+      let canvas = document.createElement("canvas");
+      canvas.width = side;
+      canvas.height = side;
+      canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, side, side);
+
+      while (canvas.width / 2 >= ART_SIZE_PX) {
+        const half = document.createElement("canvas");
+        half.width = Math.round(canvas.width / 2);
+        half.height = half.width;
+        const pen = half.getContext("2d");
+        pen.imageSmoothingQuality = "high";
+        pen.drawImage(canvas, 0, 0, half.width, half.height);
+        canvas = half;
+      }
+      const final = document.createElement("canvas");
+      final.width = ART_SIZE_PX;
+      final.height = ART_SIZE_PX;
+      const pen = final.getContext("2d");
+      pen.imageSmoothingQuality = "high";
+      pen.drawImage(canvas, 0, 0, ART_SIZE_PX, ART_SIZE_PX);
+      return final.toDataURL("image/webp", WEBP_QUALITY);
+    }
+
+    async function convertAll() {
+      const result = [];
+      for (const name of names) {
+        const key = name.replace(/\.[^.]+$/, "");   // "piechur.png" -> "piechur"
+        // Jednostka czy budynek? (klucze z data.js)
+        const folder = UNIT_TYPES[key] ? "units" : (BUILDING_TYPES[key] ? "buildings" : null);
+        if (!folder) {
+          result.push({ name, error: "nieznany klucz \"" + key + "\" (nie ma go w data.js)" });
+          continue;
+        }
+        try {
+          const img = await loadImage("../assets/surowe/" + name);
+          result.push({ name, key, folder, data: toSquareWebp(img) });
+        } catch (error) {
+          result.push({ name, error: error.message });
+        }
+      }
+      document.getElementById("wynik").textContent = JSON.stringify(result);
+    }
+
+    convertAll();
+  </script>
+</body>
+</html>
