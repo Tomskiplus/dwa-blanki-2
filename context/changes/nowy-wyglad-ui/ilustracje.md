@@ -36,6 +36,18 @@ na wypadek gdyby miały mieć własne obrazki.
    Potem napisz do Claude „są nowe obrazki”. Claude zmniejszy je do 512×512 `.webp`, przeniesie do
    `assets/units/` i `assets/buildings/` i podepnie w grze.
 
+### Regulamin – sprawdzone 2026-11-25 (ChatGPT Plus, OpenAI „Europe Terms of Use” z 16.01.2026)
+- **Obrazki należą do użytkownika:** OpenAI przenosi na użytkownika swoje prawa do wyniku
+  („you own the Output”), więc można je wstawić do gry i do publicznego repozytorium.
+- **Wynik może nie być unikalny:** inni użytkownicy mogą dostać podobne obrazki.
+- **Nie wolno udawać, że obrazki narysował człowiek.** Starsze zasady publikowania (2022) proszą
+  też o wyraźne oznaczenie „wygenerowane przez AI” i o przejrzenie każdego obrazka przed publikacją.
+  → Dodamy dopisek w README i w grze: „Ilustracje: wygenerowane w ChatGPT (OpenAI)”.
+- **Konto i generowanie – tylko TATA:** usługa jest od 13 lat, a poniżej 18 lat tylko za zgodą rodzica.
+- Styl epoki („renesans”) jest dozwolony. Nie podajemy nazwisk żyjących artystów.
+- To nie jest porada prawna. W UE obrazki zrobione w całości przez AI mogą nie być chronione
+  prawem autorskim (każdy mógłby je skopiować) – dla darmowej gry to nie problem.
+
 ### Dlaczego tak (decyzje stylu)
 - **Postać duża i na środku, tło lekko rozmyte (perspektywa powietrzna):** w panelu obrazek ma tylko
   88–112 px. Jeśli tło będzie równie ostre jak postać, w małym rozmiarze zrobi się „sieczka”.
