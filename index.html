@@ -174,9 +174,73 @@
       </section>
     </div>
 
-    <!-- Pole do pisania na czacie (Enter). Schowane, dopóki go nie otworzysz -->
-    <input id="chat-input" type="text" maxlength="60" autocomplete="off" spellcheck="false"
-           placeholder="Napisz i wciśnij Enter (Esc = zamknij)" hidden>
+    <!-- ===== EKRAN GRY (obsługa: ui-panel.js, wygląd: style.css) =====
+         Canvas rysuje TYLKO planszę. Pasek u góry, panel i przyciski tury to zwykła strona HTML. -->
+    <section id="game-screen" class="game-layout" hidden>
+
+      <!-- Pasek u góry: MENU, tura, kto gra, gracze, punkty, era -->
+      <div class="hud">
+        <button class="btn btn-sm" id="hud-menu" data-act="menu">Menu</button>
+        <div class="turn-badge"><small>TURA</small><b id="hud-turn">1</b></div>
+        <span class="clock" id="hud-clock" hidden></span>
+        <div class="player-chip" id="hud-player">
+          <span class="avatar" id="hud-number">1</span>
+          <span class="player-text"><b id="hud-name">Czerwony</b><small id="hud-who">twoja tura</small></span>
+        </div>
+        <div class="players" id="hud-players"></div>
+        <div class="hud-spacer"></div>
+        <button class="btn btn-sm" id="hud-mute" data-act="mute" hidden>Wycisz czat</button>
+        <div class="chip" title="Punkty budowy">
+          <b id="hud-points">8</b><span class="txt-long">pkt</span>
+          <span class="bonus" id="hud-bonus" title="Bonus tylko na koszary" hidden>+1</span>
+        </div>
+        <div class="era" id="hud-era">
+          <span class="txt-long" id="hud-era-name">Era mroku</span>
+          <span class="pips" id="hud-pips"></span>
+        </div>
+      </div>
+
+      <!-- Plansza - jedyna rzecz, którą dalej rysuje canvas -->
+      <div class="board-wrap">
+        <canvas id="board" aria-label="Plansza gry"></canvas>
+        <!-- Pole do pisania na czacie (Enter). Schowane, dopóki go nie otworzysz -->
+        <input id="chat-input" type="text" maxlength="60" autocomplete="off" spellcheck="false"
+               placeholder="Napisz i wciśnij Enter (Esc = zamknij)" hidden>
+      </div>
+
+      <!-- Panel: jego treść zależy od tego, co klikniesz na planszy (buduje ją ui-panel.js) -->
+      <aside class="panel" aria-label="Panel gracza">
+        <div id="panel-main"></div>
+        <p class="hint" id="panel-hint"></p>
+      </aside>
+
+      <!-- Przyciski tury -->
+      <div class="actions">
+        <button class="btn btn-ghost" id="btn-era" data-act="era">Następna era</button>
+        <button class="btn btn-primary" id="btn-end" data-act="end-turn">Koniec tury</button>
+      </div>
+
+      <!-- Baner "Twoja tura" - znika po kliknięciu -->
+      <div class="overlay" id="banner" hidden>
+        <div class="banner" id="banner-card">
+          <small id="banner-turn">TURA 1</small>
+          <h2 id="banner-title">Gracz Czerwony</h2>
+          <p id="banner-era">Era mroku</p>
+          <p class="banner-note" id="banner-note" hidden></p>
+          <span class="hand" id="banner-hint">kliknij, aby zacząć</span>
+        </div>
+      </div>
+
+      <!-- Powiększony obrazek jednostki albo budynku (po kliknięciu w ramkę w panelu) -->
+      <div class="overlay" id="artview" hidden>
+        <div class="modal art-modal" role="dialog" aria-label="Obrazek">
+          <div class="art-big" id="artview-art"></div>
+          <h2 id="artview-name">Piechur</h2>
+          <p class="art-spec">Na razie rysunek z planszy. Tu wejdzie namalowany obraz (faza 5 planu).</p>
+          <button class="btn btn-primary" data-act="close-art">Zamknij</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- "Pudełko" na captchę (okienko z Cloudflare leży NA grze). Schowane, dopóki nie jest potrzebne -->
@@ -207,5 +271,7 @@
   <script src="game.js"></script>
   <!-- Menu w HTML (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) - po game.js, bo korzysta z jego ustawień -->
   <script src="ui-menu.js"></script>
+  <!-- Pasek, panel i przyciski w trakcie gry -->
+  <script src="ui-panel.js"></script>
 </body>
 </html>

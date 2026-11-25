@@ -16,6 +16,8 @@ const DECOR_COLOR_KEEP = 0.75;  // ile koloru gracza mają ozdoby na tytule (1 =
 const DECOR_PADDING = 4;        // margines wokół rysunku ozdoby (żeby gruba kreska nie była ucięta)
 
 const menu = document.getElementById("menu");
+const gameScreen = document.getElementById("game-screen");   // ekran gry (ui-panel.js)
+const gameWrap = document.getElementById("game-wrap");       // pudełko na wszystko
 
 // =====================================================
 //  IKONY - proste rysunki SVG tą samą "kreską długopisu" (z makiety)
@@ -29,6 +31,14 @@ const ICON_PATHS = {
   shield: '<path d="M12 3l7.5 2.8v5.7c0 4.6-3.2 7.9-7.5 9.5-4.3-1.6-7.5-4.9-7.5-9.5V5.8z"/>',
   left: '<path d="M15 5l-7 7 7 7"/>',
   right: '<path d="M9 5l7 7-7 7"/>',
+  // Ikony panelu gry (ui-panel.js)
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.6"/>',
+  boot: '<path d="M8.5 3.5c1.9 0 3 1.9 3 4.6s-1.1 4.4-3 4.4-3-1.7-3-4.4 1.1-4.6 3-4.6zM15.5 11.5c1.9 0 3 1.9 3 4.6s-1.1 4.4-3 4.4-3-1.7-3-4.4 1.1-4.6 3-4.6z"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+  up: '<path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/>',
+  rotate: '<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
 };
 
 // Zwraca kod SVG ikony o nazwie "name" i rozmiarze "size" (w pikselach)
@@ -49,16 +59,24 @@ function fillIcons(root) {
 //  POKAZYWANIE EKRANÓW
 // =====================================================
 
-// Woła ją goToScreen (game.js) przy każdej zmianie ekranu.
-// Ekran z HTML_SCREENS: pokazujemy jego sekcję, a canvas chowamy. Inny ekran: odwrotnie.
+// Woła ją goToScreen (game.js) przy każdej zmianie ekranu. Pokazuje JEDNO z trzech miejsc:
+//  - menu w HTML (ekrany z HTML_SCREENS),
+//  - ekran gry: plansza + pasek + panel (ui-panel.js),
+//  - starą kartkę 800×600 (cardCanvas): zwycięstwo i MULTIPLAYER.
 function showHtmlScreen(screenName) {
-  const isHtml = HTML_SCREENS.includes(screenName);
-  menu.hidden = !isHtml;
-  canvas.hidden = isHtml;
+  const isMenu = HTML_SCREENS.includes(screenName);
+  const isGame = screenName === "game";
+  menu.hidden = !isMenu;
+  gameScreen.hidden = !isGame;
+  cardCanvas.hidden = isMenu || isGame;
+  gameWrap.classList.toggle("is-game", isGame);   // ekran gry jest większy niż menu
   menu.querySelectorAll(".screen").forEach(section => {
     section.classList.toggle("active", section.dataset.screen === screenName);
   });
-  if (isHtml) renderMenu();
+  if (isMenu) renderMenu();
+  // Ekran gry właśnie się pokazał - mierzymy planszę od razu (game.js), żeby kratki
+  // miały dobry rozmiar już w pierwszej klatce
+  if (isGame) resizeBoardCanvas();
 }
 
 // =====================================================

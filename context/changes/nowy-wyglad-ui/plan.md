@@ -172,6 +172,16 @@ Uwaga na pułapki:
 - Prawy przycisk myszy na planszy = anuluj (jak dziś), ale nie w panelu.
 - Z botem: panel musi się odświeżać podczas tury bota (krok co pół sekundy) – `panelStateKey()` to łapie.
 
+Jak zrobiliśmy (2026-11-25) – różnice względem planu:
+- **Dwie kartki**: plansza ma własny canvas `#board` (rozmiar z CSS, `resizeBoardCanvas`), a stary
+  `#game` 800×600 zostaje dla zwycięstwa i MULTIPLAYER (do fazy 6). `canvas`/`ctx` to „kartka w ręku”:
+  pętla gry przed rysowaniem woła `useCanvas(...)`, więc stary kod rysujący zadziałał bez zmian.
+- Zamiast `panelStateKey()`: `renderGameUi()` co klatkę buduje kod HTML i zmienia stronę tylko,
+  gdy jest inny niż ostatnio (`setHtml`). Obrazki to `<img>` z adresem wstawianym osobno (`fillPictures`).
+- Komunikaty (`message`, `attackInfo`) są w kolorowej podpowiedzi na dole panelu (`getPanelHint()`),
+  bez osobnego dymku `#toast`.
+- Parametry zrzutów: `?ekran=gra&zaznacz=ratusz|jednostka|stawianie`, `?ekran=zwyciestwo`.
+
 ### Success Criteria:
 #### Automated Verification:
 - Testy przechodzą: `node tests/run-tests.js`
@@ -325,8 +335,8 @@ Obrazki z nieznanych stron internetowych – **nie** (zasada projektu).
 
 #### Manual
 
-- [ ] 2.3 EDYTOR: 2–8 graczy, kraje, rozmiar planszy → START działa jak wcześniej
-- [ ] 2.4 1 VS BOT: kraje, tryb, rozmiar → START; MULTIPLAYER dalej otwiera stary ekran (canvas)
+- [x] 2.3 EDYTOR: 2–8 graczy, kraje, rozmiar planszy → START działa jak wcześniej — 9231787
+- [x] 2.4 1 VS BOT: kraje, tryb, rozmiar → START; MULTIPLAYER dalej otwiera stary ekran (canvas) — 9231787
 
 ### Phase 3: Gra – plansza osobno, panel w HTML (komputer)
 

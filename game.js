@@ -25,23 +25,44 @@ const FONTS = {
 };
 const FONT_WAIT_MS = 1500;  // najdłużej tyle czekamy na czcionki przed startem gry
 
-const RECRUIT_TOP = 192;    // gdzie w panelu zaczyna się lista jednostek budynku
-const RECRUIT_STEP = 28;    // odstęp między przyciskami jednostek (8 jednostek musi się zmieścić)
-const BUILD_LIST_TOP = 194; // gdzie zaczyna się lista budowli w zakładce
-const BUILD_LIST_STEP = 31; // odstęp między przyciskami budowli
-
 const BOT_STEP_MS = 500;        // co ile milisekund bot robi jeden krok (500 = pół sekundy)
 const BOT_FAST_AFTER = 20;      // po tylu krokach w jednej turze bot przyspiesza (duża armia)...
 const BOT_FAST_STEP_MS = 150;   // ...i robi krok co tyle milisekund
 
-const BOARD_AREA = 600;     // plansza zajmuje kwadrat 600×600 po lewej
-const PANEL_X = 600;        // panel z informacjami zaczyna się tu
-const PANEL_WIDTH = 200;    // szerokość panelu
+const BOARD_PADDING = 14;   // odstęp planszy od brzegu jej canvasu (żeby gruba ramka się mieściła)
 
-// --- Przygotowanie canvasu ---
+// --- Przygotowanie canvasów: mamy DWIE "kartki" ---
+//  boardCanvas = plansza w trakcie gry (jej rozmiar dopasowuje się do okna)
+//  cardCanvas  = stara kartka 800×600 dla ekranów, które jeszcze są na canvasie:
+//                zwycięstwo i gra przez internet (MULTIPLAYER) - przeniesiemy je w fazie 6
+const boardCanvas = document.getElementById("board");
+const cardCanvas = document.getElementById("game");
 
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d"); // ctx = "pędzel", którym rysujemy
+// canvas i ctx = kartka i "pędzel", którymi rysujemy TERAZ. Cały kod rysujący używa właśnie ich,
+// a pętla gry przed rysowaniem "bierze do ręki" właściwą kartkę (useCanvas).
+let canvas = cardCanvas;
+let ctx = cardCanvas.getContext("2d");
+let viewWidth = cardCanvas.width;    // szerokość kartki w jednostkach, w których rysujemy
+let viewHeight = cardCanvas.height;  // wysokość (na planszy = piksele CSS, na starej kartce = 800×600)
+
+// Rozmiar planszy na ekranie (ustawia resizeBoardCanvas): piksele CSS i gęstość ekranu
+const boardSize = { width: 0, height: 0, ratio: 1 };
+
+// Bierze do ręki kartkę "which" (boardCanvas albo cardCanvas)
+function useCanvas(which) {
+  canvas = which;
+  ctx = which.getContext("2d");
+  if (which === boardCanvas) {
+    viewWidth = boardSize.width;
+    viewHeight = boardSize.height;
+    // Ekran "retina": canvas ma więcej pikseli niż CSS - rysujemy w pikselach CSS, a skalę dokłada setTransform
+    ctx.setTransform(boardSize.ratio, 0, 0, boardSize.ratio, 0, 0);
+  } else {
+    viewWidth = which.width;
+    viewHeight = which.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+}
 
 // --- Stan programu (to, co zmienia się w czasie) ---
 const mouse = { x: -1, y: -1 };  // gdzie jest myszka
@@ -105,6 +126,8 @@ const DRAG_MIN_PIXELS = 6;      // o ile trzeba przesunąć myszkę, żeby to by
 function goToScreen(screenName) {
   currentScreen = screenName;
   message = "";
+  mouse.x = -1;   // na nowym ekranie myszka jeszcze "nigdzie nie jest"
+  mouse.y = -1;
   if (screenName !== "multiMenu") hideCaptcha();   // okienko captchy tylko w MULTIPLAYER
   if (screenName !== "game") {
     clearChat();          // czat jest tylko w grze (chat.js)
@@ -120,24 +143,24 @@ function goToScreen(screenName) {
 // Rysuje tło jak w zeszycie w kratkę
 function drawPaper() {
   ctx.fillStyle = "#fbfaf4";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, viewWidth, viewHeight);
 
   ctx.strokeStyle = "rgba(61, 123, 253, 0.13)";  // jasnoniebieska kratka (prześwituje przez nią kartka)
   ctx.lineWidth = 1;
 
   // Linie pionowe - pętla idzie co jedną kratkę
-  for (let x = 0; x <= canvas.width; x += GRID) {
+  for (let x = 0; x <= viewWidth; x += GRID) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    ctx.lineTo(x, canvas.height);
+    ctx.lineTo(x, viewHeight);
     ctx.stroke();
   }
 
   // Linie poziome
-  for (let y = 0; y <= canvas.height; y += GRID) {
+  for (let y = 0; y <= viewHeight; y += GRID) {
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y);
+    ctx.lineTo(viewWidth, y);
     ctx.stroke();
   }
 }
@@ -253,89 +276,26 @@ function drawMessage(y) {
 }
 
 // =====================================================
-//  PRZYCISKI EKRANÓW NA CANVASIE (gra, zwycięstwo, online)
+//  PRZYCISKI EKRANÓW NA CANVASIE (zwycięstwo, online)
 //  Każdy przycisk: napis, pozycja (x, y), rozmiar (w, h)
 //  i onClick - co się dzieje po kliknięciu.
-//  Przyciski menu (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) są w HTML - patrz ui-menu.js.
+//  Przyciski menu i gry są w HTML - patrz ui-menu.js i ui-panel.js.
 // =====================================================
 
-function getGameButtons() {
-  // Gdy widać baner zmiany tury, przyciski są "zasłonięte"
-  if (showTurnBanner) return [];
-
-  // Mały przycisk MENU w prawym górnym rogu panelu.
-  // Przez internet zamiast niego jest PODDAJ SIĘ (z gry przez internet się nie "wychodzi").
-  let menuButton = { label: "MENU", x: PANEL_X + PANEL_WIDTH - 62, y: 12, w: 50, h: 26, fontSize: 11,
-    onClick: () => goToScreen("title") };
-  if (online) menuButton = getSurrenderButton(PANEL_X + PANEL_WIDTH - 74, 12, 66, 26);   // online.js
-
-  // Przez internet, w turze przeciwnika: tylko PODDAJ SIĘ (patrzymy, nic nie zmieniamy)
-  // (+ przycisk WYCISZ CZAT z chat.js, gdy przeciwnik coś napisał)
-  if (!isMyTurn()) return [menuButton, ...getChatButtons()];
-
-  const buttons = [];
-  const x = PANEL_X + 15;
-  const w = PANEL_WIDTH - 30;
-  const selected = getSelectedBuilding();
-
-  if (getSelectedUnit()) {
-    // Wybrana jednostka: tylko przycisk ZAMKNIJ (informacje rysuje drawPanel)
-    buttons.push({ label: "ZAMKNIJ", x: x, y: 255, w: w, h: 34, fontSize: 15,
-      onClick: clearSelection });
-  } else if (selected) {
-    // Kliknięty budynek: w fazie budowy lista - jednostki, ulepszenia i badania (niskie przyciski)
-    getBuildingMenu(selected).forEach((item, index) => {
-      buttons.push(Object.assign({
-        x: x, y: RECRUIT_TOP + index * RECRUIT_STEP, w: w, h: RECRUIT_STEP - 3, fontSize: 13,
-      }, item));
-    });
-    // Mały przycisk "X" obok nagłówka zamyka budynek
-    buttons.push({ label: "X", x: PANEL_X + PANEL_WIDTH - 38, y: 162, w: 24, h: 24, fontSize: 14,
-      onClick: clearSelection });
-  } else {
-    // Nic nie kliknięte: dwie zakładki i budowle z wybranej zakładki
-    for (const [tab, label, tabX] of [["budynki", "BUDYNKI", x], ["obrona", "OBRONA", x + 88]]) {
-      buttons.push({ label: label, x: tabX, y: 164, w: 82, h: 22, fontSize: 12,
-        selected: buildTab === tab,
-        onClick: () => { buildTab = tab; action = null; } });
-    }
-    getBuildableKeys().forEach((key, index) => {
-      const type = BUILDING_TYPES[key];
-      buttons.push({
-        label: type.name + " (" + type.shape.length + ")",
-        x: x, y: BUILD_LIST_TOP + index * BUILD_LIST_STEP, w: w, h: BUILD_LIST_STEP - 3, fontSize: 14,
-        selected: action !== null && action.key === key,
-        onClick: () => startPlacing("building", key),
-      });
-    });
-  }
-
-  // Przycisk następnej ery - tylko gdy nic nie jest wybrane i nie jesteśmy w ostatniej erze
-  const nothingSelected = !getSelectedUnit() && !selected && !action;
-  if (nothingSelected && game.players[game.current].era < MAX_ERA) {
-    buttons.push({ label: "NASTĘPNA ERA", x: x, y: 478, w: w, h: 42, fontSize: 18,
-      onClick: goToNextEra });
-  }
-
-  buttons.push({ label: "KONIEC TURY", x: x, y: 530, w: w, h: 52, fontSize: 20, primary: true,
-    onClick: finishTurn });
-  buttons.push(menuButton);
-  buttons.push(...getChatButtons());   // WYCISZ CZAT (chat.js)
-
-  return buttons;
-}
-
-// Lista przycisków w panelu wybranego budynku:
-//  - jednostki do zrobienia, np. "Pikinier (1)"
-//  - ulepszenia, np. "↑ Halabardnik (4)"
-//  - badania w uniwersytecie, np. "Zbadaj: Proch (4)"
-// hint = podpowiedź pokazywana w panelu, gdy myszka jest nad przyciskiem
+// Lista rzeczy do kupienia w panelu wybranego budynku (pokazuje ją ui-panel.js):
+//  - jednostki do zrobienia, np. Pikinier (koszt 1)
+//  - ulepszenia, np. ↑ Halabardnik (koszt 4)
+//  - badania w uniwersytecie, np. Zbadaj: Proch (koszt 4)
+// Każda rzecz: kind + key (jaki obrazek pokazać), name, cost, hint (podpowiedź po najechaniu),
+// selected (czy właśnie to stawiamy) i onClick (co zrobić po kliknięciu).
 function getBuildingMenu(building) {
   const items = [];
 
   for (const key of getRecruitOptions(game, building)) {
     items.push({
-      label: UNIT_TYPES[key].name + " (" + unitCost(key) + ")",
+      kind: "unit", key: key,
+      name: UNIT_TYPES[key].name,
+      cost: unitCost(key),
       selected: action !== null && action.key === key,
       onClick: () => startPlacing("unit", key),
     });
@@ -344,14 +304,18 @@ function getBuildingMenu(building) {
     const fromName = UNIT_TYPES[up.from].name;
     const toName = UNIT_TYPES[up.to].name;
     items.push({
-      label: "↑ " + toName + " (" + UPGRADE_COST + ")",
+      kind: "unit", key: up.to,
+      name: "↑ " + toName,
+      cost: UPGRADE_COST,
       hint: "Ulepszenie: wszyscy " + fromName + " staną się: " + toName + ".",
       onClick: () => buyFromMenu(buyUpgrade(game, building, up.from), "Ulepszono: " + fromName + " → " + toName + "!"),
     });
   }
   for (const key of getResearchOptions(game, building)) {
     items.push({
-      label: "Zbadaj: " + RESEARCH[key].name + " (" + RESEARCH_COST + ")",
+      kind: "research", key: key,
+      name: "Zbadaj: " + RESEARCH[key].name,
+      cost: RESEARCH_COST,
       hint: RESEARCH[key].info,
       onClick: () => buyFromMenu(buyResearch(game, building, key), "Zbadano: " + RESEARCH[key].name + "!"),
     });
@@ -393,7 +357,6 @@ function getVictoryButtons() {
 
 // Zwraca przyciski ekranu, na którym teraz jesteśmy
 function getButtons() {
-  if (currentScreen === "game") return getGameButtons();
   if (currentScreen === "victory") return getVictoryButtons();
   if (currentScreen === "multiMenu") return getMultiMenuButtons();   // online.js
   if (currentScreen === "searching") return getSearchingButtons();   // online.js
@@ -423,16 +386,38 @@ function startGame() {
   goToScreen("game");
 }
 
-// Liczy, jak duża ma być jedna kratka, żeby cała plansza zmieściła się w 600×600
+// Liczy, jak duża ma być jedna kratka, żeby cała plansza zmieściła się na swoim canvasie
+// (rozmiar canvasu planszy zależy od okna - patrz resizeBoardCanvas)
 function setupBoard() {
-  const cell = Math.floor(Math.min(BOARD_AREA / game.cols, BOARD_AREA / game.rows));
+  if (!game) return;
+  const areaWidth = boardSize.width - BOARD_PADDING * 2;
+  const areaHeight = boardSize.height - BOARD_PADDING * 2;
+  const cell = Math.max(4, Math.floor(Math.min(areaWidth / game.cols, areaHeight / game.rows)));
   board = {
     cell: cell,
-    // Przesunięcie, żeby plansza była na środku swojego obszaru
-    offsetX: Math.floor((BOARD_AREA - cell * game.cols) / 2),
-    offsetY: Math.floor((BOARD_AREA - cell * game.rows) / 2),
+    // Przesunięcie, żeby plansza była na środku swojego canvasu
+    offsetX: Math.floor((boardSize.width - cell * game.cols) / 2),
+    offsetY: Math.floor((boardSize.height - cell * game.rows) / 2),
   };
 }
+
+// Dopasowuje canvas planszy do miejsca, które dał mu CSS (.board-wrap).
+// Woła ją "obserwator rozmiaru" (ResizeObserver) - za każdym razem, gdy zmienia się okno.
+function resizeBoardCanvas() {
+  const width = Math.floor(boardCanvas.clientWidth);
+  const height = Math.floor(boardCanvas.clientHeight);
+  if (width === 0 || height === 0) return;   // ekran gry schowany - nie ma czego mierzyć
+  const ratio = window.devicePixelRatio || 1;
+  boardSize.width = width;
+  boardSize.height = height;
+  boardSize.ratio = ratio;
+  // Canvas ma tyle pikseli, ile naprawdę ma ekran (ostry obraz na telefonach)
+  boardCanvas.width = Math.round(width * ratio);
+  boardCanvas.height = Math.round(height * ratio);
+  setupBoard();
+}
+
+new ResizeObserver(resizeBoardCanvas).observe(boardCanvas);
 
 // =====================================================
 //  GRA PRZEZ INTERNET - "haczyki" (reszta jest w online.js)
@@ -766,7 +751,7 @@ function getHoveredMove() {
 
 // Zamienia pozycję myszki na kratkę planszy ({x, y}) albo null, gdy myszka jest poza planszą
 function mouseToCell(pos) {
-  if (!board || pos.x >= PANEL_X) return null;
+  if (!board || !game) return null;
   const x = Math.floor((pos.x - board.offsetX) / board.cell);
   const y = Math.floor((pos.y - board.offsetY) / board.cell);
   if (!isInsideBoard(game, x, y)) return null;
@@ -1282,177 +1267,26 @@ function drawGhost() {
 }
 
 // =====================================================
-//  GRA - panel z informacjami (po prawej)
+//  GRA - podpowiedź w panelu (sam panel buduje ui-panel.js)
 // =====================================================
 
-function drawPanel() {
-  // Tło panelu
-  ctx.fillStyle = "#f3efe2";
-  ctx.fillRect(PANEL_X, 0, PANEL_WIDTH, canvas.height);
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(PANEL_X, 0);
-  ctx.lineTo(PANEL_X, canvas.height);
-  ctx.stroke();
+// Podpowiedź z przycisku w panelu, nad którym jest myszka (np. co daje ulepszenie).
+// Ustawia ją ui-panel.js, gdy najedziesz na przycisk z podpowiedzią.
+let panelHoverHint = "";
 
-  const left = PANEL_X + 15;
-  const centerX = PANEL_X + PANEL_WIDTH / 2;
-  const player = game.players[game.current];
-
-  // Przez internet napis jest mniejszy, bo obok jest zegar tury i przycisk PODDAJ SIĘ
-  drawText("TURA " + game.turn, left, 26, online ? 17 : 22, "#000000", "left");
-  if (online) drawOnlineClock();   // zegar tury 5:00 (online.js)
-
-  // Kto teraz gra - prostokąt w kolorze gracza
-  ctx.fillStyle = player.color;
-  ctx.fillRect(left, 48, PANEL_WIDTH - 30, 32);
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(left, 48, PANEL_WIDTH - 30, 32);
-  drawText(player.colorName, centerX, 65, 19, "#ffffff");
-
-  drawPlayerSquares(centerX, 95);
-
-  // Era gracza, np. "Era feudalna (2/4)"
-  drawText(eraTitle(player.era) + " (" + player.era + "/" + MAX_ERA + ")", centerX, 115, 14, "#1a5276");
-
-  // Punkty budowy (wspólne: na budowanie i na kroki ponad darmowe)
-  drawText("Punkty budowy: " + game.buildPoints, left, 136, 17, "#000000", "left");
-  if (game.barracksBonus > 0) {
-    drawText("+" + game.barracksBonus + " bonus na koszary", left, 154, 13, "#555555", "left");
-  }
-
-  // Przez internet, w turze przeciwnika: zamiast budowania - "Tura przeciwnika" i statystyki
-  if (!isMyTurn()) {
-    drawOpponentTurnPanel(left);   // online.js
-    getButtons().forEach(drawButton);
-    return;
-  }
-
-  // Środek panelu: informacje o jednostce albo nagłówek nad przyciskami.
-  // infoY = gdzie pod spodem wypisać podpowiedź
-  const unit = getSelectedUnit();
-  const selected = getSelectedBuilding();
-  let infoY = 190;
-  if (unit) {
-    drawUnitInfo(unit, left);
-    infoY = 305;
-  } else if (selected) {
-    // Wybrany budynek: nazwa, a pod nią jednostki do zrobienia albo informacje o budowli
-    drawText(BUILDING_TYPES[selected.type].name, left, 176, 15, "#000000", "left");
-    const recruits = getBuildingMenu(selected).length;
-    if (recruits > 0) {
-      infoY = RECRUIT_TOP + recruits * RECRUIT_STEP + 12;
-    } else {
-      infoY = drawBuildingInfo(selected, left);
-    }
-  } else {
-    // Zakładki BUDYNKI / OBRONA rysują się jako przyciski; pod listą podpowiedź
-    infoY = BUILD_LIST_TOP + getBuildableKeys().length * BUILD_LIST_STEP + 12;
-  }
-
-  drawPanelInfo(left, infoY);
-
-  getButtons().forEach(drawButton);
-}
-
-// Rząd małych kwadracików - po jednym dla każdego gracza.
-// Gracz, który ma turę, ma grubą ramkę; gracz, który odpadł, ma krzyżyk.
-function drawPlayerSquares(centerX, y) {
-  const size = 16;
-  const gap = 5;
-  const count = game.players.length;
-  let x = centerX - (count * size + (count - 1) * gap) / 2;
-
-  game.players.forEach((p, index) => {
-    ctx.fillStyle = p.color;
-    ctx.fillRect(x, y - size / 2, size, size);
-    ctx.strokeStyle = "#000000";
-    ctx.lineWidth = index === game.current ? 3 : 1;
-    ctx.strokeRect(x, y - size / 2, size, size);
-    if (!p.alive) {
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x, y - size / 2);
-      ctx.lineTo(x + size, y + size / 2);
-      ctx.moveTo(x + size, y - size / 2);
-      ctx.lineTo(x, y + size / 2);
-      ctx.stroke();
-    }
-    x += size + gap;
-  });
-}
-
-// Informacje o wybranej budowli (bez jednostek do zrobienia): życie, strzelanie, budowa.
-// Zwraca y, pod którym można pisać podpowiedź.
-function drawBuildingInfo(building, left) {
-  const type = BUILDING_TYPES[building.type];
-  drawText("Życie: " + building.hp + "/" + building.maxHp, left, 196, 13, "#333333", "left");
-  let y = 214;
-  if (building.underConstruction) {
-    drawText("W budowie! Gotowy w następnej", left, y, 13, "#b9770e", "left");
-    drawText("turze (zabierze " + building.debt + " pkt).", left, y + 18, 13, "#b9770e", "left");
-    return y + 46;
-  }
-  if (type.attack) {
-    const state = building.hasAttacked ? "strzał użyty" : "strzał gotowy";
-    drawText("Atak: " + type.attack + "   Zasięg: " + type.range, left, y, 13, "#333333", "left");
-    drawText("(" + state + ")", left, y + 18, 13, "#333333", "left");
-    return y + 46;
-  }
-  if (type.gate) {
-    drawText("Twoje jednostki przechodzą,", left, y, 13, "#333333", "left");
-    drawText("wrogowie nie.", left, y + 18, 13, "#333333", "left");
-    return y + 46;
-  }
-  if (type.wall) {
-    drawText("Blokuje drogę wszystkim.", left, y, 13, "#333333", "left");
-    return y + 28;
-  }
-  return y + 10;
-}
-
-// Informacje o wybranej jednostce: nazwa, życie, atak, zasięg i punkty ruchu oddziału
-function drawUnitInfo(unit, left) {
-  const type = UNIT_TYPES[unit.type];
-  const squad = getSquadOfUnit(game, unit);
-
-  drawText(type.name, left, 172, 17, "#000000", "left");
-  drawText("Życie: " + unit.hp + "/" + unit.maxHp + "   Atak: " + type.attack, left, 195, 13, "#333333", "left");
-  // Czy jednostka może jeszcze zaatakować w tej turze
-  let attackState = "atak gotowy";
-  const attacks = maxAttacks(game, unit);   // np. jeż: 15 na turę
-  if (type.attack <= 0) attackState = "nie walczy";
-  else if (unit.debt) attackState = "dług " + unit.debt + " pkt";   // jednostka z zamku zrobiona na dług
-  else if (unit.isNew) attackState = "nowa - czeka";
-  else if (unit.hasAttacked) attackState = "atak użyty";
-  else if (attacks > 1) attackState = "ataki: " + (attacks - (unit.attacksUsed || 0)) + "/" + attacks;
-  // Zasięg 999 (kot z AK-47) to "nieskończoność" - pokazujemy znaczek ∞
-  const range = type.range >= 999 ? "∞" : type.range;
-  drawText("Zasięg: " + range + "   (" + attackState + ")", left, 213, 13, "#333333", "left");
-
-  if (squad) {
-    // Ruch = darmowe kroki (najsłabszej jednostki w oddziale) + wspólne punkty budowy
-    const size = squad.unitIds.length;
-    const squadText = size === 1 ? "Sam" : "Oddział: " + size + " jedn.";
-    // Żaba ma ruch "bez końca" (999 kroków) - pokazujemy ∞
-    const movePoints = squad.points >= UNLIMITED_STEPS ? "∞" : squad.points;
-    drawText(squadText + "   Ruch: " + movePoints, left, 236, 13, "#000000", "left");
-  }
-}
-
-// Podpowiedź albo powód, dla którego czegoś nie wolno. y = gdzie zacząć pisać.
-function drawPanelInfo(left, y) {
+// Co napisać na dole panelu? Zwraca { text, tone }.
+// tone = "plain" (szary), "info" (niebieski), "ok" (zielony) albo "bad" (czerwony).
+// Ważniejsze rzeczy są niżej w funkcji - nadpisują te wcześniejsze.
+function getPanelHint() {
   let text = "Kliknij budynek albo jednostkę.";
-  let color = "#555555";
+  let tone = "plain";
 
   // Gdy nic nie jest wybrane: co trzeba mieć do następnej ery
   if (game.players[game.current].era < MAX_ERA) {
     const eraCheck = canAdvanceEra(game);
     if (eraCheck.ok) {
       text = "Masz wszystko do następnej ery!";
-      color = "#1e8449";
+      tone = "ok";
     } else {
       text = eraCheck.reason;
     }
@@ -1462,13 +1296,13 @@ function drawPanelInfo(left, y) {
     const hasRecruits = getRecruitOptions(game, selectedBuilding).length > 0;
     const hasMenu = getBuildingMenu(selectedBuilding).length > 0;
     text = hasRecruits ? "Wybierz jednostkę, potem kliknij obok budynku (albo obok swojej jednostki przy nim)." : (hasMenu ? "Wybierz z listy." : "");
-    color = "#555555";
+    tone = "plain";
     if (canFight(selectedBuilding) && attackTargets.length === 0 && !selectedBuilding.hasAttacked) {
       text = "Brak wrogów w zasięgu.";
     }
     if (attackTargets.length > 0) {
       text = "Czerwona ramka = wróg w zasięgu. Kliknij go, żeby strzelić!";
-      color = "#c0392b";
+      tone = "bad";
     }
   }
 
@@ -1479,7 +1313,7 @@ function drawPanelInfo(left, y) {
     const hovered = cell ? getObjectAt(game, cell.x, cell.y) : null;
     if (hovered && attackTargets.includes(hovered)) {
       text = "Obrażenia: " + getDamage(game, attacker, hovered) + " (wróg ma " + hovered.hp + " życia).";
-      color = "#c0392b";
+      tone = "bad";
     }
   }
 
@@ -1488,96 +1322,43 @@ function drawPanelInfo(left, y) {
     text = "Kliknij pole, żeby ruszyć. Przeciągnij ramkę myszką = oddział.";
     if (attackTargets.length > 0) {
       text = "Czerwona ramka = wróg w zasięgu. Kliknij go, żeby zaatakować!";
-      color = "#c0392b";
+      tone = "bad";
     }
     const move = getHoveredMove();
     if (move) {
       text = "Ten ruch kosztuje " + move.cost + " pkt.";
-      color = "#1e8449";
+      tone = "ok";
     }
     // Myszka nad wrogiem w zasięgu - pokazujemy, ile obrażeń zadamy
     const cell = mouseToCell(mouse);
     const hovered = cell ? getObjectAt(game, cell.x, cell.y) : null;
     if (hovered && attackTargets.includes(hovered)) {
       text = "Obrażenia: " + getDamage(game, unit, hovered) + " (wróg ma " + hovered.hp + " życia).";
-      color = "#c0392b";
+      tone = "bad";
     }
   }
 
-  // Wynik ostatniego ataku
+  // Wynik ostatniego ataku (albo ulepszenia)
   if (attackInfo !== "") {
     text = attackInfo;
-    color = "#1a5276";
+    tone = "info";
   }
 
   if (action) {
     text = "Kliknij na planszy, żeby postawić. R = obróć, Esc = anuluj.";
+    tone = "plain";
     // Jeśli duch stoi w złym miejscu - pokazujemy dlaczego
     const ghost = getGhostCells(mouseToCell(mouse));
     if (ghost) {
       const check = checkGhost(ghost);
-      if (!check.ok) { text = check.reason; color = "#c0392b"; }
+      if (!check.ok) { text = check.reason; tone = "bad"; }
     }
   }
   // Myszka nad przyciskiem ulepszenia/badania - pokazujemy, co ono daje
-  const hoveredButton = getButtons().find(btn => btn.hint && isInside(mouse.x, mouse.y, btn));
-  if (hoveredButton) { text = hoveredButton.hint; color = "#1a5276"; }
+  if (panelHoverHint !== "") { text = panelHoverHint; tone = "info"; }
 
-  if (message !== "") { text = message; color = "#c0392b"; }
-
-  drawWrappedText(text, left, y, PANEL_WIDTH - 30, 18, 14, color);
-}
-
-// Pisze tekst w kilku linijkach, żeby zmieścił się w szerokości maxWidth
-function drawWrappedText(text, x, y, maxWidth, lineHeight, size, color) {
-  ctx.font = fontFor(size, "ui");
-  const words = text.split(" ");
-  let line = "";
-
-  for (const word of words) {
-    const testLine = line === "" ? word : line + " " + word;
-    // Jeśli linijka zrobiła się za długa - piszemy to, co było, i zaczynamy nową
-    if (ctx.measureText(testLine).width > maxWidth && line !== "") {
-      drawText(line, x, y, size, color, "left");
-      line = word;
-      y += lineHeight;
-    } else {
-      line = testLine;
-    }
-  }
-  drawText(line, x, y, size, color, "left");
-}
-
-// Duży napis na środku ekranu: "Tura gracza X - kliknij, aby zacząć"
-function drawTurnBanner() {
-  const player = game.players[game.current];
-
-  // Przyciemnienie całego ekranu
-  ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // Okienko w kolorze gracza
-  ctx.fillStyle = player.color;
-  ctx.fillRect(150, 200, 500, 200);
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = LINE_WIDTH;
-  ctx.strokeRect(150, 200, 500, 200);
-
-  drawText("TURA " + game.turn, 400, 235, 26, "#ffffff");
-  // Przez internet: "TWOJA TURA" albo czyja tura (w EDYTORZE zawsze "Gracz ...")
-  let title = "Gracz " + player.colorName;
-  let hint = "Kliknij, aby zacząć";
-  // Z botem baner widać tylko w twojej turze
-  if ((online || isBotGame()) && isMyTurn()) title = "TWOJA TURA (" + player.colorName + ")";
-  if (online && !isMyTurn()) {
-    title = "Zaczyna: " + player.colorName;
-    hint = "Kliknij, aby oglądać";
-  }
-  drawText(title, 400, 282, title.length > 22 ? 26 : 40, "#ffffff");
-  drawText(eraTitle(player.era), 400, 320, 18, "#ffffff");
-  // Informacja o zmianie ery poprzedniego gracza (jeśli była)
-  if (turnBannerNote !== "") drawText("⭐ " + turnBannerNote, 400, 350, 16, "#ffffff");
-  drawText(hint, 400, 380, 18, "#ffffff");
+  if (message !== "") { text = message; tone = "bad"; }
+  return { text: text, tone: tone };
 }
 
 // Ekran zwycięstwa: duży napis i okienko w kolorze zwycięzcy
@@ -1692,39 +1473,41 @@ function drawTongueAttacks() {
 }
 
 function drawGameScreen() {
+  if (boardSize.width === 0) return;   // ekran gry jeszcze się nie ułożył - nie ma gdzie rysować
   drawPaper();
   drawBoardGrid();
   drawObjects();
-  drawTongueAttacks();               // język żaby (nad jednostkami, pod panelem)
+  drawTongueAttacks();               // język żaby (nad jednostkami)
   drawGhost();
   drawFrame();
-  drawPanel();
   if (online) drawOnlineOverlay();   // czerwony pasek "przeciwnik się rozłączył" (online.js)
   drawChat();                        // wiadomości czatu w lewym dolnym rogu (chat.js)
-  if (showTurnBanner) drawTurnBanner();
 }
 
 // =====================================================
 //  MYSZKA
 // =====================================================
 
-// Zamienia pozycję myszki na ekranie na pozycję na canvasie.
-// Potrzebne, bo canvas może być zmniejszony na małym ekranie.
-// clientLeft/clientTop = grubość czarnej ramki z CSS - pomijamy ją, żeby kliknięcie trafiało
-// dokładnie tam, gdzie jest kursor (clientWidth/clientHeight = sama kartka, bez ramki).
-function getMousePos(event) {
-  const rect = canvas.getBoundingClientRect();
-  const left = rect.left + canvas.clientLeft;
-  const top = rect.top + canvas.clientTop;
+// Zamienia pozycję myszki na ekranie na pozycję na kartce "target".
+//  - plansza (boardCanvas): piksele CSS, bo właśnie w nich na niej rysujemy,
+//  - stara kartka (cardCanvas): jednostki 800×600 (na małym ekranie kartka jest zmniejszona).
+// clientLeft/clientTop = grubość ramki z CSS - pomijamy ją, żeby kliknięcie trafiało dokładnie pod kursor.
+function getMousePos(event, target) {
+  const rect = target.getBoundingClientRect();
+  const x = event.clientX - rect.left - target.clientLeft;
+  const y = event.clientY - rect.top - target.clientTop;
+  if (target === boardCanvas) return { x: x, y: y };
   return {
-    x: (event.clientX - left) * (canvas.width / canvas.clientWidth),
-    y: (event.clientY - top) * (canvas.height / canvas.clientHeight),
+    x: x * (target.width / target.clientWidth),
+    y: y * (target.height / target.clientHeight),
   };
 }
 
-// Ruch myszki: zapamiętujemy, gdzie jest, i zmieniamy kursor na "rączkę" nad przyciskiem
-canvas.addEventListener("mousemove", function (event) {
-  const pos = getMousePos(event);
+// --- PLANSZA (boardCanvas) ---
+
+// Ruch myszki nad planszą: zapamiętujemy, gdzie jest (duch, podpowiedzi, ramka)
+boardCanvas.addEventListener("mousemove", function (event) {
+  const pos = getMousePos(event, boardCanvas);
   mouse.x = pos.x;
   mouse.y = pos.y;
 
@@ -1732,63 +1515,72 @@ canvas.addEventListener("mousemove", function (event) {
   if (dragStart && Math.hypot(pos.x - dragStart.x, pos.y - dragStart.y) >= DRAG_MIN_PIXELS) {
     isDragging = true;
   }
+});
 
-  const overButton = getButtons().some(btn => isInside(mouse.x, mouse.y, btn));
-  canvas.style.cursor = overButton ? "pointer" : "default";
+// Myszka wyjechała z planszy (np. do panelu) - nie ma już kratki "pod myszką",
+// więc duch i podpowiedzi o polu znikają. (Gdy ciągniemy ramkę, pozycję zostawiamy.)
+boardCanvas.addEventListener("mouseleave", function () {
+  if (isDragging) return;
+  mouse.x = -1;
+  mouse.y = -1;
 });
 
 // Wciśnięcie myszki na planszy: może to początek ramki (gdy nic nie stawiamy)
-canvas.addEventListener("mousedown", function (event) {
+boardCanvas.addEventListener("mousedown", function (event) {
   if (currentScreen !== "game" || showTurnBanner || action || event.button !== 0) return;
-  if (!isMyTurn()) return;   // przez internet: w turze przeciwnika nie robimy oddziałów
-  const pos = getMousePos(event);
-  if (pos.x >= PANEL_X) return;  // ramkę rysujemy tylko na planszy
-  dragStart = pos;
+  if (!isMyTurn()) return;   // w turze przeciwnika (bot, internet) nie robimy oddziałów
+  dragStart = getMousePos(event, boardCanvas);
   isDragging = false;
 });
 
-// Puszczenie myszki (też poza canvasem): jeśli była ramka - robimy z niej oddziały
+// Puszczenie myszki (też poza planszą): jeśli była ramka - robimy z niej oddziały
 window.addEventListener("mouseup", function (event) {
   if (isDragging) {
     finishFrame(dragStart, mouse);
-    // "click" przyjdzie tylko, gdy puściliśmy myszkę nad canvasem
-    skipNextClick = event.target === canvas;
+    // "click" przyjdzie tylko, gdy puściliśmy myszkę nad planszą
+    skipNextClick = event.target === boardCanvas;
   }
   dragStart = null;
   isDragging = false;
 });
 
-// Kliknięcie: sprawdzamy, który przycisk na TYM ekranie został kliknięty
-canvas.addEventListener("click", function (event) {
-  const pos = getMousePos(event);
-
+// Kliknięcie w planszę
+boardCanvas.addEventListener("click", function (event) {
   // To "kliknięcie" to tak naprawdę koniec ramki - pomijamy je
   if (skipNextClick) {
     skipNextClick = false;
     return;
   }
+  if (currentScreen !== "game" || showTurnBanner) return;
+  clickBoard(getMousePos(event, boardCanvas));
+});
 
-  // Baner zmiany tury znika po kliknięciu w dowolnym miejscu
-  if (currentScreen === "game" && showTurnBanner) {
-    showTurnBanner = false;
-    return;
-  }
+// Prawy przycisk myszy na planszy anuluje stawianie (zamiast pokazywać menu przeglądarki)
+boardCanvas.addEventListener("contextmenu", function (event) {
+  event.preventDefault();
+  action = null;
+});
 
+// --- STARA KARTKA (cardCanvas): przyciski ekranu zwycięstwa i MULTIPLAYER ---
+
+// Ruch myszki: zapamiętujemy, gdzie jest, i zmieniamy kursor na "rączkę" nad przyciskiem
+cardCanvas.addEventListener("mousemove", function (event) {
+  const pos = getMousePos(event, cardCanvas);
+  mouse.x = pos.x;
+  mouse.y = pos.y;
+  const overButton = getButtons().some(btn => isInside(mouse.x, mouse.y, btn));
+  cardCanvas.style.cursor = overButton ? "pointer" : "default";
+});
+
+// Kliknięcie: sprawdzamy, który przycisk na TYM ekranie został kliknięty
+cardCanvas.addEventListener("click", function (event) {
+  const pos = getMousePos(event, cardCanvas);
   for (const btn of getButtons()) {
     if (isInside(pos.x, pos.y, btn)) {
       btn.onClick();
       return; // klikamy tylko jeden przycisk naraz
     }
   }
-
-  // Nie trafiliśmy w przycisk - może w planszę?
-  if (currentScreen === "game") clickBoard(pos);
-});
-
-// Prawy przycisk myszy anuluje stawianie (zamiast pokazywać menu przeglądarki)
-canvas.addEventListener("contextmenu", function (event) {
-  event.preventDefault();
-  action = null;
 });
 
 // Klawiatura: R = obróć kształt, Esc = anuluj.
@@ -1809,6 +1601,9 @@ document.addEventListener("keydown", function (event) {
 //  PĘTLA GRY - rysuje wszystko od nowa ok. 60 razy na sekundę
 // =====================================================
 
+// Ekrany, które wciąż są na starej kartce 800×600
+const CARD_SCREENS = ["victory", "multiMenu", "searching", "onlineEnd"];
+
 function gameLoop() {
   time++;
 
@@ -1816,12 +1611,16 @@ function gameLoop() {
   // Ekranów menu (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) nie rysujemy - to strona HTML (ui-menu.js).
   if (currentScreen === "game") {
     runBotStep();      // w turze bota: co pół sekundy jeden krok bota
+    useCanvas(boardCanvas);
     drawGameScreen();
+    renderGameUi();    // ui-panel.js: pasek, panel i przyciski (strona zmienia się tylko, gdy coś się zmieniło)
+  } else if (CARD_SCREENS.includes(currentScreen)) {
+    useCanvas(cardCanvas);
+    if (currentScreen === "victory") drawVictoryScreen();
+    else if (currentScreen === "multiMenu") drawMultiMenuScreen();   // online.js
+    else if (currentScreen === "searching") drawSearchingScreen();   // online.js
+    else if (currentScreen === "onlineEnd") drawOnlineEndScreen();   // online.js
   }
-  else if (currentScreen === "victory") drawVictoryScreen();
-  else if (currentScreen === "multiMenu") drawMultiMenuScreen();   // online.js
-  else if (currentScreen === "searching") drawSearchingScreen();   // online.js
-  else if (currentScreen === "onlineEnd") drawOnlineEndScreen();   // online.js
 
   requestAnimationFrame(gameLoop); // poproś przeglądarkę o następną klatkę
 }
@@ -1843,8 +1642,9 @@ function loadFonts() {
 
 // Zrzuty ekranu: adres z "?ekran=..." od razu otwiera wybrany ekran (używa tego tests/zrzuty.sh).
 // Zwykła gra (adres bez "?") działa jak zawsze. Przykład: index.html?ekran=gra-bot&plansza=duza
-//   ekran = single, edytor, bot, gra (EDYTOR, 2 graczy), gra-bot (1 VS BOT)
+//   ekran = single, edytor, bot, gra (EDYTOR, 2 graczy), gra-bot (1 VS BOT), zwyciestwo
 //   plansza = mala, srednia, duza;  gracze = 2-8 (EDYTOR);  baner=1 = zostaw baner "Tura gracza"
+//   zaznacz = ratusz, jednostka albo stawianie (co ma być wybrane w panelu)
 function openScreenFromAddress() {
   const params = new URLSearchParams(window.location.search);
   const screen = params.get("ekran");
@@ -1861,8 +1661,24 @@ function openScreenFromAddress() {
   else if (screen === "bot") goToScreen("botSetup");
   else if (screen === "gra") startGame();
   else if (screen === "gra-bot") startBotGame();
+  else if (screen === "zwyciestwo") {
+    startGame();
+    game.winner = 0;   // udajemy, że wygrał gracz 1
+    goToScreen("victory");
+  }
 
-  if (currentScreen === "game") showTurnBanner = params.get("baner") === "1";
+  if (currentScreen === "game") {
+    showTurnBanner = params.get("baner") === "1";
+    // zaznacz = co ma być wybrane w panelu: ratusz, jednostka (chłop) albo stawianie (koszary)
+    const pick = params.get("zaznacz");
+    const mine = game.objects.filter(obj => obj.owner === game.current);
+    if (pick === "ratusz") selectedBuildingId = mine.find(obj => obj.type === "ratusz").id;
+    if (pick === "jednostka") {
+      const unit = mine.find(obj => obj.kind === "unit");
+      selectUnit(unit, unit.cells[0]);
+    }
+    if (pick === "stawianie") startPlacing("building", "koszary");
+  }
 }
 
 loadFonts().then(function () {

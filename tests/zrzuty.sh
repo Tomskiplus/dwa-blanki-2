@@ -51,7 +51,12 @@ shot komputer-edytor-8 1280,800 "ekran=edytor&gracze=8"
 shot komputer-bot      1280,800 "ekran=bot"
 shot komputer-gra      1280,800 "ekran=gra"
 shot komputer-baner    1280,800 "ekran=gra&baner=1"
+shot komputer-gra-srednia 1280,800 "ekran=gra&plansza=srednia"
 shot komputer-gra-duza 1280,800 "ekran=gra-bot&plansza=duza"
+shot komputer-ratusz   1280,800 "ekran=gra&zaznacz=ratusz"
+shot komputer-jednostka 1280,800 "ekran=gra&zaznacz=jednostka"
+shot komputer-stawianie 1280,800 "ekran=gra&zaznacz=stawianie"
+shot komputer-zwyciestwo 1280,800 "ekran=zwyciestwo"
 
 # Telefon (390×844 - typowy telefon trzymany pionowo)
 shot telefon-tytul     390,844  "ekran=tytul"            tests/telefon.html
@@ -59,5 +64,6 @@ shot telefon-single    390,844  "ekran=single"           tests/telefon.html
 shot telefon-bot       390,844  "ekran=bot"              tests/telefon.html
 shot telefon-edytor-8  390,844  "ekran=edytor&gracze=8"  tests/telefon.html
 shot telefon-gra       390,844  "ekran=gra-bot"          tests/telefon.html
+shot telefon-ratusz    390,844  "ekran=gra&zaznacz=ratusz" tests/telefon.html
 
 echo "Gotowe: $OUT"

@@ -1,0 +1,571 @@
+// =====================================================
+//  DWA BLANKI II - ekran gry w HTML: pasek u góry, panel, przyciski tury, baner
+//  Canvas rysuje tylko planszę (game.js). Tutaj budujemy resztę ekranu ze stanu gry.
+//  HTML jest w index.html (#game-screen), wygląd w style.css (część "EKRAN GRY").
+//
+//  renderGameUi() woła pętla gry co klatkę, ale stronę zmieniamy TYLKO, gdy coś się zmieniło:
+//  porównujemy nowy kod HTML ze starym (setHtml / setText). Jak w Minecrafcie - chunk
+//  przebudowujemy dopiero wtedy, gdy ktoś postawi albo zniszczy blok.
+// =====================================================
+
+const PORTRAIT_SIZE = 112;   // ramka z obrazkiem w karcie (px) - tyle samo co .portrait w CSS
+const THUMB_SIZE = 38;       // miniaturka w liście (px) - tyle samo co .li .thumb w CSS
+const ART_SIZE = 320;        // powiększony obrazek (px)
+
+// Elementy strony (z index.html), żeby nie szukać ich co klatkę
+const hud = {
+  menu: document.getElementById("hud-menu"),
+  turn: document.getElementById("hud-turn"),
+  clock: document.getElementById("hud-clock"),
+  player: document.getElementById("hud-player"),
+  number: document.getElementById("hud-number"),
+  name: document.getElementById("hud-name"),
+  who: document.getElementById("hud-who"),
+  players: document.getElementById("hud-players"),
+  mute: document.getElementById("hud-mute"),
+  points: document.getElementById("hud-points"),
+  bonus: document.getElementById("hud-bonus"),
+  era: document.getElementById("hud-era"),
+  eraName: document.getElementById("hud-era-name"),
+  pips: document.getElementById("hud-pips"),
+};
+const panelMain = document.getElementById("panel-main");
+const panelHint = document.getElementById("panel-hint");
+const eraButton = document.getElementById("btn-era");
+const endTurnButton = document.getElementById("btn-end");
+const banner = document.getElementById("banner");
+const artView = document.getElementById("artview");
+
+// =====================================================
+//  POMOCNICY
+// =====================================================
+
+// Zmienia zawartość elementu tylko wtedy, gdy jest inna niż ostatnio (oszczędzamy przeglądarce pracy)
+const lastHtml = new Map();
+function setHtml(element, html) {
+  if (lastHtml.get(element) === html) return false;
+  lastHtml.set(element, html);
+  element.innerHTML = html;
+  return true;
+}
+
+function setText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
+// Zamienia znaki specjalne HTML (<, >, &, ") na bezpieczne - tekst zawsze pokaże się jako tekst
+function escapeHtml(text) {
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// Biały czy czarny napis na kolorze gracza? (na żółtym biały byłby nieczytelny)
+function textOn(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16));
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? "#17171c" : "#ffffff";
+}
+
+// Typ obiektu z data.js: jednostka albo budynek
+function typeByKind(kind, key) {
+  return kind === "unit" ? UNIT_TYPES[key] : BUILDING_TYPES[key];
+}
+
+// =====================================================
+//  OBRAZKI - na razie rysunki z planszy (drawings.js), w fazie 5 dojdą namalowane obrazy.
+//  Każdy obrazek rysujemy RAZ na ukrytym canvasie i zapamiętujemy jako "zdjęcie" (data URL).
+// =====================================================
+
+const pictureCache = new Map();
+
+// Zwraca adres obrazka jednostki/budynku w kolorze "color", w kwadracie "size" pikseli
+function pictureUrl(kind, key, color, size) {
+  const id = kind + "|" + key + "|" + color + "|" + size;
+  if (pictureCache.has(id)) return pictureCache.get(id);
+
+  const type = typeByKind(kind, key);
+  const ratio = window.devicePixelRatio || 1;
+  const picture = document.createElement("canvas");
+  picture.width = Math.round(size * ratio);
+  picture.height = Math.round(size * ratio);
+  const pen = picture.getContext("2d");
+  pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  // Kratka tak duża, żeby cały kształt się zmieścił (ale pojedyncza kratka nie jest olbrzymia)
+  const box = shapeBox(type.shape);   // ui-menu.js
+  const padding = size * 0.12;
+  const cell = Math.min((size - padding * 2) / box.cols, (size - padding * 2) / box.rows, size * 0.42);
+  const x = (size - box.cols * cell) / 2;
+  const y = (size - box.rows * cell) / 2;
+
+  const drawing = kind === "unit" ? UNIT_DRAWINGS[key] : BUILDING_DRAWINGS[key];
+  if (drawing) {
+    // Jednostki mają jasny kolor gracza (jak na planszy), budynki - pełny
+    const fill = kind === "unit" ? lightColor(color) : color;
+    drawPictureAt(pen, type.shape, drawing, x, y, cell, 0, fill);
+  } else {
+    paintCells(pen, type, x, y, cell, color);
+  }
+
+  const url = picture.toDataURL();
+  pictureCache.set(id, url);
+  return url;
+}
+
+// Obiekt bez rysunku w drawings.js (ratusz, koszary, strzelnica...): kolorowe kratki,
+// gruby obrys, dach (ratusz) i litera na środku - tak jak drawBuilding na planszy
+function paintCells(pen, type, x, y, s, color) {
+  pen.save();
+  pen.translate(x, y);
+  pen.lineJoin = "round";
+  let body = type.shape;
+
+  if (type.hasRoof) {
+    // Ratusz: górny rząd to trójkątny dach
+    const roofY = Math.min(...type.shape.map(([, cy]) => cy));
+    const roof = type.shape.filter(([, cy]) => cy === roofY);
+    body = type.shape.filter(([, cy]) => cy !== roofY);
+    const left = Math.min(...roof.map(([cx]) => cx)) * s;
+    const right = (Math.max(...roof.map(([cx]) => cx)) + 1) * s;
+    const peak = (left + right) / 2;
+    pen.beginPath();
+    pen.moveTo(left, (roofY + 1) * s);
+    pen.lineTo(peak, roofY * s);
+    pen.lineTo(right, (roofY + 1) * s);
+    pen.closePath();
+    pen.fillStyle = color;
+    pen.fill();
+    pen.strokeStyle = "#1a1a1a";
+    pen.lineWidth = Math.max(2, s * 0.1);
+    pen.stroke();
+  }
+
+  // Kratki w kolorze gracza
+  pen.fillStyle = color;
+  body.forEach(([cx, cy]) => pen.fillRect(cx * s, cy * s, s, s));
+
+  // Gruby obrys - tylko krawędzie, które nie stykają się z inną kratką
+  const taken = new Set(body.map(([cx, cy]) => cx + "," + cy));
+  pen.strokeStyle = "#1a1a1a";
+  pen.lineWidth = Math.max(2, s * 0.1);
+  pen.beginPath();
+  body.forEach(([cx, cy]) => {
+    const X = cx * s;
+    const Y = cy * s;
+    if (!taken.has(cx + "," + (cy - 1))) { pen.moveTo(X, Y); pen.lineTo(X + s, Y); }
+    if (!taken.has(cx + "," + (cy + 1))) { pen.moveTo(X, Y + s); pen.lineTo(X + s, Y + s); }
+    if (!taken.has((cx - 1) + "," + cy)) { pen.moveTo(X, Y); pen.lineTo(X, Y + s); }
+    if (!taken.has((cx + 1) + "," + cy)) { pen.moveTo(X + s, Y); pen.lineTo(X + s, Y + s); }
+  });
+  pen.stroke();
+
+  // Litera (np. K = koszary) na środku kratek
+  if (type.short) {
+    const xs = body.map(([cx]) => cx);
+    const ys = body.map(([, cy]) => cy);
+    const midX = (Math.min(...xs) + Math.max(...xs) + 1) / 2 * s;
+    const midY = (Math.min(...ys) + Math.max(...ys) + 1) / 2 * s;
+    pen.font = fontFor(Math.floor(s * 0.7), "ui");
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    pen.fillStyle = "#ffffff";
+    pen.fillText(type.short, midX, midY + 1);
+  }
+  pen.restore();
+}
+
+// <img> z obrazkiem. Sam adres wstawia fillPictures - dzięki temu kod HTML panelu jest krótki
+// i można go co klatkę porównywać ze starym.
+function pictureTag(kind, key, color, size, className) {
+  return '<img class="' + className + '" alt="" data-kind="' + kind + '" data-key="' + key + '" ' +
+    'data-color="' + color + '" data-size="' + size + '">';
+}
+
+// Wstawia adresy obrazków do wszystkich <img data-key> w elemencie "root"
+function fillPictures(root) {
+  root.querySelectorAll("img[data-key]").forEach(img => {
+    img.src = pictureUrl(img.dataset.kind, img.dataset.key, img.dataset.color, Number(img.dataset.size));
+  });
+}
+
+// =====================================================
+//  PASEK U GÓRY (HUD)
+// =====================================================
+
+// Mały napis pod nazwą gracza: czyja to tura
+function whoseTurnText() {
+  if (online || isBotGame()) {
+    if (isMyTurn()) return "twoja tura";
+    return isBotGame() ? "tura bota" : "tura przeciwnika";
+  }
+  return "gracz " + (game.current + 1);
+}
+
+function renderHud() {
+  const player = game.players[game.current];
+  setText(hud.turn, String(game.turn));
+
+  // Zegar tury (tylko przez internet) - czerwony, gdy zostało mniej niż 30 sekund
+  hud.clock.hidden = !online;
+  if (online) {
+    const clock = getOnlineClock();   // online.js
+    setText(hud.clock, clock.text);
+    hud.clock.classList.toggle("urgent", clock.urgent);
+  }
+
+  // Kto teraz gra: kółko z numerem, nazwa koloru i napis pod spodem
+  hud.player.style.setProperty("--c", player.color);
+  hud.player.style.setProperty("--c-text", textOn(player.color));
+  setText(hud.number, String(game.current + 1));
+  setText(hud.name, player.colorName);
+  setText(hud.who, whoseTurnText());
+
+  // Kwadraciki wszystkich graczy: obecny ma ramkę, przegrany jest przekreślony
+  setHtml(hud.players, game.players.map((p, index) =>
+    '<i class="' + (index === game.current ? "current" : "") + (p.alive ? "" : " out") + '" ' +
+    'style="--c:' + p.color + '" title="' + escapeHtml(p.colorName) + '"></i>').join(""));
+
+  // Punkty budowy (+ bonus, który można wydać tylko na koszary)
+  setText(hud.points, String(game.buildPoints));
+  hud.bonus.hidden = game.barracksBonus <= 0;
+  setText(hud.bonus, "+" + game.barracksBonus);
+
+  // Era: nazwa i romby (zapalone = tyle er za tobą)
+  setText(hud.eraName, eraTitle(player.era));
+  hud.era.title = eraTitle(player.era) + " (" + player.era + " z " + MAX_ERA + ")";
+  let pips = "";
+  for (let era = 1; era <= MAX_ERA; era++) pips += '<i class="' + (era <= player.era ? "on" : "") + '"></i>';
+  setHtml(hud.pips, pips);
+
+  // MENU - a przez internet PODDAJ SIĘ (pierwsze kliknięcie pyta "NA PEWNO?")
+  const menuButton = online ? getSurrenderButton() : { label: "Menu", selected: false };   // online.js
+  setText(hud.menu, menuButton.label);
+  hud.menu.classList.toggle("is-asking", menuButton.selected);
+
+  // WYCISZ CZAT - tylko przez internet, gdy przeciwnik coś napisał (chat.js)
+  const chatButton = getChatButtons()[0];
+  hud.mute.hidden = !chatButton;
+  if (chatButton) setText(hud.mute, chatButton.label);
+}
+
+// =====================================================
+//  PANEL
+// =====================================================
+
+// Karta "wybrane": ramka z obrazkiem po lewej, po prawej nazwa, życie i dodatki.
+// card = { kind, key, color, eyebrow (mały napis nad nazwą), hp, maxHp, pill: {tone, text}, extra }
+function selCardHtml(card) {
+  const type = typeByKind(card.kind, card.key);
+  let hp = "";
+  if (card.hp !== undefined) {
+    const percent = Math.round(card.hp / card.maxHp * 100);
+    hp = '<div class="hp">' + icon("heart", 16) +
+      '<span class="hp-bar"><i style="width:' + percent + '%"></i></span>' +
+      "<span>" + card.hp + "/" + card.maxHp + "</span></div>";
+  }
+  const pill = card.pill ? '<span class="pill pill-' + card.pill.tone + '">' + escapeHtml(card.pill.text) + "</span>" : "";
+  return '<section class="sel-card" style="--c:' + card.color + '">' +
+      '<button class="portrait" data-act="art" data-kind="' + card.kind + '" data-key="' + card.key + '" ' +
+        'data-color="' + card.color + '" aria-label="Powiększ obrazek">' +
+        pictureTag(card.kind, card.key, card.color, PORTRAIT_SIZE, "art") +
+      "</button>" +
+      '<div class="sel-info">' +
+        '<p class="eyebrow">' + escapeHtml(card.eyebrow) + "</p>" +
+        '<h3 class="sel-name">' + escapeHtml(type.name) + "</h3>" +
+        hp + pill + (card.extra || "") +
+      "</div>" +
+    "</section>";
+}
+
+// Jedno pole ze statystyką, np. [miecz] 3 ATAK
+function statHtml(iconName, value, label) {
+  return '<div class="stat">' + icon(iconName, 18) + "<b>" + value + "</b><small>" + label + "</small></div>";
+}
+
+// Jeden przycisk na liście: miniaturka, nazwa, koszt.
+// item = { kind, key, name, cost, selected, hint }, color = kolor gracza, data = atrybuty data-...
+function listItemHtml(item, color, data) {
+  const thumb = item.kind === "research"
+    ? '<span class="thumb thumb-icon">' + icon("book", 22) + "</span>"   // badanie nie ma rysunku
+    : pictureTag(item.kind, item.key, color, THUMB_SIZE, "thumb");
+  const hint = item.hint ? ' data-hint="' + escapeHtml(item.hint) + '"' : "";
+  return '<button class="li' + (item.selected ? " selected" : "") + '" ' + data + hint + ">" +
+      thumb +
+      '<span class="li-name">' + escapeHtml(item.name) + "</span>" +
+      '<span class="cost" title="koszt w punktach">' + item.cost + "</span>" +
+    "</button>";
+}
+
+// Nic nie wybrane (albo stawiamy budynek): zakładki BUDYNKI / OBRONA i budowle do postawienia
+function buildListHtml(color) {
+  let html = '<h4 class="section-title">Budowa</h4>' +
+    '<div class="segmented seg-sm">' +
+      '<button data-act="tab" data-tab="budynki" aria-pressed="' + (buildTab === "budynki") + '">Budynki</button>' +
+      '<button data-act="tab" data-tab="obrona" aria-pressed="' + (buildTab === "obrona") + '">Obrona</button>' +
+    "</div>";
+  html += '<div class="list">' + getBuildableKeys().map(key => listItemHtml({
+    kind: "building", key: key,
+    name: BUILDING_TYPES[key].name,
+    cost: BUILDING_TYPES[key].shape.length,
+    selected: action !== null && action.key === key,
+  }, color, 'data-act="build" data-key="' + key + '"')).join("") + "</div>";
+  return html;
+}
+
+// Wybrany budynek: jednostki do zrobienia, ulepszenia, badania (lista z getBuildingMenu w game.js)
+function buildingMenuHtml(building, color) {
+  const items = getBuildingMenu(building);
+  if (items.length === 0) return "";
+  const hasRecruits = items.some(item => item.kind === "unit" && !item.hint);
+  return '<h4 class="section-title">' + (hasRecruits ? "Zrób jednostkę" : "Do kupienia") + "</h4>" +
+    '<div class="list">' + items.map((item, index) =>
+      listItemHtml(item, color, 'data-act="menu-item" data-index="' + index + '"')).join("") + "</div>";
+}
+
+// Karta wybranej jednostki: obrazek, życie, stan ataku i 4 statystyki
+function unitCardHtml(unit) {
+  const type = UNIT_TYPES[unit.type];
+  const color = game.players[unit.owner].color;
+  const squad = getSquadOfUnit(game, unit);
+
+  // Czy jednostka może jeszcze zaatakować w tej turze
+  let pill = { tone: "ok", text: "atak gotowy" };
+  const attacks = maxAttacks(game, unit);   // np. jeż: 15 na turę
+  if (type.attack <= 0) pill = { tone: "info", text: "nie walczy" };
+  else if (unit.debt) pill = { tone: "bad", text: "dług " + unit.debt + " pkt" };   // jednostka z zamku na dług
+  else if (unit.isNew) pill = { tone: "info", text: "nowa - czeka" };
+  else if (unit.hasAttacked) pill = { tone: "bad", text: "atak użyty" };
+  else if (attacks > 1) pill = { tone: "ok", text: "ataki: " + (attacks - (unit.attacksUsed || 0)) + "/" + attacks };
+
+  const building = BUILDING_TYPES[type.building];
+  let html = selCardHtml({
+    kind: "unit", key: unit.type, color: color,
+    eyebrow: "Twoja jednostka" + (building ? " · " + building.name : ""),
+    hp: unit.hp, maxHp: unit.maxHp, pill: pill,
+  });
+
+  // Zasięg 999 (kot z AK-47) i ruch 999 (żaba) to "nieskończoność" - pokazujemy ∞
+  const range = type.range >= 999 ? "∞" : type.range;
+  const move = !squad ? "-" : (squad.points >= UNLIMITED_STEPS ? "∞" : squad.points);
+  const squadSize = squad ? squad.unitIds.length : 1;
+  html += '<div class="stats">' +
+    statHtml("sword", type.attack, "Atak") +
+    statHtml("target", range, "Zasięg") +
+    statHtml("boot", move, "Ruch") +
+    statHtml("squad", squadSize, squadSize === 1 ? "Sam" : "Oddział") +
+  "</div>";
+  html += '<button class="btn btn-sm btn-ghost btn-wide" data-act="close">' + icon("close", 16) + " Zamknij</button>";
+  return html;
+}
+
+// Karta wybranego budynku: obrazek, życie i krótki opis (budowa, strzelanie, brama, mur)
+function buildingCardHtml(building) {
+  const type = BUILDING_TYPES[building.type];
+  let perk = "";
+  if (building.underConstruction) perk = "W budowie! Gotowy w następnej turze (zabierze " + building.debt + " pkt).";
+  else if (type.attack) perk = "Atak: " + type.attack + " · Zasięg: " + type.range;
+  else if (type.gate) perk = "Twoje jednostki przechodzą, wrogowie nie.";
+  else if (type.wall) perk = "Blokuje drogę wszystkim.";
+
+  let pill = null;
+  if (type.attack && !building.underConstruction) {
+    pill = building.hasAttacked ? { tone: "bad", text: "strzał użyty" } : { tone: "ok", text: "strzał gotowy" };
+  }
+  return selCardHtml({
+    kind: "building", key: building.type, color: game.players[building.owner].color,
+    eyebrow: "Twój budynek",
+    hp: building.hp, maxHp: building.maxHp, pill: pill,
+    extra: perk ? '<p class="perk">' + escapeHtml(perk) + "</p>" : "",
+  }) + '<button class="btn btn-sm btn-ghost btn-wide" data-act="close">' + icon("close", 16) + " Zamknij</button>";
+}
+
+// Karta "stawiasz teraz..." z przyciskami Obróć / Anuluj (na telefonie nie ma klawiszy R i Esc)
+function placingCardHtml() {
+  const cost = action.kind === "unit" ? unitCost(action.key) : BUILDING_TYPES[action.key].shape.length;
+  return selCardHtml({
+    kind: action.kind, key: action.key, color: game.players[game.current].color,
+    eyebrow: "Stawiasz · koszt " + cost + " pkt",
+    pill: { tone: "info", text: "kliknij pole na planszy" },
+    extra: '<div class="place-actions">' +
+      '<button class="btn btn-sm" data-act="rotate">' + icon("rotate", 16) + " Obróć<kbd>R</kbd></button>" +
+      '<button class="btn btn-sm btn-ghost" data-act="cancel">' + icon("close", 16) + " Anuluj<kbd>Esc</kbd></button>" +
+    "</div>",
+  });
+}
+
+// Tura bota albo przeciwnika (przez internet): patrzymy i możemy klikać, żeby zobaczyć statystyki
+function opponentPanelHtml() {
+  let html = '<h4 class="section-title">' + (isBotGame() ? "Tura bota" : "Tura przeciwnika") + "</h4>" +
+    '<p class="muted">Patrz, co robi. Kliknij budynek albo jednostkę, żeby zobaczyć statystyki.</p>';
+
+  const obj = getInspectedObject();   // online.js
+  if (obj) {
+    const type = typeByKind(obj.kind, obj.type);
+    const owner = game.players[obj.owner];
+    html += selCardHtml({
+      kind: obj.kind, key: obj.type, color: owner.color,
+      eyebrow: "Gracz: " + owner.colorName,
+      hp: obj.hp, maxHp: obj.maxHp,
+      extra: type.attack ? '<p class="perk">Atak: ' + type.attack + " · Zasięg: " + (type.range >= 999 ? "∞" : type.range) + "</p>" : "",
+    });
+  }
+  // Gra z botem: co bot zrobił przed chwilą, np. "Bot stawia: Koszary"
+  if (isBotGame() && botStepInfo !== "") html += '<p class="hint hint-info">' + escapeHtml(botStepInfo) + "</p>";
+  return html;
+}
+
+// Cały środek panelu - zależy od tego, co jest wybrane
+function panelHtml() {
+  if (!isMyTurn()) return opponentPanelHtml();
+
+  const color = game.players[game.current].color;
+  const unit = getSelectedUnit();
+  const building = getSelectedBuilding();
+
+  if (action) {
+    // Stawiamy: karta tego, co stawiamy, a pod nią ta sama lista (można zmienić zdanie)
+    return placingCardHtml() + (building ? buildingMenuHtml(building, color) : buildListHtml(color));
+  }
+  if (unit) return unitCardHtml(unit);
+  if (building) return buildingCardHtml(building) + buildingMenuHtml(building, color);
+  return buildListHtml(color);
+}
+
+function renderPanel() {
+  if (setHtml(panelMain, panelHtml())) fillPictures(panelMain);
+
+  // Podpowiedź na dole panelu (game.js). W turze przeciwnika - tylko czerwony komunikat.
+  let hint = { text: message, tone: "bad" };
+  if (isMyTurn()) hint = getPanelHint();
+  panelHint.hidden = hint.text === "";
+  setText(panelHint, hint.text);
+  const hintClass = "hint hint-" + hint.tone;
+  if (panelHint.className !== hintClass) panelHint.className = hintClass;
+}
+
+// =====================================================
+//  PRZYCISKI TURY, BANER
+// =====================================================
+
+function renderActions() {
+  const myTurn = isMyTurn();
+  const player = game.players[game.current];
+  // NASTĘPNA ERA - tylko gdy nic nie jest wybrane i nie jesteśmy w ostatniej erze
+  const nothingSelected = !getSelectedUnit() && !getSelectedBuilding() && !action;
+  eraButton.hidden = !(myTurn && nothingSelected && player.era < MAX_ERA);
+  // Masz wszystko do następnej ery? Przycisk robi się zielony
+  eraButton.classList.toggle("ready", !eraButton.hidden && canAdvanceEra(game).ok);
+  endTurnButton.disabled = !myTurn;
+}
+
+// Duży baner "Tura gracza X - kliknij, aby zacząć"
+function renderBanner() {
+  banner.hidden = !showTurnBanner;
+  if (!showTurnBanner) return;
+
+  const player = game.players[game.current];
+  let title = "Gracz " + player.colorName;
+  let hint = "kliknij, aby zacząć";
+  // Przez internet i z botem: "TWOJA TURA" (z botem baner widać tylko w twojej turze)
+  if ((online || isBotGame()) && isMyTurn()) title = "Twoja tura";
+  if (online && !isMyTurn()) {
+    title = "Zaczyna: " + player.colorName;
+    hint = "kliknij, aby oglądać";
+  }
+  const card = document.getElementById("banner-card");
+  card.style.setProperty("--c", player.color);
+  card.style.setProperty("--c-text", textOn(player.color));
+  setText(document.getElementById("banner-turn"), "TURA " + game.turn);
+  setText(document.getElementById("banner-title"), title);
+  // Pod spodem era - a gdy w tytule nie ma koloru ("Twoja tura"), to też kolor gracza
+  const subtitle = title.includes(player.colorName) ? eraTitle(player.era) : player.colorName + " · " + eraTitle(player.era);
+  setText(document.getElementById("banner-era"), subtitle);
+  // Informacja o zmianie ery poprzedniego gracza (jeśli była)
+  const note = document.getElementById("banner-note");
+  note.hidden = turnBannerNote === "";
+  setText(note, "⭐ " + turnBannerNote);
+  setText(document.getElementById("banner-hint"), hint);
+}
+
+// Woła ją pętla gry (game.js) co klatkę na ekranie gry
+function renderGameUi() {
+  if (!game) return;
+  renderHud();
+  renderPanel();
+  renderActions();
+  renderBanner();
+}
+
+// =====================================================
+//  POWIĘKSZONY OBRAZEK
+// =====================================================
+
+function openArt(kind, key, color) {
+  const box = document.getElementById("artview-art");
+  box.style.setProperty("--c", color);
+  box.innerHTML = pictureTag(kind, key, color, ART_SIZE, "art");
+  fillPictures(box);
+  setText(document.getElementById("artview-name"), typeByKind(kind, key).name);
+  artView.hidden = false;
+}
+
+// =====================================================
+//  KLIKNIĘCIA - jeden "słuchacz" na cały ekran gry (jak w ui-menu.js).
+//  Każdy przycisk ma data-act = co zrobić.
+// =====================================================
+
+gameScreen.addEventListener("click", function (event) {
+  // Baner zmiany tury znika po kliknięciu w dowolnym miejscu
+  if (showTurnBanner && event.target.closest("#banner")) {
+    showTurnBanner = false;
+    return;
+  }
+  // Kliknięcie w ciemne tło wokół powiększonego obrazka - zamykamy
+  if (event.target === artView) {
+    artView.hidden = true;
+    return;
+  }
+
+  const button = event.target.closest("[data-act]");
+  if (!button || button.disabled) return;
+  const data = button.dataset;
+
+  switch (data.act) {
+    case "menu":
+      if (online) getSurrenderButton().onClick();   // online.js: "PODDAJ SIĘ" -> "NA PEWNO?"
+      else goToScreen("title");
+      break;
+    case "mute": {
+      const chatButton = getChatButtons()[0];   // chat.js
+      if (chatButton) chatButton.onClick();
+      break;
+    }
+    case "era": goToNextEra(); break;
+    case "end-turn": finishTurn(); break;
+    case "tab":
+      buildTab = data.tab;
+      action = null;
+      break;
+    case "build": startPlacing("building", data.key); break;
+    case "menu-item": {
+      // Rzecz z listy budynku - bierzemy świeżą listę i klikamy jej element
+      const building = getSelectedBuilding();
+      const item = building ? getBuildingMenu(building)[Number(data.index)] : null;
+      if (item) item.onClick();
+      break;
+    }
+    case "close": clearSelection(); break;
+    case "rotate": if (action) action.rotation = (action.rotation + 1) % 4; break;
+    case "cancel": action = null; break;
+    case "art": openArt(data.kind, data.key, data.color); break;
+    case "close-art": artView.hidden = true; break;
+  }
+  panelHoverHint = "";   // po kliknięciu stara podpowiedź z najechania już nie pasuje
+});
+
+// Najechanie myszką na przycisk z podpowiedzią (ulepszenie, badanie) - podpowiedź na dole panelu
+panelMain.addEventListener("mouseover", function (event) {
+  const item = event.target.closest("[data-hint]");
+  panelHoverHint = item ? item.dataset.hint : "";
+});
+panelMain.addEventListener("mouseleave", function () {
+  panelHoverHint = "";
+});

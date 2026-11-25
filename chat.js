@@ -15,7 +15,7 @@ const CHAT_VISIBLE_COUNT = 4;      // ile ostatnich wiadomości widać naraz
 const CHAT_RECEIVE_GAP_MS = 1500;  // szybsze wiadomości od przeciwnika pomijamy (ochrona przed spamem)
 const CHAT_NOTICE_MS = 4000;       // jak długo widać czerwony napis (np. "Zwolnij!")
 const CHAT_LINE_HEIGHT = 20;       // odstęp między linijkami czatu
-const CHAT_BOTTOM_Y = 545;         // gdzie na canvasie jest dolna linijka (tuż nad polem do pisania)
+const CHAT_BOTTOM_GAP = 55;        // o ile wyżej od dołu planszy jest dolna linijka (tuż nad polem do pisania)
 
 // --- Stan czatu ---
 const chatInput = document.getElementById("chat-input");  // pole do pisania (z index.html)
@@ -241,13 +241,12 @@ function addChatMessage(name, color, text, fromRival) {
 //  WYCISZANIE
 // =====================================================
 
-// Przycisk WYCISZ CZAT / WŁĄCZ CZAT (dołącza go getGameButtons z game.js).
+// Przycisk WYCISZ CZAT / WŁĄCZ CZAT (pokazuje go pasek u góry - ui-panel.js).
 // Pokazujemy go dopiero, gdy przeciwnik coś napisał - wcześniej nie ma czego wyciszać.
 function getChatButtons() {
   if (!online || !chatRivalSpoke || !chatAvailable()) return [];
   return [{
     label: chatMuted ? "WŁĄCZ CZAT" : "WYCISZ CZAT",
-    x: 468, y: 560, w: 118, h: 26, fontSize: 12,
     selected: chatMuted,
     onClick: () => { chatMuted = !chatMuted; },
   }];
@@ -280,7 +279,7 @@ function drawChat() {
   if (lines.length === 0) {
     if (chatInput.hidden) {
       const hint = chatMuted ? "Enter = czat (przeciwnik wyciszony)" : "Enter = czat";
-      drawText(hint, 18, 576, 13, "#888888", "left");
+      drawText(hint, 18, viewHeight - 24, 13, "#888888", "left");   // przy dolnym brzegu planszy
     }
     return;
   }
@@ -292,7 +291,8 @@ function drawChat() {
     width = Math.max(width, ctx.measureText(chatLineLabel(line) + line.text).width);
   }
   const height = lines.length * CHAT_LINE_HEIGHT + 8;
-  const top = CHAT_BOTTOM_Y - height + CHAT_LINE_HEIGHT / 2 + 4;
+  const bottomY = viewHeight - CHAT_BOTTOM_GAP;   // dolna linijka - tuż nad polem do pisania
+  const top = bottomY - height + CHAT_LINE_HEIGHT / 2 + 4;
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
   ctx.fillRect(10, top, width + 16, height);

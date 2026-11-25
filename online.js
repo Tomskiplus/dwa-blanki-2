@@ -491,40 +491,15 @@ function inspectObjectAt(cell) {
   inspectedId = obj ? obj.id : null;
 }
 
-// Panel w turze przeciwnika: napis i statystyki klikniętego obiektu
-function drawOpponentTurnPanel(left) {
-  // Ten sam panel pokazuje też turę bota (gra z botem - game.js)
-  const title = isBotGame() ? "Tura bota" : "Tura przeciwnika";
-  drawText(title, left, 182, 17, "#000000", "left");
-  drawWrappedText("Patrz, co robi. Kliknij budynek albo jednostkę, żeby zobaczyć statystyki.",
-    left, 208, PANEL_WIDTH - 30, 17, 13, "#555555");
-
-  const obj = inspectedId === null ? null : game.objects.find(o => o.id === inspectedId);
-  if (obj) {
-    const type = obj.kind === "unit" ? UNIT_TYPES[obj.type] : BUILDING_TYPES[obj.type];
-    const owner = game.players[obj.owner];
-    drawText(type.name, left, 290, 16, "#000000", "left");
-    drawText("Gracz: " + owner.colorName, left, 312, 13, owner.color, "left");
-    drawText("Życie: " + obj.hp + "/" + obj.maxHp, left, 332, 13, "#333333", "left");
-    if (type.attack) {
-      drawText("Atak: " + type.attack + "   Zasięg: " + type.range, left, 350, 13, "#333333", "left");
-    }
-  }
-
-  // Gra z botem: co bot zrobił przed chwilą (niebieski napis, np. "Bot stawia: Koszary")
-  let messageY = 400;
-  if (isBotGame() && botStepInfo !== "") {
-    drawWrappedText(botStepInfo, left, 380, PANEL_WIDTH - 30, 17, 14, "#1f5fa8");
-    messageY = 440;   // czerwony komunikat niżej, żeby się nie nakładały
-  }
-  if (message !== "") drawWrappedText(message, left, messageY, PANEL_WIDTH - 30, 17, 13, "#c0392b");
+// Obiekt kliknięty w turze przeciwnika (albo null) - jego statystyki pokazuje panel (ui-panel.js)
+function getInspectedObject() {
+  return inspectedId === null ? null : game.objects.find(o => o.id === inspectedId) || null;
 }
 
-// Zegar tury w panelu (czerwony, gdy zostało mniej niż 30 sekund)
-function drawOnlineClock() {
+// Zegar tury w pasku u góry: { text: "4:59", urgent } - urgent = zostało mniej niż 30 sekund
+function getOnlineClock() {
   const left = turnSecondsLeft();
-  const color = left <= 30 ? "#c0392b" : "#000000";
-  drawText(formatClock(left), PANEL_X + 104, 26, 16, color);
+  return { text: formatClock(left), urgent: left <= 30 };
 }
 
 // =====================================================
@@ -541,13 +516,12 @@ async function askForWalkover() {
   if (result.ok && result.data === true) syncFromServer(true);   // wygrana walkowerem - pokaże ekran końca
 }
 
-// Przycisk PODDAJ SIĘ (w grze przez internet zastępuje MENU).
+// Przycisk PODDAJ SIĘ (w grze przez internet zastępuje MENU - pokazuje go ui-panel.js).
 // Pierwsze kliknięcie pyta "NA PEWNO?", drugie (w ciągu 4 sekund) naprawdę się poddaje.
-function getSurrenderButton(x, y, w, h) {
+function getSurrenderButton() {
   const asking = Date.now() - online.surrenderAskedAt < SURRENDER_CONFIRM_MS;
   return {
     label: asking ? "NA PEWNO?" : "PODDAJ SIĘ",
-    x: x, y: y, w: w, h: h, fontSize: 11,
     selected: asking,
     onClick: () => {
       if (!asking) {
@@ -574,11 +548,11 @@ function drawOnlineOverlay() {
 
   const left = WALKOVER_SECONDS - silent;
   ctx.fillStyle = "rgba(192, 57, 43, 0.92)";
-  ctx.fillRect(0, 0, BOARD_AREA, 46);
+  ctx.fillRect(0, 0, viewWidth, 46);   // pasek przez całą szerokość planszy
   const text = left > 0
     ? "Przeciwnik się rozłączył - czekamy " + formatClock(left)
     : "Przeciwnik nie wrócił - walkower...";
-  drawText(text, BOARD_AREA / 2, 23, 18, "#ffffff");
+  drawText(text, viewWidth / 2, 23, 18, "#ffffff");
 }
 
 // Gdy wracamy do karty z grą (była schowana) - od razu mówimy "jestem"
