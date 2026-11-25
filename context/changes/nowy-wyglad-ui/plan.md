@@ -372,8 +372,8 @@ Obrazki z nieznanych stron internetowych – **nie** (zasada projektu).
 
 #### Automated
 
-- [ ] 4.1 Testy przechodzą: `node tests/run-tests.js`
-- [ ] 4.2 Zrzuty telefonu 390×844: mała i duża plansza, wybrany budynek, panel przewijany
+- [x] 4.1 Testy przechodzą: `node tests/run-tests.js` — 9f78b75
+- [x] 4.2 Zrzuty telefonu 390×844: mała i duża plansza, wybrany budynek, panel przewijany — 9f78b75
 
 #### Manual
 
