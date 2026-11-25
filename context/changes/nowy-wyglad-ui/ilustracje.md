@@ -112,15 +112,15 @@ Tomek, jeśli twoja jednostka wygląda w zeszycie inaczej, popraw jej opis, zani
 
 | ✔ | Klucz | Nazwa | Subject: … |
 |---|---|---|---|
-| ☐ | chlop | Chłop | a cheerful peasant builder in a linen shirt and straw hat, carrying a wooden mallet and a basket of tools. Background: a village building site with timber scaffolding. |
+| ✅ | chlop | Chłop | a cheerful peasant builder in a linen shirt and straw hat, carrying a wooden mallet and a basket of tools. Background: a village building site with timber scaffolding. |
 | ✅ | piechur | Piechur | *(próbka – prompt wyżej)* |
-| ☐ | wlocznik | Włócznik | a simple spearman in leather armor and a leather cap, holding a long wooden spear upright and a small wooden shield. Background: a village gate and fields. |
-| ☐ | pikinier | Pikinier | a pikeman in a steel breastplate and open helmet, holding a very long pike upright (the pike reaches high above his head). Background: a camp with tents on a plain. |
-| ☐ | halabardnik | Halabardnik | a halberdier in a polished breastplate and morion helmet, holding a halberd with an axe blade and spike. Background: a stone courtyard of a fortress. |
-| ☐ | wojownikOrlow | Wojownik orłów | an Aztec eagle warrior wearing a wooden eagle-head helmet with an open beak and a feathered cloak, holding a long wooden spear and a round feathered shield. Background: a jungle valley with a stepped stone temple in the distance. |
-| ☐ | eWojownikOrlow | Elit. wojownik orłów | an elite Aztec eagle warrior with a magnificent eagle-head helmet, large wings of feathers on the back and a rich feathered shield, holding a long ornate spear. Background: a sunlit stepped stone temple and mountains. |
+| ✅ | wlocznik | Włócznik | a simple spearman in leather armor and a leather cap, holding a long wooden spear upright and a small wooden shield. Background: a village gate and fields. |
+| ✅ | pikinier | Pikinier | a pikeman in a steel breastplate and open helmet, holding a very long pike upright (the pike reaches high above his head). Background: a camp with tents on a plain. |
+| ✅ | halabardnik | Halabardnik | a halberdier in a polished breastplate and morion helmet, holding a halberd with an axe blade and spike. Background: a stone courtyard of a fortress. |
+| ✅ | wojownikOrlow | Wojownik orłów | an Aztec eagle warrior wearing a wooden eagle-head helmet with an open beak and a feathered cloak, holding a long wooden spear and a round feathered shield. Background: a jungle valley with a stepped stone temple in the distance. |
+| ✅ | eWojownikOrlow | Elit. wojownik orłów | an elite Aztec eagle warrior with a magnificent eagle-head helmet, large wings of feathers on the back and a rich feathered shield, holding a long ornate spear. Background: a sunlit stepped stone temple and mountains. |
 | ✅ | lucznik | Łucznik | *(próbka – prompt wyżej)* |
-| ☐ | oszczepnik | Oszczepnik | a javelin thrower in a light tunic and leather bracers, holding three javelins, one raised ready to throw. Background: a sunny meadow with a wooden fence. |
+| ✅ | oszczepnik | Oszczepnik | a javelin thrower in a light tunic and leather bracers, holding three javelins, one raised ready to throw. Background: a sunny meadow with a wooden fence. |
 | ☐ | wyszkolonyLucznik | Wyszkolony łucznik | a veteran archer in a brigandine coat and steel cap, drawing a long yew bow, many arrows in a leather quiver. Background: castle ramparts and a distant forest. |
 | ☐ | eOszczepnik | Elit. oszczepnik | an elite javelin thrower in an ornate scale vest and a crested helmet, holding a bundle of fine javelins. Background: a rocky hillside under a dramatic sky. |
 | ☐ | slon | Słoń bojowy | a war elephant with a small wooden tower (howdah) on its back and an archer in the tower, colorful cloth on the elephant. Background: warm golden hills and palm trees. |
