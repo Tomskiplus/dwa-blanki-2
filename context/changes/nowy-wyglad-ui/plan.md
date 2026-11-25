@@ -342,8 +342,8 @@ Obrazki z nieznanych stron internetowych – **nie** (zasada projektu).
 
 #### Automated
 
-- [ ] 3.1 Testy przechodzą: `node tests/run-tests.js`
-- [ ] 3.2 Zrzuty gry (mała / średnia / duża plansza, wybrany budynek, wybrana jednostka, stawianie)
+- [x] 3.1 Testy przechodzą: `node tests/run-tests.js` — d6d580f
+- [x] 3.2 Zrzuty gry (mała / średnia / duża plansza, wybrany budynek, wybrana jednostka, stawianie) — d6d580f
 
 #### Manual
 
