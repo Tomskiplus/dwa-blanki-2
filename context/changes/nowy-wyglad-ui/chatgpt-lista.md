@@ -1,6 +1,6 @@
 # Wiadomość do ChatGPT – wszystkie ilustracje po kolei
 
-Zrobione przez `node tools/art-list.js` (z opisów w `ilustracje.md`). Obrazków na liście: **48**.
+Zrobione przez `node tools/art-list.js` (z opisów w `ilustracje.md`). Obrazków na liście: **60**.
 
 ## Jak używać (TATA)
 1. W ChatGPT otwórz **nową rozmowę**. Najlepiej dołącz do niej obrazek `assets/surowe/piechur.png`
@@ -17,14 +17,14 @@ Zrobione przez `node tools/art-list.js` (z opisów w `ilustracje.md`). Obrazków
 ## Wiadomość do skopiowania
 
 ```
-I am making 48 illustrations for my family's browser game. Please create them one by one.
+I am making 60 illustrations for my family's browser game. Please create them one by one.
 
 STYLE (use it for every image, never change it):
 Italian Renaissance oil painting in the style of 15th–16th century masters: rich glazed colors, soft sfumato shading, warm chiaroscuro lighting, fine detail in armor, fabric, leather, wood and stone, subtle canvas texture. Square 1:1 composition. The subject is large, centered, fully visible (nothing cut off by the edges), shown in three-quarter view and filling about two thirds of the frame. Detailed background with atmospheric perspective, painted softer and slightly blurred so the subject stands out clearly even when the image is shown very small. Clothing and equipment in natural muted earth tones (ochre, umber, olive green, steel grey); any shield, banner or flag is plain cream white with no emblem. Heroic, family-friendly storybook mood: no blood, no wounds, no gore, no violence shown. No text, no letters, no signature, no watermark, no frame, no border, no modern objects.
 
 RULES:
 - Exactly ONE image per reply, square 1:1, following the STYLE.
-- Above each image write one short line: "<number>/48 – <key>" (for example "1/48 – chlop").
+- Above each image write one short line: "<number>/60 – <key>" (for example "1/60 – chlop").
 - After each image stop and wait. When I write "dalej", make the next image from the list.
 - When I write "jeszcze raz", make the same image again (same number).
 - Keep the same painting style, light and level of detail for the whole series.
@@ -78,6 +78,39 @@ LIST:
 46. stajnia – a wooden stable with stone foundations, horses looking out of the stall doors, hay bales outside. Background: green pastures and a fence.
 47. jez – a brave hedgehog standing on its hind legs like a little knight, spiky brown quills, holding a small plain yellow wooden sign in front of itself. Background: a mossy forest floor with mushrooms.
 48. zaba – a big green frog with dark green spots and huge bulging golden eyes, sitting proudly on a stone like a nobleman posing for a portrait, its long tongue just slightly visible. Background: a pond with water lilies and reeds.
+49. chlopUlepszony – a sturdy peasant with a long scythe on his shoulder and a leather vest. Background: a wheat field.
+50. piechurUlepszony – a veteran foot soldier in mail armor and a nasal helmet, with a sword and a larger shield. Background: a training field outside a fortress.
+51. eWojownikOrlowUl – the greatest Aztec eagle warrior, golden ornaments on the eagle helmet, huge feathered wings, a richly decorated spear. Background: a temple at sunrise.
+52. ulepszonyPaladyn – a paladin on a white horse with a large dark shield and a gleaming sword. Background: green mountains.
+53. ulepszonaMiniArmatka – a polished, reinforced small bronze cannon with iron bands on a stronger carriage. Background: a fortress hill.
+54. ulepszonyLucznikKomp – a steppe archer in rich lamellar armor with an ornate golden composite bow. Background: steppe and yurts.
+55. ulepszonySkorpion – a larger reinforced scorpion ballista with iron fittings and two loaded bolts. Background: a castle wall.
+56. ulepszonaArmatkaTurbo – an improved double cannon with brass gears and extra barrels, on a wheeled stand. Background: an inventor's workshop.
+57. ulepszonyPodwHalabardnik – a giant warrior in full plate armor holding two great halberds crossed. Background: a fortress gate.
+58. ulepszonySlonOpanc – a war elephant in shining full steel armor with a larger tower on its back. Background: a river valley.
+59. ulepszonySuperLucznik – a legendary archer with two red feathers in his hat and a golden-trimmed longbow. Background: a royal park.
+60. ulepszonaKawaleriaZLukiem2 – an armored horse archer on an armored horse, shooting backwards at full gallop. Background: hills at sunset.
 
 Start now with number 1.
+```
+
+## Dopisek – gdy rozmowa w ChatGPT już trwa ze starą listą (48 obrazków)
+
+Ulepszone wersje (decyzja D3: osobne obrazki) są na końcu listy, więc wcześniejsze numery się nie zmieniły.
+Jeśli stara wiadomość jest już wysłana, wyślij w tej samej rozmowie ten dopisek (po prostu między obrazkami):
+
+```
+Please add these 12 images to the END of the list (same STYLE and RULES). The series now has 60 images in total:
+49. chlopUlepszony – a sturdy peasant with a long scythe on his shoulder and a leather vest. Background: a wheat field.
+50. piechurUlepszony – a veteran foot soldier in mail armor and a nasal helmet, with a sword and a larger shield. Background: a training field outside a fortress.
+51. eWojownikOrlowUl – the greatest Aztec eagle warrior, golden ornaments on the eagle helmet, huge feathered wings, a richly decorated spear. Background: a temple at sunrise.
+52. ulepszonyPaladyn – a paladin on a white horse with a large dark shield and a gleaming sword. Background: green mountains.
+53. ulepszonaMiniArmatka – a polished, reinforced small bronze cannon with iron bands on a stronger carriage. Background: a fortress hill.
+54. ulepszonyLucznikKomp – a steppe archer in rich lamellar armor with an ornate golden composite bow. Background: steppe and yurts.
+55. ulepszonySkorpion – a larger reinforced scorpion ballista with iron fittings and two loaded bolts. Background: a castle wall.
+56. ulepszonaArmatkaTurbo – an improved double cannon with brass gears and extra barrels, on a wheeled stand. Background: an inventor's workshop.
+57. ulepszonyPodwHalabardnik – a giant warrior in full plate armor holding two great halberds crossed. Background: a fortress gate.
+58. ulepszonySlonOpanc – a war elephant in shining full steel armor with a larger tower on its back. Background: a river valley.
+59. ulepszonySuperLucznik – a legendary archer with two red feathers in his hat and a golden-trimmed longbow. Background: a royal park.
+60. ulepszonaKawaleriaZLukiem2 – an armored horse archer on an armored horse, shooting backwards at full gallop. Background: hills at sunset.
 ```

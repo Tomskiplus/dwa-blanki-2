@@ -173,8 +173,8 @@ Dla budynków ten sam BLOK STYLU. Słowo „subject” oznacza cały budynek, w 
 
 ## Na później (opcjonalnie)
 
-### Ulepszone wersje – tylko jeśli D3 = „osobne obrazki” (12)
-Jeśli D3 = znaczek „UL”, tych nie robimy, bo gra pokaże obrazek podstawowy ze znaczkiem.
+### Ulepszone wersje (12) – D3 = osobne obrazki (decyzja 2026-11-25)
+Na liście do ChatGPT są na końcu (numery 49–60), żeby numery 1–48 się nie zmieniły.
 
 | ✔ | Klucz | Nazwa | Subject: … |
 |---|---|---|---|

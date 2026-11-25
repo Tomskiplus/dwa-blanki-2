@@ -46,3 +46,15 @@ strzelnica
 stajnia
 jez
 zaba
+chlopUlepszony
+piechurUlepszony
+eWojownikOrlowUl
+ulepszonyPaladyn
+ulepszonaMiniArmatka
+ulepszonyLucznikKomp
+ulepszonySkorpion
+ulepszonaArmatkaTurbo
+ulepszonyPodwHalabardnik
+ulepszonySlonOpanc
+ulepszonySuperLucznik
+ulepszonaKawaleriaZLukiem2

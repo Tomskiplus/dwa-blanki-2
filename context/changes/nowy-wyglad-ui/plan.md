@@ -75,7 +75,7 @@ list co dziś (`getBuildingMenu(building)` zwraca już `label`, `onClick`, `hint
 |---|---|---|---|
 | D1 | Czcionki: pobrać raz pliki `.woff2` Bungee, Rubik, Caveat (licencja SIL OFL – wolno dołączyć do gry) z Google Fonts do `assets/fonts/` | przed Fazą 1 | ✅ TATA: tak (2026-11-22) – pliki w `assets/fonts/` |
 | D2 | Skąd biorą się ilustracje (patrz Faza 5) | przed Fazą 5 | ✅ TATA (2026-11-25): **B** – TATA generuje w generatorze AI; styl renesansowy (obraz olejny), dużo detali, każdy z tłem. Instrukcja i prompty: `ilustracje.md` |
-| D3 | Ulepszone wersje jednostek (np. piechur ulepszony): osobny obrazek czy obrazek podstawowy + znaczek „UL” | przed Fazą 5 | Znaczek „UL” na start (o 12 obrazków mniej), osobne obrazki później |
+| D3 | Ulepszone wersje jednostek (np. piechur ulepszony): osobny obrazek czy obrazek podstawowy + znaczek „UL” | przed Fazą 5 | ✅ 2026-11-25: **osobne obrazki** (12 więcej, na końcu listy w `chatgpt-lista.md`) |
 
 ## Pytania otwarte (do ustalenia z autorem gry w trakcie)
 

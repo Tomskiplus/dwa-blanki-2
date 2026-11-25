@@ -7,8 +7,8 @@
 //     (styl + zasady + wszystkie brakujące obrazki po kolei)
 //   - tools/art-order.txt - te same klucze w tej samej kolejności (z niej korzysta tools/name-art.js,
 //     który nadaje pobranym plikom dobre nazwy)
-//  Opisy bierze z context/changes/nowy-wyglad-ui/ilustracje.md, pomija obrazki, które już są w grze,
-//  i ulepszone wersje (decyzja D3 jeszcze otwarta).
+//  Opisy bierze z context/changes/nowy-wyglad-ui/ilustracje.md i pomija obrazki, które już są w grze.
+//  Ulepszone wersje (D3 = osobne obrazki) idą NA KONIEC listy - żeby numery wcześniejszych się nie zmieniły.
 // =====================================================
 
 const fs = require("fs");
@@ -30,19 +30,21 @@ function alreadyDone(key) {
   return ["units", "buildings"].some(folder => fs.existsSync(path.join(ROOT, "assets", folder, key + ".webp")));
 }
 
-// Wiersze tabel: | ✔ | klucz | nazwa | opis |  - pomijamy sekcję ulepszonych wersji
+// Wiersze tabel: | ✔ | klucz | nazwa | opis |
 const items = [];
+const upgrades = [];   // ulepszone wersje - dokładamy je na sam koniec
 let section = "";
 for (const line of text.split("\n")) {
   if (line.startsWith("#")) section = line;
   const cells = line.split("|").map(cell => cell.trim());
   // Wiersz z obrazkiem ma w pierwszej kolumnie ☐ albo ✅ (nagłówek "Klucz" i kreski pomijamy)
   if (cells.length < 6 || !["☐", "✅"].includes(cells[1]) || !/^[a-zA-Z][a-zA-Z0-9]*$/.test(cells[2])) continue;
-  if (section.includes("Ulepszone")) continue;
   const [, , key, name, subject] = cells;
   if (subject.startsWith("*(") || alreadyDone(key)) continue;   // próbka albo już zrobione
-  items.push({ key, name, subject });
+  (section.includes("Ulepszone") ? upgrades : items).push({ key, name, subject });
 }
+const firstUpgrade = items.length + 1;   // numer pierwszej ulepszonej wersji na liście
+items.push(...upgrades);
 
 const total = items.length;
 const list = items.map((item, index) => (index + 1) + ". " + item.key + " – " + item.subject).join("\n");
@@ -86,6 +88,16 @@ Zrobione przez \`node tools/art-list.js\` (z opisów w \`ilustracje.md\`). Obraz
 
 \`\`\`
 ${message}
+\`\`\`
+
+## Dopisek – gdy rozmowa w ChatGPT już trwa ze starą listą (48 obrazków)
+
+Ulepszone wersje (decyzja D3: osobne obrazki) są na końcu listy, więc wcześniejsze numery się nie zmieniły.
+Jeśli stara wiadomość jest już wysłana, wyślij w tej samej rozmowie ten dopisek (po prostu między obrazkami):
+
+\`\`\`
+Please add these ${upgrades.length} images to the END of the list (same STYLE and RULES). The series now has ${total} images in total:
+${upgrades.map((item, index) => (firstUpgrade + index) + ". " + item.key + " – " + item.subject).join("\n")}
 \`\`\`
 `;
 
