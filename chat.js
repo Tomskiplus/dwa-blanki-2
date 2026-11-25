@@ -277,7 +277,8 @@ function drawChat() {
 
   // Pole zamknięte i nic do pokazania - mała szara podpowiedź
   if (lines.length === 0) {
-    if (chatInput.hidden) {
+    // Na ekranie dotykowym nie ma Entera - tam czat otwiera przycisk w pasku u góry (board-view.js)
+    if (chatInput.hidden && !usingTouch) {
       const hint = chatMuted ? "Enter = czat (przeciwnik wyciszony)" : "Enter = czat";
       drawText(hint, 18, viewHeight - 24, 13, "#888888", "left");   // przy dolnym brzegu planszy
     }

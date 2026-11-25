@@ -39,6 +39,13 @@ const ICON_PATHS = {
   rotate: '<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+  // Narzędzia planszy (board-view.js) i czat
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  expand: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
+  frame: '<rect x="4" y="5" width="16" height="14" rx="1.5" stroke-dasharray="3 2.5"/>',
+  chat: '<path d="M4 5.5h16v10H10l-4.5 4v-4H4z"/>',
 };
 
 // Zwraca kod SVG ikony o nazwie "name" i rozmiarze "size" (w pikselach)

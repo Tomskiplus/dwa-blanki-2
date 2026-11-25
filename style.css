@@ -638,8 +638,61 @@ kbd {
   border-radius: 10px;
   box-shadow: 0 5px 0 var(--line);
   background: var(--paper);
+  touch-action: none;   /* przesuwanie i szczypanie palcem obsługujemy sami (board-view.js) */
+}
+
+/* Narzędzia planszy w prawym górnym rogu: + − cała plansza (Ramka, Większa plansza) */
+.board-tools {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+}
+.board-tools .btn-xs { background: var(--surface); }
+.board-tools .btn-xs:hover { background: var(--accent); }
+.board-tools .btn-xs[aria-pressed="true"] { background: var(--accent); }
+/* Ramka - tylko na ekranie dotykowym (myszką ramkę robi się przeciągnięciem),
+   Większa plansza - tylko w układzie telefonu */
+.only-touch, .only-phone { display: none !important; }
+.game-layout.is-touch .only-touch { display: grid !important; }
+
+/* Minimapa w prawym dolnym rogu (lewy dolny róg zajmuje czat) */
+.minimap {
+  position: absolute;
+  right: 24px;
+  bottom: 28px;
+  z-index: 2;
+  border: 2.5px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--line);
+  background: var(--paper);
+  cursor: pointer;
   touch-action: none;
 }
+.minimap[hidden] { display: none; }
+
+/* Podpowiedź "Strzałki przesuwają planszę" na dole planszy */
+.board-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  z-index: 2;
+  margin: 0;
+  padding: 6px 14px;
+  font: 600 0.9rem var(--font-ui);
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: none;   /* nie zasłania kliknięć w planszę */
+}
+.board-hint[hidden] { display: none; }
+
+/* Przycisk czatu w pasku (ikonka) */
+.hud .btn[hidden] { display: none; }
 
 /* --- Panel z prawej --- */
 .panel {
@@ -850,7 +903,7 @@ kbd {
 }
 
 /* --- Ekran gry na telefonie: pasek, plansza, panel (przewijany), przyciski tury jeden pod drugim.
-       Pełne sterowanie dotykiem i przybliżanie planszy dojdą w fazie 4. --- */
+       Przesuwanie palcem, szczypanie i minimapa: board-view.js. --- */
 @container wrap (max-width: 720px) {
   .game-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -868,4 +921,16 @@ kbd {
   .portrait { width: 88px; height: 88px; }
   .actions { border-left: 0; border-top: 3px solid var(--line); padding: 10px 12px 12px; }
   .place-actions kbd { display: none; }
+
+  /* Narzędzia i minimapa bliżej rogów (plansza ma tu mniejszy margines) */
+  .board-tools { top: 16px; right: 16px; gap: 6px; }
+  .board-tools .btn-xs { width: 30px; height: 30px; border-radius: 9px; }
+  .only-phone { display: grid !important; }
+  .minimap { right: 16px; bottom: 20px; }
+
+  /* "Większa plansza": plansza zabiera miejsce panelu, w panelu zostaje tylko karta tego,
+     co wybrane, i podpowiedź (listy wracają po ponownym kliknięciu przycisku) */
+  .game-layout.board-max { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  .game-layout.board-max .panel { overflow: hidden; gap: 8px; }
+  .game-layout.board-max #panel-main > :not(.sel-card) { display: none; }
 }

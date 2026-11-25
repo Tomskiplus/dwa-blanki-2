@@ -22,6 +22,7 @@ const hud = {
   name: document.getElementById("hud-name"),
   who: document.getElementById("hud-who"),
   players: document.getElementById("hud-players"),
+  chat: document.getElementById("hud-chat"),
   mute: document.getElementById("hud-mute"),
   points: document.getElementById("hud-points"),
   bonus: document.getElementById("hud-bonus"),
@@ -240,6 +241,9 @@ function renderHud() {
   setText(hud.menu, menuButton.label);
   hud.menu.classList.toggle("is-asking", menuButton.selected);
 
+  // Przycisk czatu (dla palca - na telefonie nie ma Entera) - tylko przez internet (chat.js)
+  hud.chat.hidden = !(online && chatAvailable());
+
   // WYCISZ CZAT - tylko przez internet, gdy przeciwnik coś napisał (chat.js)
   const chatButton = getChatButtons()[0];
   hud.mute.hidden = !chatButton;
@@ -383,7 +387,7 @@ function placingCardHtml() {
   return selCardHtml({
     kind: action.kind, key: action.key, color: game.players[game.current].color,
     eyebrow: "Stawiasz · koszt " + cost + " pkt",
-    pill: { tone: "info", text: "kliknij pole na planszy" },
+    pill: { tone: "info", text: usingTouch ? "stuknij pole na planszy" : "kliknij pole na planszy" },   // board-view.js
     extra: '<div class="place-actions">' +
       '<button class="btn btn-sm" data-act="rotate">' + icon("rotate", 16) + " Obróć<kbd>R</kbd></button>" +
       '<button class="btn btn-sm btn-ghost" data-act="cancel">' + icon("close", 16) + " Anuluj<kbd>Esc</kbd></button>" +
@@ -538,6 +542,7 @@ gameScreen.addEventListener("click", function (event) {
       if (chatButton) chatButton.onClick();
       break;
     }
+    case "chat": openChat(); break;   // chat.js
     case "era": goToNextEra(); break;
     case "end-turn": finishTurn(); break;
     case "tab":
@@ -557,6 +562,12 @@ gameScreen.addEventListener("click", function (event) {
     case "cancel": action = null; break;
     case "art": openArt(data.kind, data.key, data.color); break;
     case "close-art": artView.hidden = true; break;
+    // Narzędzia planszy (board-view.js)
+    case "zoom-in": zoomStep(ZOOM_BUTTON_STEP); break;
+    case "zoom-out": zoomStep(1 / ZOOM_BUTTON_STEP); break;
+    case "zoom-fit": showWholeBoard(); break;
+    case "frame-tool": setFrameTool(!frameTool); break;
+    case "board-max": toggleBigBoard(); break;
   }
   panelHoverHint = "";   // po kliknięciu stara podpowiedź z najechania już nie pasuje
 });

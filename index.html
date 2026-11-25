@@ -189,6 +189,8 @@
         </div>
         <div class="players" id="hud-players"></div>
         <div class="hud-spacer"></div>
+        <!-- Czat palcem (na telefonie nie ma Entera) - tylko w grze przez internet -->
+        <button class="btn btn-icon btn-xs" id="hud-chat" data-act="chat" aria-label="Napisz na czacie" title="Czat (Enter)" hidden><span data-icon="chat" data-size="18"></span></button>
         <button class="btn btn-sm" id="hud-mute" data-act="mute" hidden>Wycisz czat</button>
         <div class="chip" title="Punkty budowy">
           <b id="hud-points">8</b><span class="txt-long">pkt</span>
@@ -203,6 +205,21 @@
       <!-- Plansza - jedyna rzecz, którą dalej rysuje canvas -->
       <div class="board-wrap">
         <canvas id="board" aria-label="Plansza gry"></canvas>
+        <!-- Narzędzia planszy (board-view.js): przybliż, oddal, cała plansza,
+             na ekranie dotykowym Ramka, na telefonie Większa plansza -->
+        <div class="board-tools">
+          <button class="btn btn-icon btn-xs" data-act="zoom-in" aria-label="Przybliż" title="Przybliż (+)"><span data-icon="plus" data-size="18"></span></button>
+          <button class="btn btn-icon btn-xs" data-act="zoom-out" aria-label="Oddal" title="Oddal (−)"><span data-icon="minus" data-size="18"></span></button>
+          <button class="btn btn-icon btn-xs" data-act="zoom-fit" aria-label="Cała plansza" title="Cała plansza (0)"><span data-icon="fit" data-size="18"></span></button>
+          <button class="btn btn-icon btn-xs only-touch" id="tool-frame" data-act="frame-tool" aria-pressed="false"
+                  aria-label="Ramka" title="Ramka: przeciągnij palcem, żeby zrobić oddział"><span data-icon="frame" data-size="18"></span></button>
+          <button class="btn btn-icon btn-xs only-phone" id="tool-big" data-act="board-max" aria-pressed="false"
+                  aria-label="Większa plansza" title="Większa plansza"><span data-icon="expand" data-size="18"></span></button>
+        </div>
+        <!-- Minimapa: cała plansza w małym (widać ją tylko, gdy plansza jest przybliżona) -->
+        <canvas id="minimap" class="minimap" aria-label="Minimapa" hidden></canvas>
+        <!-- Jednorazowa podpowiedź dla komputera -->
+        <p class="board-hint" id="board-hint" hidden>Strzałki ← ↑ → ↓ przesuwają planszę</p>
         <!-- Pole do pisania na czacie (Enter). Schowane, dopóki go nie otworzysz -->
         <input id="chat-input" type="text" maxlength="60" autocomplete="off" spellcheck="false"
                placeholder="Napisz i wciśnij Enter (Esc = zamknij)" hidden>
@@ -273,5 +290,7 @@
   <script src="ui-menu.js"></script>
   <!-- Pasek, panel i przyciski w trakcie gry -->
   <script src="ui-panel.js"></script>
+  <!-- Kamera planszy: przybliżanie, przesuwanie, dotyk, minimapa (na końcu - korzysta z obu plików wyżej) -->
+  <script src="board-view.js"></script>
 </body>
 </html>

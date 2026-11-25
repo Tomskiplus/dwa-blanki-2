@@ -119,7 +119,6 @@ let buildTab = "budynki";       // która zakładka budowania jest otwarta: "bud
 // Ramka myszki (zaznaczanie kilku jednostek, żeby zrobić z nich oddział)
 let dragStart = null;           // gdzie wciśnięto myszkę na planszy ({x, y} w pikselach) albo null
 let isDragging = false;         // czy myszka przesunęła się na tyle, że rysujemy ramkę
-let skipNextClick = false;      // po puszczeniu ramki przeglądarka wysyła "click" - ten jeden pomijamy
 const DRAG_MIN_PIXELS = 6;      // o ile trzeba przesunąć myszkę, żeby to była ramka, a nie kliknięcie
 
 // Zmienia ekran i czyści stary komunikat
@@ -379,30 +378,16 @@ function startGame() {
   if (online) leaveOnlineGame();   // na wszelki wypadek: EDYTOR to nie gra przez internet
   vsBot = null;                    // ...i nie gra z botem
   game = createGame(setup.playerCount, setup.sizeKey, setup.countries);
-  setupBoard();
+  resetView();             // board-view.js: nowa gra = kamera od nowa
   clearSelection();
   clearChat();             // nowa gra = pusty czat
   showTurnBanner = true;   // na start pokazujemy, kto zaczyna
   goToScreen("game");
 }
 
-// Liczy, jak duża ma być jedna kratka, żeby cała plansza zmieściła się na swoim canvasie
-// (rozmiar canvasu planszy zależy od okna - patrz resizeBoardCanvas)
-function setupBoard() {
-  if (!game) return;
-  const areaWidth = boardSize.width - BOARD_PADDING * 2;
-  const areaHeight = boardSize.height - BOARD_PADDING * 2;
-  const cell = Math.max(4, Math.floor(Math.min(areaWidth / game.cols, areaHeight / game.rows)));
-  board = {
-    cell: cell,
-    // Przesunięcie, żeby plansza była na środku swojego canvasu
-    offsetX: Math.floor((boardSize.width - cell * game.cols) / 2),
-    offsetY: Math.floor((boardSize.height - cell * game.rows) / 2),
-  };
-}
-
 // Dopasowuje canvas planszy do miejsca, które dał mu CSS (.board-wrap).
 // Woła ją "obserwator rozmiaru" (ResizeObserver) - za każdym razem, gdy zmienia się okno.
+// Wielkość kratki i to, którą część planszy widać, ustawia potem setupBoard (board-view.js).
 function resizeBoardCanvas() {
   const width = Math.floor(boardCanvas.clientWidth);
   const height = Math.floor(boardCanvas.clientHeight);
@@ -447,7 +432,7 @@ function startBotGame() {
   game = createGame(2, botSetup.sizeKey, botSetup.countries);
   vsBot = { humanSlot: 0, botSlot: 1, mode: botSetup.mode };
   resetBotClock();
-  setupBoard();
+  resetView();   // board-view.js: nowa gra = kamera od nowa
   clearSelection();
   clearChat();
   turnBannerNote = "";
@@ -538,7 +523,7 @@ function applyRemoteState(newGame) {
 
   // Pierwszy stan gry: wchodzimy na planszę
   if (currentScreen !== "game") {
-    setupBoard();
+    resetView();   // board-view.js: nowa gra = kamera od nowa
     clearSelection();
     turnBannerNote = "";
     showTurnBanner = true;   // na start każdy widzi, kto zaczyna
@@ -1319,7 +1304,9 @@ function getPanelHint() {
 
   const unit = getSelectedUnit();
   if (unit) {
-    text = "Kliknij pole, żeby ruszyć. Przeciągnij ramkę myszką = oddział.";
+    text = usingTouch   // board-view.js: ostatnio stuknięto palcem?
+      ? "Stuknij pole, żeby ruszyć. Oddział: przycisk Ramka i przeciągnij palcem."
+      : "Kliknij pole, żeby ruszyć. Przeciągnij ramkę myszką = oddział.";
     if (attackTargets.length > 0) {
       text = "Czerwona ramka = wróg w zasięgu. Kliknij go, żeby zaatakować!";
       tone = "bad";
@@ -1345,7 +1332,9 @@ function getPanelHint() {
   }
 
   if (action) {
-    text = "Kliknij na planszy, żeby postawić. R = obróć, Esc = anuluj.";
+    text = usingTouch
+      ? "Stuknij pole, żeby zobaczyć, jak stanie. Stuknij jeszcze raz = postaw."
+      : "Kliknij na planszy, żeby postawić. R = obróć, Esc = anuluj.";
     tone = "plain";
     // Jeśli duch stoi w złym miejscu - pokazujemy dlaczego
     const ghost = getGhostCells(mouseToCell(mouse));
@@ -1504,62 +1493,8 @@ function getMousePos(event, target) {
 }
 
 // --- PLANSZA (boardCanvas) ---
-
-// Ruch myszki nad planszą: zapamiętujemy, gdzie jest (duch, podpowiedzi, ramka)
-boardCanvas.addEventListener("mousemove", function (event) {
-  const pos = getMousePos(event, boardCanvas);
-  mouse.x = pos.x;
-  mouse.y = pos.y;
-
-  // Trzymamy wciśniętą myszkę i przesunęliśmy ją trochę - to już ramka, a nie kliknięcie
-  if (dragStart && Math.hypot(pos.x - dragStart.x, pos.y - dragStart.y) >= DRAG_MIN_PIXELS) {
-    isDragging = true;
-  }
-});
-
-// Myszka wyjechała z planszy (np. do panelu) - nie ma już kratki "pod myszką",
-// więc duch i podpowiedzi o polu znikają. (Gdy ciągniemy ramkę, pozycję zostawiamy.)
-boardCanvas.addEventListener("mouseleave", function () {
-  if (isDragging) return;
-  mouse.x = -1;
-  mouse.y = -1;
-});
-
-// Wciśnięcie myszki na planszy: może to początek ramki (gdy nic nie stawiamy)
-boardCanvas.addEventListener("mousedown", function (event) {
-  if (currentScreen !== "game" || showTurnBanner || action || event.button !== 0) return;
-  if (!isMyTurn()) return;   // w turze przeciwnika (bot, internet) nie robimy oddziałów
-  dragStart = getMousePos(event, boardCanvas);
-  isDragging = false;
-});
-
-// Puszczenie myszki (też poza planszą): jeśli była ramka - robimy z niej oddziały
-window.addEventListener("mouseup", function (event) {
-  if (isDragging) {
-    finishFrame(dragStart, mouse);
-    // "click" przyjdzie tylko, gdy puściliśmy myszkę nad planszą
-    skipNextClick = event.target === boardCanvas;
-  }
-  dragStart = null;
-  isDragging = false;
-});
-
-// Kliknięcie w planszę
-boardCanvas.addEventListener("click", function (event) {
-  // To "kliknięcie" to tak naprawdę koniec ramki - pomijamy je
-  if (skipNextClick) {
-    skipNextClick = false;
-    return;
-  }
-  if (currentScreen !== "game" || showTurnBanner) return;
-  clickBoard(getMousePos(event, boardCanvas));
-});
-
-// Prawy przycisk myszy na planszy anuluje stawianie (zamiast pokazywać menu przeglądarki)
-boardCanvas.addEventListener("contextmenu", function (event) {
-  event.preventDefault();
-  action = null;
-});
+// Myszka, palec i rysik na planszy (kliknięcie, ramka oddziału, przesuwanie, przybliżanie)
+// są w board-view.js - tam jest "kamera" planszy.
 
 // --- STARA KARTKA (cardCanvas): przyciski ekranu zwycięstwa i MULTIPLAYER ---
 
@@ -1611,8 +1546,10 @@ function gameLoop() {
   // Ekranów menu (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) nie rysujemy - to strona HTML (ui-menu.js).
   if (currentScreen === "game") {
     runBotStep();      // w turze bota: co pół sekundy jeden krok bota
+    updateView();      // board-view.js: kamera pokazuje nowego gracza / ruch bota
     useCanvas(boardCanvas);
     drawGameScreen();
+    drawMinimap();     // board-view.js: mała mapa w rogu (tylko gdy plansza jest przybliżona)
     renderGameUi();    // ui-panel.js: pasek, panel i przyciski (strona zmienia się tylko, gdy coś się zmieniło)
   } else if (CARD_SCREENS.includes(currentScreen)) {
     useCanvas(cardCanvas);
@@ -1645,6 +1582,8 @@ function loadFonts() {
 //   ekran = single, edytor, bot, gra (EDYTOR, 2 graczy), gra-bot (1 VS BOT), zwyciestwo
 //   plansza = mala, srednia, duza;  gracze = 2-8 (EDYTOR);  baner=1 = zostaw baner "Tura gracza"
 //   zaznacz = ratusz, jednostka albo stawianie (co ma być wybrane w panelu)
+//   przybliz = ile razy kliknąć "+" (plansza przybliżona + minimapa);  wieksza=1 = większa plansza (telefon)
+//   dotyk=1 = udajemy ekran dotykowy (przycisk Ramka, podpowiedzi dla palca)
 function openScreenFromAddress() {
   const params = new URLSearchParams(window.location.search);
   const screen = params.get("ekran");
@@ -1678,6 +1617,11 @@ function openScreenFromAddress() {
       selectUnit(unit, unit.cells[0]);
     }
     if (pick === "stawianie") startPlacing("building", "koszary");
+    // Kamera (board-view.js)
+    if (params.get("dotyk") === "1") setTouchMode(true);
+    if (params.get("wieksza") === "1") toggleBigBoard();
+    const zoomSteps = Number(params.get("przybliz")) || 0;
+    for (let i = 0; i < zoomSteps; i++) zoomStep(ZOOM_BUTTON_STEP);
   }
 }
 

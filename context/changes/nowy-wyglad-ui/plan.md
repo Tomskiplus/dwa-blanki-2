@@ -210,6 +210,22 @@ Cel: wygodna gra na telefonie, także na planszy dużej. Wzór: makieta, częś�
 - Minimapa w rogu: cała plansza w małym, ramka = co widać; stuknięcie = przeskok.
 - Ramka oddziału i obracanie na telefonie – według ustaleń z „Pytania otwarte”.
 
+Jak zrobiliśmy (2026-11-25) – różnice i decyzje:
+- **Kamera = trzy liczby z `board`** (`cell`, `offsetX`, `offsetY`). Zamiast osobnego `view.offX` i
+  przerabiania rysowania – kamera zmienia `board`, a cały stary kod rysujący (`cellToPixel`) działa sam.
+  `setupBoard()` przeniesione z `game.js` do `board-view.js`; nowa gra woła `resetView()`.
+- Wejście przez **Pointer Events** (myszka, palec, rysik w jednym miejscu) – stare `mousedown/click`
+  usunięte z `game.js`, razem z `skipNextClick`.
+- **Ramka na telefonie**: przycisk „Ramka” (tylko na ekranie dotykowym, klasa `.is-touch`) działa
+  na JEDNĄ ramkę i sam się wyłącza. **Obracanie**: przycisk Obróć w panelu (z fazy 3).
+  **Czat**: przycisk 💬 w pasku (tylko online). Napis „Enter = czat” na dotyku ukryty.
+- **Stawianie palcem**: 1. stuknięcie pokazuje ducha, 2. stuknięcie w to samo pole stawia
+  (palcem nie da się „najechać” jak myszką – a pomyłka kosztuje punkty).
+- Kamera sama jedzie: na start do twojej bazy, w EDYTORZE po zmianie tury do bazy nowego gracza,
+  z botem – do obiektu bota, jeśli jest poza ekranem.
+- Klawisze: strzałki, `+` / `-`, `0` = cała plansza. Minimapa w **prawym** dolnym rogu (lewy ma czat).
+- Parametry zrzutów: `przybliz=N`, `wieksza=1`, `dotyk=1`.
+
 ### Success Criteria:
 #### Automated Verification:
 - Testy przechodzą: `node tests/run-tests.js`
@@ -323,8 +339,8 @@ Obrazki z nieznanych stron internetowych – **nie** (zasada projektu).
 
 #### Manual
 
-- [ ] 1.3 Gra działa bez internetu z nowymi czcionkami (EDYTOR, 2 graczy, kilka tur)
-- [ ] 1.4 Ozdoby na tytule: słoń i wojownik orłów w kolorach wybranych na ekranie 1 VS BOT
+- [x] 1.3 Gra działa bez internetu z nowymi czcionkami (EDYTOR, 2 graczy, kilka tur) — sprawdzone ręcznie 2026-11-25
+- [x] 1.4 Ozdoby na tytule: słoń i wojownik orłów w kolorach wybranych na ekranie 1 VS BOT — sprawdzone ręcznie 2026-11-25
 
 ### Phase 2: Menu w HTML
 
@@ -347,10 +363,10 @@ Obrazki z nieznanych stron internetowych – **nie** (zasada projektu).
 
 #### Manual
 
-- [ ] 3.3 EDYTOR, 2 graczy: budowanie, robienie jednostek, ruch, ramka oddziału, atak, NASTĘPNA ERA, zwycięstwo
-- [ ] 3.4 1 VS BOT: tura bota widoczna krok po kroku, pomarańczowa ramka, napis akcji w panelu
-- [ ] 3.5 Online (2 przeglądarki): zegar, PODDAJ SIĘ, czat, tura przeciwnika
-- [ ] 3.6 Kliknięcia trafiają w dobre kratki po zmianie rozmiaru okna
+- [x] 3.3 EDYTOR, 2 graczy: budowanie, robienie jednostek, ruch, ramka oddziału, atak, NASTĘPNA ERA, zwycięstwo — sprawdzone ręcznie 2026-11-25
+- [x] 3.4 1 VS BOT: tura bota widoczna krok po kroku, pomarańczowa ramka, napis akcji w panelu — sprawdzone ręcznie 2026-11-25
+- [x] 3.5 Online (2 przeglądarki): zegar, PODDAJ SIĘ, czat, tura przeciwnika — sprawdzone ręcznie 2026-11-25
+- [x] 3.6 Kliknięcia trafiają w dobre kratki po zmianie rozmiaru okna — sprawdzone ręcznie 2026-11-25
 
 ### Phase 4: Telefon i duża plansza
 
