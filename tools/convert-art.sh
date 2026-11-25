@@ -3,7 +3,8 @@
 #  Przerabianie ilustracji do gry
 #
 #  1. Surowe obrazki z generatora wrzucasz do assets/surowe/ (nazwa = klucz z data.js,
-#     np. piechur.png, koszary.jpg). Ten folder nie trafia do gita (duże pliki).
+#     np. piechur.png, albo nazwa z ChatGPT - wtedy klucz nada tools/name-art.js).
+#     Ten folder nie trafia do gita (duże pliki).
 #  2. Uruchamiasz (w terminalu Git Bash, w folderze gry):   bash tools/convert-art.sh
 #  3. Skrypt robi z każdego obrazka kwadrat 512×512 .webp i zapisuje go do
 #     assets/units/ albo assets/buildings/, a potem odświeża listę ART_FILES w art.js.
@@ -27,10 +28,25 @@ if [ ! -f "$EDGE" ]; then
   exit 1
 fi
 
-# Lista surowych obrazków (tylko png / jpg / jpeg / webp)
-FILES=$(cd assets/surowe 2>/dev/null && ls -1 | grep -iE '\.(png|jpe?g|webp)$' | paste -sd, -)
+# Najpierw nazwy: pliki pobrane z ChatGPT ("ChatGPT Image ....png") dostają klucze
+# z tools/art-order.txt w kolejności pobrania (tools/name-art.js)
+node tools/name-art.js || exit 1
+
+# Lista surowych obrazków (png / jpg / jpeg / webp), które są NOWE albo ZMIENIONE
+# (gotowego .webp nie ma albo jest starszy niż surowy plik) - reszty nie przerabiamy drugi raz
+FILES=$(node -e '
+  const fs = require("fs");
+  if (!fs.existsSync("assets/surowe")) process.exit(0);
+  const time = file => fs.existsSync(file) ? fs.statSync(file).mtimeMs : 0;
+  const todo = fs.readdirSync("assets/surowe").filter(file => /\.(png|jpe?g|webp)$/i.test(file)).filter(file => {
+    const key = file.replace(/\.[^.]+$/, "");
+    const done = Math.max(time("assets/units/" + key + ".webp"), time("assets/buildings/" + key + ".webp"));
+    return done < time("assets/surowe/" + file);
+  });
+  console.log(todo.join(","));
+')
 if [ -z "$FILES" ]; then
-  echo "Folder assets/surowe/ jest pusty - nie ma czego przerabiać."
+  echo "Nie ma nowych obrazków w assets/surowe/ - nie ma czego przerabiać."
 else
   echo "Przerabiam: $FILES"
   # --allow-file-access-from-files = strona z dysku może czytać obrazki z dysku

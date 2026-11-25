@@ -9,6 +9,10 @@ na wypadek gdyby miały mieć własne obrazki.
 
 ## Jak to zrobić (krok po kroku)
 
+> **Szybciej, wszystko po kolei (od 2026-11-25):** jedna wiadomość do ChatGPT z całą listą jest w
+> [`chatgpt-lista.md`](chatgpt-lista.md). Potem piszesz tylko „dalej”, a pobranym plikom nazwy
+> nadaje `tools/name-art.js`. Gdy zmienisz opisy niżej, zrób listę od nowa: `node tools/art-list.js`.
+
 1. **Narzędzie** wybiera TATA (konto i logowanie – tylko TATA). Przykłady generatorów obrazów:
    ChatGPT, Google Gemini, Microsoft Copilot, Adobe Firefly, Midjourney.
    - Przed startem sprawdź w regulaminie, że wygenerowane obrazki **wolno opublikować w darmowej,
