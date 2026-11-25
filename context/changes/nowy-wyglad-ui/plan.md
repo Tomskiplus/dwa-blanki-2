@@ -74,7 +74,7 @@ list co dziś (`getBuildingMenu(building)` zwraca już `label`, `onClick`, `hint
 | # | Decyzja | Kiedy | Propozycja |
 |---|---|---|---|
 | D1 | Czcionki: pobrać raz pliki `.woff2` Bungee, Rubik, Caveat (licencja SIL OFL – wolno dołączyć do gry) z Google Fonts do `assets/fonts/` | przed Fazą 1 | ✅ TATA: tak (2026-11-22) – pliki w `assets/fonts/` |
-| D2 | Skąd biorą się ilustracje (patrz Faza 5) | przed Fazą 5 | Patrz „Źródło ilustracji” |
+| D2 | Skąd biorą się ilustracje (patrz Faza 5) | przed Fazą 5 | ✅ TATA (2026-11-25): **B** – TATA generuje w generatorze AI; styl renesansowy (obraz olejny), dużo detali, każdy z tłem. Instrukcja i prompty: `ilustracje.md` |
 | D3 | Ulepszone wersje jednostek (np. piechur ulepszony): osobny obrazek czy obrazek podstawowy + znaczek „UL” | przed Fazą 5 | Znaczek „UL” na start (o 12 obrazków mniej), osobne obrazki później |
 
 ## Pytania otwarte (do ustalenia z autorem gry w trakcie)
@@ -248,10 +248,11 @@ Ilustracje z makiety (proste sylwetki) były za proste – tu robimy prawdziwe o
 
 ### Wspólna karta stylu (żeby obrazki pasowały do siebie)
 - Kwadrat **512×512 px**, format `.webp` (mały plik) albo `.png`.
-- Jedna postać / jeden budynek na środku, cała widoczna, lekko z boku (3/4), proste tło
-  (np. jasny papier / niebo), **bez napisów** i bez ramki (ramkę robi CSS).
-- Styl: malowany (gwasz / akwarela / ilustracja książkowa), kreskówkowo, przyjaźnie –
-  walka „jak w bajce”, **bez krwi i bez realistycznej przemocy**.
+- Jedna postać / jeden budynek na środku, cała widoczna, lekko z boku (3/4), **bez napisów**
+  i bez ramki (ramkę robi CSS).
+- Styl (D2, TATA 2026-11-25): **renesansowy obraz olejny, dużo detali, każdy obrazek z tłem**.
+  Tło malowane miękko (perspektywa powietrzna), żeby postać była czytelna w małej ramce 88–112 px.
+  Przyjaźnie – walka „jak w bajce”, **bez krwi i bez realistycznej przemocy**. Blok stylu: `ilustracje.md`.
 - **Kolory neutralne** (bez koloru gracza) – kolor gracza pokazuje pasek i znaczek w panelu.
   Później można dodać „maskę” – szary kawałek obrazka (np. tarcza, chorągiew), który gra barwi
   na kolor gracza.

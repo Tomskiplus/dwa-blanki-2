@@ -1,2 +1,4 @@
 .env
 node_modules/
+# Surowe obrazki z generatora (duże pliki) - do gry trafiają zmniejszone kopie w assets/units i assets/buildings
+assets/surowe/
