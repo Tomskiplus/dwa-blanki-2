@@ -187,8 +187,16 @@ Jeśli D3 = znaczek „UL”, tych nie robimy, bo gra pokaże obrazek podstawowy
 | ☐ | ulepszonySuperLucznik | Ulepszony super łucznik | a legendary archer with two red feathers in his hat and a golden-trimmed longbow. Background: a royal park. |
 | ☐ | ulepszonaKawaleriaZLukiem2 | Ulepszona kawaleria z łukiem 2 | an armored horse archer on an armored horse, shooting backwards at full gallop. Background: hills at sunset. |
 
-### Tajne jednostki z kodów
-- `jez` (Jeż) i `zaba` (Żaba) mogą dostać zabawne obrazki na końcu, np. „a heroic hedgehog holding a small
-  yellow sign” albo „a big green frog with spotted skin and bulging eyes”, w tym samym stylu.
-- `kotAk` (kot z karabinem) – **bez obrazka**: współczesna broń nie pasuje do stylu i do zasad
-  dla 12-latka. Zostaje rysunek z planszy.
+### Tajne jednostki z kodów (3) – `assets/units/<klucz>.webp`
+Zabawne „portrety” w tym samym stylu – humor polega na tym, że zwierzę pozuje jak szlachcic na obrazie.
+
+| ✔ | Klucz | Nazwa | Subject: … |
+|---|---|---|---|
+| ☐ | jez | Jeż | a brave hedgehog standing on its hind legs like a little knight, spiky brown quills, holding a small plain yellow wooden sign in front of itself. Background: a mossy forest floor with mushrooms. |
+| ☐ | zaba | Żaba | a big green frog with dark green spots and huge bulging golden eyes, sitting proudly on a stone like a nobleman posing for a portrait, its long tongue just slightly visible. Background: a pond with water lilies and reeds. |
+| ☐ | kotAk | Kot z AK-47 | a dignified grey tabby cat standing upright like a nobleman in a Renaissance portrait, wearing a velvet doublet and a ruff collar, holding a cartoonish AK-47 style rifle across its chest, pointing it at no one, calm and proud expression – a funny anachronism. Background: a palace hall with heavy curtains and a window to a landscape. |
+
+Kot – uwagi (decyzja TATY 2026-11-25: robimy):
+- Karabin trzymany „na piersi”, w nikogo niewymierzony, bez strzelania – śmieszny anachronizm, a nie scena walki.
+- Jeśli generator odmówi albo „zmiękczy” obrazek, wersja zapasowa: zamień
+  `a cartoonish AK-47 style rifle` na `an oversized ornate musket`.
