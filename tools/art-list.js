@@ -33,6 +33,7 @@ function alreadyDone(key) {
 // Wiersze tabel: | ✔ | klucz | nazwa | opis |
 const items = [];
 const upgrades = [];   // ulepszone wersje - dokładamy je na sam koniec
+const subjects = {};   // opis każdego obrazka (klucz -> opis) - do trybu --paczka
 let section = "";
 for (const line of text.split("\n")) {
   if (line.startsWith("#")) section = line;
@@ -40,8 +41,60 @@ for (const line of text.split("\n")) {
   // Wiersz z obrazkiem ma w pierwszej kolumnie ☐ albo ✅ (nagłówek "Klucz" i kreski pomijamy)
   if (cells.length < 6 || !["☐", "✅"].includes(cells[1]) || !/^[a-zA-Z][a-zA-Z0-9]*$/.test(cells[2])) continue;
   const [, , key, name, subject] = cells;
+  subjects[key] = subject;
   if (subject.startsWith("*(") || alreadyDone(key)) continue;   // próbka albo już zrobione
   (section.includes("Ulepszone") ? upgrades : items).push({ key, name, subject });
+}
+
+// =====================================================
+//  TRYB PACZKI:  node tools/art-list.js --paczka 10
+//  Krótka wiadomość na NOWĄ rozmowę w ChatGPT z N kolejnymi brakującymi obrazkami.
+//  Numery = te same co na dużej liście (kolejność z tools/art-order.txt, której tu NIE zmieniamy).
+//  Po co? W długiej rozmowie ChatGPT zaczyna się mylić - świeża rozmowa i krótki prompt pomagają.
+// =====================================================
+const batchFlag = process.argv.indexOf("--paczka");
+if (batchFlag !== -1) {
+  const size = Number(process.argv[batchFlag + 1]) || 10;
+  const order = fs.readFileSync(OUT_ORDER, "utf8").split(/\r?\n/).filter(Boolean);
+  const batch = order
+    .map((key, index) => ({ key, number: index + 1 }))
+    .filter(item => !alreadyDone(item.key))
+    .slice(0, size);
+  if (batch.length === 0) {
+    console.log("Wszystkie obrazki z listy są już w grze!");
+    process.exit(0);
+  }
+  const first = batch[0].number;
+  const last = batch[batch.length - 1].number;
+  const shortMessage =
+`Paint ${batch.length} separate images for a family board game, ONE image per reply.
+Style (same for all): Italian Renaissance oil painting, rich warm colors, soft sfumato, fine detail.
+Square 1:1. One subject, large, centered, fully visible, three-quarter view. Detailed landscape
+background, softer and slightly blurred. Muted earth-tone clothing; shields and flags plain cream
+with no emblem. Family-friendly: no blood, no violence shown. No text, no frame.
+Above each image write only "<number> – <key>". Then wait until I write "dalej".
+
+${batch.map(item => item.number + " – " + item.key + ": " + subjects[item.key]).join("\n")}
+
+Start with ${first}.`;
+  const outBatch = path.join(ROOT, "context/changes/nowy-wyglad-ui/chatgpt-paczka.md");
+  fs.writeFileSync(outBatch,
+`# Paczka obrazków ${first}–${last} – krótka wiadomość do NOWEJ rozmowy w ChatGPT
+
+Zrobione przez \`node tools/art-list.js --paczka ${size}\`.
+
+1. W ChatGPT zacznij **nową rozmowę** (stara długa rozmowa się „zaśmieca” i ChatGPT myli obrazki).
+2. Dołącz jeden gotowy obrazek jako wzór stylu, np. \`assets/surowe/paladyn.png\`, i dopisz pod nim:
+   \`Use this image only as the style reference.\`
+3. Wklej wiadomość z ramki. Po każdym obrazku: pobierz go, napisz \`dalej\`.
+4. Na koniec napisz do Claude „są obrazki”. Claude i tak ogląda każdy obrazek i przydziela go według treści.
+
+\`\`\`
+${shortMessage}
+\`\`\`
+`);
+  console.log("Paczka " + first + "–" + last + ": " + path.relative(ROOT, outBatch));
+  process.exit(0);
 }
 const firstUpgrade = items.length + 1;   // numer pierwszej ulepszonej wersji na liście
 items.push(...upgrades);
