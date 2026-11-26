@@ -133,7 +133,7 @@ Tomek, jeśli twoja jednostka wygląda w zeszycie inaczej, popraw jej opis, zani
 | ✅ | miniArmatka | Mini armatka | a small bronze cannon on a two-wheeled wooden carriage, compact and sturdy, with a few cannonballs. Background: a grassy hill near a fortress. |
 | ☐ | lucznikKompozytowy | Łucznik kompozytowy | an archer from the steppes in lamellar armor and a fur-trimmed hat, holding a strongly double-curved composite bow. Background: wide steppe with yurts in the distance. |
 | ☐ | skorpion | Skorpion | a scorpion ballista: a large wooden bolt-throwing machine on a frame with a toothed top and a big bow arm, a long bolt loaded. Background: a castle wall walkway. |
-| ☐ | armatkaTurbo | Armatka turbo | a strange inventive double cannon: a short bronze cannon body in the middle with two barrels pointing left and right, mounted on a sturdy wooden stand, like an invention from a Renaissance workshop. Background: an inventor's workshop yard with gears and plans. |
+| ☐ | armatkaTurbo | Armatka turbo | a whimsical, toy-like ornate bronze cannon with two short decorative barrels facing opposite sides, resting on a carved wooden stand, shown like a festive parade piece. Background: a sunny castle courtyard with banners and flowers. |
 | ☐ | slonZBalista | Słoń z balistą | a war elephant carrying a wooden ballista mounted on its back, a crew member operating it. Background: dry golden hills. |
 | ☐ | podwojnyHalabardnik | Podwójny halabardnik | a strong warrior holding two halberds crossed in front of him, wearing a breastplate and a plumed helmet. Background: a fortress gate. |
 | ☐ | plonacyOszczepnik | Płonący oszczepnik | a javelin thrower holding a javelin whose tip burns with a small bright flame, glowing light on his face. Background: dusk sky and a dark hill. |
@@ -185,7 +185,7 @@ Na liście do ChatGPT są na końcu (numery 49–60), żeby numery 1–48 się n
 | ☐ | ulepszonaMiniArmatka | Ulepszona mini armatka | a polished, reinforced small bronze cannon with iron bands on a stronger carriage. Background: a fortress hill. |
 | ☐ | ulepszonyLucznikKomp | Ulepszony łucznik kompozytowy | a steppe archer in rich lamellar armor with an ornate golden composite bow. Background: steppe and yurts. |
 | ☐ | ulepszonySkorpion | Ulepszony skorpion | a larger reinforced scorpion ballista with iron fittings and two loaded bolts. Background: a castle wall. |
-| ☐ | ulepszonaArmatkaTurbo | Ulepszona armatka turbo | an improved double cannon with brass gears and extra barrels, on a wheeled stand. Background: an inventor's workshop. |
+| ☐ | ulepszonaArmatkaTurbo | Ulepszona armatka turbo | a grander version of the toy-like ornate bronze double cannon, polished and decorated with golden ornaments, on a carved wooden stand with small wheels. Background: a castle courtyard on a festival day. |
 | ☐ | ulepszonyPodwHalabardnik | Ulepszony podwójny halabardnik | a giant warrior in full plate armor holding two great halberds crossed. Background: a fortress gate. |
 | ☐ | ulepszonySlonOpanc | Ulepszony słoń opancerzony | a war elephant in shining full steel armor with a larger tower on its back. Background: a river valley. |
 | ☐ | ulepszonySuperLucznik | Ulepszony super łucznik | a legendary archer with two red feathers in his hat and a golden-trimmed longbow. Background: a royal park. |

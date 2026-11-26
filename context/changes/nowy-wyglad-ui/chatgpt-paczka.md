@@ -18,7 +18,7 @@ Above each image write only "<number> – <key>". Then wait until I write "dalej
 
 18 – lucznikKompozytowy: an archer from the steppes in lamellar armor and a fur-trimmed hat, holding a strongly double-curved composite bow. Background: wide steppe with yurts in the distance.
 19 – skorpion: a scorpion ballista: a large wooden bolt-throwing machine on a frame with a toothed top and a big bow arm, a long bolt loaded. Background: a castle wall walkway.
-20 – armatkaTurbo: a strange inventive double cannon: a short bronze cannon body in the middle with two barrels pointing left and right, mounted on a sturdy wooden stand, like an invention from a Renaissance workshop. Background: an inventor's workshop yard with gears and plans.
+20 – armatkaTurbo: a whimsical, toy-like ornate bronze cannon with two short decorative barrels facing opposite sides, resting on a carved wooden stand, shown like a festive parade piece. Background: a sunny castle courtyard with banners and flowers.
 21 – slonZBalista: a war elephant carrying a wooden ballista mounted on its back, a crew member operating it. Background: dry golden hills.
 22 – podwojnyHalabardnik: a strong warrior holding two halberds crossed in front of him, wearing a breastplate and a plumed helmet. Background: a fortress gate.
 23 – plonacyOszczepnik: a javelin thrower holding a javelin whose tip burns with a small bright flame, glowing light on his face. Background: dusk sky and a dark hill.
