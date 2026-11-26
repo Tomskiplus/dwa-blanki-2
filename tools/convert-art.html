@@ -74,9 +74,11 @@
         }
       }
       document.getElementById("wynik").textContent = JSON.stringify(result);
+      return result;
     }
 
-    convertAll();
+    // tools/convert-art.js odbiera stąd wynik (przez DevTools Protocol)
+    window.convertResult = convertAll();
   </script>
 </body>
 </html>

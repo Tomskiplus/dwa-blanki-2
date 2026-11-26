@@ -6,6 +6,6 @@
 // =====================================================
 
 const ART_FILES = {
-  units: ["chlop", "eWojownikOrlow", "halabardnik", "kotAk", "lucznik", "oszczepnik", "piechur", "pikinier", "wlocznik", "wojownikOrlow"],
+  units: ["bombarda", "chlop", "ciezkaKawaleria", "eOszczepnik", "eWojownikOrlow", "halabardnik", "kawaleria1", "kawaleria2", "kotAk", "lucznik", "miniArmatka", "oszczepnik", "paladyn", "piechur", "pikinier", "slon", "ulan", "wlocznik", "wojownikOrlow", "wyszkolonyLucznik"],
   buildings: ["koszary"],
 };

@@ -35,7 +35,9 @@ shot() {
   local name="$1" size="$2" query="$3" page="${4:-index.html}"
   # --force-prefers-reduced-motion = "ogranicz ruch": bez animacji, więc zrzut nie łapie
   # ekranu w połowie pojawiania się (wtedy wszystko byłoby blade)
+  # --user-data-dir = osobny profil (inaczej przy otwartym Edge zrzut się nie zrobi)
   "$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-prefers-reduced-motion --window-size="$size" \
+    --user-data-dir="$(to_windows_path "${TEMP:-/tmp}/dwa-blanki-edge")" \
     --virtual-time-budget=5000 --screenshot="$OUT/$name.png" \
     "file:///$ROOT/$page?$query" >/dev/null 2>&1
   echo "  $OUT/$name.png"

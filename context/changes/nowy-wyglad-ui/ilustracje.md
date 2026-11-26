@@ -121,16 +121,16 @@ Tomek, jeśli twoja jednostka wygląda w zeszycie inaczej, popraw jej opis, zani
 | ✅ | eWojownikOrlow | Elit. wojownik orłów | an elite Aztec eagle warrior with a magnificent eagle-head helmet, large wings of feathers on the back and a rich feathered shield, holding a long ornate spear. Background: a sunlit stepped stone temple and mountains. |
 | ✅ | lucznik | Łucznik | *(próbka – prompt wyżej)* |
 | ✅ | oszczepnik | Oszczepnik | a javelin thrower in a light tunic and leather bracers, holding three javelins, one raised ready to throw. Background: a sunny meadow with a wooden fence. |
-| ☐ | wyszkolonyLucznik | Wyszkolony łucznik | a veteran archer in a brigandine coat and steel cap, drawing a long yew bow, many arrows in a leather quiver. Background: castle ramparts and a distant forest. |
-| ☐ | eOszczepnik | Elit. oszczepnik | an elite javelin thrower in an ornate scale vest and a crested helmet, holding a bundle of fine javelins. Background: a rocky hillside under a dramatic sky. |
-| ☐ | slon | Słoń bojowy | a war elephant with a small wooden tower (howdah) on its back and an archer in the tower, colorful cloth on the elephant. Background: warm golden hills and palm trees. |
-| ☐ | kawaleria1 | Kawaleria (1) | a light cavalryman on a brown horse, wearing a mail shirt and holding a curved sabre raised. Background: open grassland with distant hills. |
-| ☐ | kawaleria2 | Kawaleria (2) | a light cavalryman on a grey horse, holding a spear and a small round shield. Background: a river ford and willow trees. |
-| ☐ | ciezkaKawaleria | Ciężka kawaleria | a heavy cavalry knight in full plate armor on a big warhorse covered with a cream cloth caparison and a steel head plate. Background: a wide plain with a castle on a hill. |
-| ☐ | paladyn | Paladyn | a noble paladin knight in shining plate armor with a long cloak, riding a white horse, holding a large plain cream shield and a sword. Background: sunlit mountains and a monastery. |
-| ☐ | ulan | Ułan | a lancer on a fast horse, holding a very long lance with a small plain pennant, wearing a light helmet and a short coat. Background: a misty open steppe at dawn. |
-| ☐ | bombarda | Bombarda | a huge bronze bombard cannon lying on a heavy wooden bed, cannonballs stacked beside it, a gunner standing next to it. Background: a siege camp in front of distant city walls. |
-| ☐ | miniArmatka | Mini armatka | a small bronze cannon on a two-wheeled wooden carriage, compact and sturdy, with a few cannonballs. Background: a grassy hill near a fortress. |
+| ✅ | wyszkolonyLucznik | Wyszkolony łucznik | a veteran archer in a brigandine coat and steel cap, drawing a long yew bow, many arrows in a leather quiver. Background: castle ramparts and a distant forest. |
+| ✅ | eOszczepnik | Elit. oszczepnik | an elite javelin thrower in an ornate scale vest and a crested helmet, holding a bundle of fine javelins. Background: a rocky hillside under a dramatic sky. |
+| ✅ | slon | Słoń bojowy | a war elephant with a small wooden tower (howdah) on its back and an archer in the tower, colorful cloth on the elephant. Background: warm golden hills and palm trees. |
+| ✅ | kawaleria1 | Kawaleria (1) | a light cavalryman on a brown horse, wearing a mail shirt and holding a curved sabre raised. Background: open grassland with distant hills. |
+| ✅ | kawaleria2 | Kawaleria (2) | a light cavalryman on a grey horse, holding a spear and a small round shield. Background: a river ford and willow trees. |
+| ✅ | ciezkaKawaleria | Ciężka kawaleria | a heavy cavalry knight in full plate armor on a big warhorse covered with a cream cloth caparison and a steel head plate. Background: a wide plain with a castle on a hill. |
+| ✅ | paladyn | Paladyn | a noble paladin knight in shining plate armor with a long cloak, riding a white horse, holding a large plain cream shield and a sword. Background: sunlit mountains and a monastery. |
+| ✅ | ulan | Ułan | a lancer on a fast horse, holding a very long lance with a small plain pennant, wearing a light helmet and a short coat. Background: a misty open steppe at dawn. |
+| ✅ | bombarda | Bombarda | a huge bronze bombard cannon lying on a heavy wooden bed, cannonballs stacked beside it, a gunner standing next to it. Background: a siege camp in front of distant city walls. |
+| ✅ | miniArmatka | Mini armatka | a small bronze cannon on a two-wheeled wooden carriage, compact and sturdy, with a few cannonballs. Background: a grassy hill near a fortress. |
 | ☐ | lucznikKompozytowy | Łucznik kompozytowy | an archer from the steppes in lamellar armor and a fur-trimmed hat, holding a strongly double-curved composite bow. Background: wide steppe with yurts in the distance. |
 | ☐ | skorpion | Skorpion | a scorpion ballista: a large wooden bolt-throwing machine on a frame with a toothed top and a big bow arm, a long bolt loaded. Background: a castle wall walkway. |
 | ☐ | armatkaTurbo | Armatka turbo | a strange inventive double cannon: a short bronze cannon body in the middle with two barrels pointing left and right, mounted on a sturdy wooden stand, like an invention from a Renaissance workshop. Background: an inventor's workshop yard with gears and plans. |
