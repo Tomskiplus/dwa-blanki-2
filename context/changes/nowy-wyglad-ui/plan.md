@@ -395,12 +395,12 @@ Jak zrobiliśmy (2026-11-25):
 
 #### Automated
 
-- [ ] 5.1 Testy przechodzą: `node tests/run-tests.js`
-- [ ] 5.2 Każdy plik w `ART_FILES` istnieje i ma 512×512 (mały skrypt sprawdzający w `tests/`)
+- [x] 5.1 Testy przechodzą: `node tests/run-tests.js`
+- [x] 5.2 Każdy plik w `ART_FILES` istnieje i ma 512×512 (`node tests/check-art.js` - 64 obrazki)
 
 #### Manual
 
-- [ ] 5.3 Próbka stylu (3 obrazki) zaakceptowana przez TATĘ i autora gry
+- [x] 5.3 Próbka stylu (3 obrazki) zaakceptowana przez TATĘ i autora gry
 - [ ] 5.4 Wszystkie obrazki z listy zrobione; wyglądają spójnie obok siebie (galeria w makiecie / panelu)
 - [ ] 5.5 Treści odpowiednie dla 12-latka, licencja/regulamin źródła sprawdzone
 

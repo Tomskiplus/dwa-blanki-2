@@ -146,7 +146,7 @@ Tomek, jeśli twoja jednostka wygląda w zeszycie inaczej, popraw jej opis, zani
 | ✅ | mamut | Mamut | a huge woolly mammoth with long curved tusks and shaggy brown fur, a large wooden tower on its back. Background: a snowy valley with mountains. |
 | ✅ | slonOpancerzony | Słoń opancerzony | a war elephant protected by overlapping steel scale armor, a wooden howdah with an archer on its back. Background: a river valley with ruins. |
 | ✅ | superLucznik | Super łucznik | a master archer with a bright red feather in his hat, an elegant longbow and fine leather armor, confident pose. Background: a royal park with a castle. |
-| ☐ | opancerzonyPaladyn | Opancerzony paladyn | a paladin in extra heavy plate armor, his horse in full steel barding, holding a plain cream shield. Background: a mountain pass. |
+| ✅ | opancerzonyPaladyn | Opancerzony paladyn | a paladin in extra heavy plate armor, his horse in full steel barding, holding a plain cream shield. Background: a mountain pass. |
 | ✅ | zwiadowca | Zwiadowca | a scout in a hooded travelling cloak holding a longbow, kneeling on a rocky lookout, watching the land below. Background: a wide view over valleys and rivers. |
 
 ## Budynki (13) – `assets/buildings/<klucz>.webp`
@@ -181,15 +181,15 @@ Na liście do ChatGPT są na końcu (numery 49–60), żeby numery 1–48 się n
 | ✅ | chlopUlepszony | Chłop ulepszony | a sturdy peasant with a long scythe on his shoulder and a leather vest. Background: a wheat field. |
 | ✅ | piechurUlepszony | Piechur ulepszony | a veteran foot soldier in mail armor and a nasal helmet, with a sword and a larger shield. Background: a training field outside a fortress. |
 | ✅ | eWojownikOrlowUl | Elit. wojownik orłów+ | the greatest Aztec eagle warrior, golden ornaments on the eagle helmet, huge feathered wings, a richly decorated spear. Background: a temple at sunrise. |
-| ☐ | ulepszonyPaladyn | Ulepszony paladyn | a paladin on a white horse with a large dark shield and a gleaming sword. Background: green mountains. |
-| ☐ | ulepszonaMiniArmatka | Ulepszona mini armatka | a polished, reinforced small bronze cannon with iron bands on a stronger carriage. Background: a fortress hill. |
-| ☐ | ulepszonyLucznikKomp | Ulepszony łucznik kompozytowy | a steppe archer in rich lamellar armor with an ornate golden composite bow. Background: steppe and yurts. |
-| ☐ | ulepszonySkorpion | Ulepszony skorpion | a larger reinforced scorpion ballista with iron fittings and two loaded bolts. Background: a castle wall. |
-| ☐ | ulepszonaArmatkaTurbo | Ulepszona armatka turbo | a grander version of the toy-like ornate bronze double cannon, polished and decorated with golden ornaments, on a carved wooden stand with small wheels. Background: a castle courtyard on a festival day. |
-| ☐ | ulepszonyPodwHalabardnik | Ulepszony podwójny halabardnik | a giant warrior in full plate armor holding two great halberds crossed. Background: a fortress gate. |
-| ☐ | ulepszonySlonOpanc | Ulepszony słoń opancerzony | a war elephant in shining full steel armor with a larger tower on its back. Background: a river valley. |
-| ☐ | ulepszonySuperLucznik | Ulepszony super łucznik | a legendary archer with two red feathers in his hat and a golden-trimmed longbow. Background: a royal park. |
-| ☐ | ulepszonaKawaleriaZLukiem2 | Ulepszona kawaleria z łukiem 2 | an armored horse archer on an armored horse at full gallop, turning in the saddle with his bow raised. Background: hills at sunset. |
+| ✅ | ulepszonyPaladyn | Ulepszony paladyn | a paladin on a white horse with a large dark shield and a gleaming sword. Background: green mountains. |
+| ✅ | ulepszonaMiniArmatka | Ulepszona mini armatka | a polished, reinforced small bronze cannon with iron bands on a stronger carriage. Background: a fortress hill. |
+| ✅ | ulepszonyLucznikKomp | Ulepszony łucznik kompozytowy | a steppe archer in rich lamellar armor with an ornate golden composite bow. Background: steppe and yurts. |
+| ✅ | ulepszonySkorpion | Ulepszony skorpion | a larger reinforced scorpion ballista with iron fittings and two loaded bolts. Background: a castle wall. |
+| ✅ | ulepszonaArmatkaTurbo | Ulepszona armatka turbo | a grander version of the toy-like ornate bronze double cannon, polished and decorated with golden ornaments, on a carved wooden stand with small wheels. Background: a castle courtyard on a festival day. |
+| ✅ | ulepszonyPodwHalabardnik | Ulepszony podwójny halabardnik | a giant warrior in full plate armor holding two great halberds crossed. Background: a fortress gate. |
+| ✅ | ulepszonySlonOpanc | Ulepszony słoń opancerzony | a war elephant in shining full steel armor with a larger tower on its back. Background: a river valley. |
+| ✅ | ulepszonySuperLucznik | Ulepszony super łucznik | a legendary archer with two red feathers in his hat and a golden-trimmed longbow. Background: a royal park. |
+| ✅ | ulepszonaKawaleriaZLukiem2 | Ulepszona kawaleria z łukiem 2 | an armored horse archer on an armored horse at full gallop, turning in the saddle with his bow raised. Background: hills at sunset. |
 
 ### Tajne jednostki z kodów (3) – `assets/units/<klucz>.webp`
 Zabawne „portrety” w tym samym stylu – humor polega na tym, że zwierzę pozuje jak szlachcic na obrazie.
