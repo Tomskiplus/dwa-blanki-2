@@ -189,7 +189,7 @@ Na liście do ChatGPT są na końcu (numery 49–60), żeby numery 1–48 się n
 | ☐ | ulepszonyPodwHalabardnik | Ulepszony podwójny halabardnik | a giant warrior in full plate armor holding two great halberds crossed. Background: a fortress gate. |
 | ☐ | ulepszonySlonOpanc | Ulepszony słoń opancerzony | a war elephant in shining full steel armor with a larger tower on its back. Background: a river valley. |
 | ☐ | ulepszonySuperLucznik | Ulepszony super łucznik | a legendary archer with two red feathers in his hat and a golden-trimmed longbow. Background: a royal park. |
-| ☐ | ulepszonaKawaleriaZLukiem2 | Ulepszona kawaleria z łukiem 2 | an armored horse archer on an armored horse, shooting backwards at full gallop. Background: hills at sunset. |
+| ☐ | ulepszonaKawaleriaZLukiem2 | Ulepszona kawaleria z łukiem 2 | an armored horse archer on an armored horse at full gallop, turning in the saddle with his bow raised. Background: hills at sunset. |
 
 ### Tajne jednostki z kodów (3) – `assets/units/<klucz>.webp`
 Zabawne „portrety” w tym samym stylu – humor polega na tym, że zwierzę pozuje jak szlachcic na obrazie.

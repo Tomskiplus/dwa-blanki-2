@@ -34,6 +34,7 @@ function alreadyDone(key) {
 const items = [];
 const upgrades = [];   // ulepszone wersje - dokładamy je na sam koniec
 const subjects = {};   // opis każdego obrazka (klucz -> opis) - do trybu --paczka
+const upgradeSections = {};   // klucz -> czy to ulepszona wersja (true/false)
 let section = "";
 for (const line of text.split("\n")) {
   if (line.startsWith("#")) section = line;
@@ -42,6 +43,7 @@ for (const line of text.split("\n")) {
   if (cells.length < 6 || !["☐", "✅"].includes(cells[1]) || !/^[a-zA-Z][a-zA-Z0-9]*$/.test(cells[2])) continue;
   const [, , key, name, subject] = cells;
   subjects[key] = subject;
+  upgradeSections[key] = section.includes("Ulepszone");
   if (subject.startsWith("*(") || alreadyDone(key)) continue;   // próbka albo już zrobione
   (section.includes("Ulepszone") ? upgrades : items).push({ key, name, subject });
 }
@@ -64,6 +66,8 @@ if (batchFlag !== -1) {
     console.log("Wszystkie obrazki z listy są już w grze!");
     process.exit(0);
   }
+  // Klucze ulepszonych wersji (sekcja "Ulepszone" w ilustracje.md) - dla nich dodatkowa linijka w prompcie
+  const upgradeKeys = Object.keys(subjects).filter(key => upgradeSections[key]);
   const first = batch[0].number;
   const last = batch[batch.length - 1].number;
   const shortMessage =
@@ -71,8 +75,9 @@ if (batchFlag !== -1) {
 Style (same for all): Italian Renaissance oil painting, rich warm colors, soft sfumato, fine detail.
 Square 1:1. One subject, large, centered, fully visible, three-quarter view. Detailed landscape
 background, softer and slightly blurred. Muted earth-tone clothing; shields and flags plain cream
-with no emblem. Family-friendly: no blood, no violence shown. No text, no frame.
-Above each image write only "<number> – <key>". Then wait until I write "dalej".
+with no emblem. Family-friendly: no blood, no violence shown.
+The picture itself: NO border, NO white margin, NO caption, NO letters or numbers inside it - painting edge to edge.
+${batch.some(item => upgradeKeys.includes(item.key)) ? "Upgraded units: same kind as the basic unit, but richer and more impressive - finer armor, gold trim.\n" : ""}Write "<number> – <key>" only in your chat reply text, above the image. Then wait until I write "dalej".
 
 ${batch.map(item => item.number + " – " + item.key + ": " + subjects[item.key]).join("\n")}
 
