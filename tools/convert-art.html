@@ -29,14 +29,46 @@
       });
     }
 
-    // Środek obrazka przycięty do kwadratu i zmniejszony do ART_SIZE_PX.
+    const WHITE_LEVEL = 230;      // piksel jaśniejszy niż to (w R, G i B) = "biały"
+    const WHITE_SHARE = 0.5;      // pasek przy brzegu jest ramką, gdy co najmniej połowa pikseli jest biała (napis zajmuje mniej)
+    const FRAME_SAFETY_PX = 6;    // po ramce ucinamy jeszcze kawałek, żeby nie został cienki biały brzeg
+
+    // Czasem ChatGPT dorysowuje białą ramkę z podpisem (np. "38/60 – palisada").
+    // Szukamy prostokąta z samym obrazem: idziemy od każdego brzegu do środka,
+    // dopóki paski (wiersze albo kolumny) są prawie całe białe. Zwykły obraz zostaje bez zmian.
+    function findPictureBox(img) {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const pen = canvas.getContext("2d");
+      pen.drawImage(img, 0, 0);
+      const pixels = pen.getImageData(0, 0, img.width, img.height).data;
+      const isWhite = (x, y) => {
+        const i = (y * img.width + x) * 4;
+        return pixels[i] > WHITE_LEVEL && pixels[i + 1] > WHITE_LEVEL && pixels[i + 2] > WHITE_LEVEL;
+      };
+      const rowIsFrame = y => { let white = 0; for (let x = 0; x < img.width; x++) if (isWhite(x, y)) white++; return white >= img.width * WHITE_SHARE; };
+      const colIsFrame = x => { let white = 0; for (let y = 0; y < img.height; y++) if (isWhite(x, y)) white++; return white >= img.height * WHITE_SHARE; };
+
+      let top = 0, bottom = img.height - 1, left = 0, right = img.width - 1;
+      while (top < bottom && rowIsFrame(top)) top++;
+      while (bottom > top && rowIsFrame(bottom)) bottom--;
+      while (left < right && colIsFrame(left)) left++;
+      while (right > left && colIsFrame(right)) right--;
+      const framed = top > 0 || left > 0 || bottom < img.height - 1 || right < img.width - 1;
+      const safety = framed ? FRAME_SAFETY_PX : 0;
+      return { x: left + safety, y: top + safety, width: right - left + 1 - 2 * safety, height: bottom - top + 1 - 2 * safety };
+    }
+
+    // Środek obrazka (bez białej ramki) przycięty do kwadratu i zmniejszony do ART_SIZE_PX.
     // Zmniejszamy "po schodkach" (za każdym razem o połowę) - tak wychodzi ostrzej niż jednym skokiem.
     function toSquareWebp(img) {
-      const side = Math.min(img.width, img.height);
+      const box = findPictureBox(img);
+      const side = Math.min(box.width, box.height);
       let canvas = document.createElement("canvas");
       canvas.width = side;
       canvas.height = side;
-      canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, side, side);
+      canvas.getContext("2d").drawImage(img, box.x + (box.width - side) / 2, box.y + (box.height - side) / 2, side, side, 0, 0, side, side);
 
       while (canvas.width / 2 >= ART_SIZE_PX) {
         const half = document.createElement("canvas");

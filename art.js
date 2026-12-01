@@ -6,6 +6,6 @@
 // =====================================================
 
 const ART_FILES = {
-  units: ["bombarda", "chlop", "ciezkaKawaleria", "eOszczepnik", "eWojownikOrlow", "halabardnik", "kawaleria1", "kawaleria2", "kotAk", "lucznik", "miniArmatka", "oszczepnik", "paladyn", "piechur", "pikinier", "slon", "ulan", "wlocznik", "wojownikOrlow", "wyszkolonyLucznik"],
-  buildings: ["koszary"],
+  units: ["armatkaTurbo", "bombarda", "chlop", "chlopUlepszony", "ciezkaKawaleria", "eOszczepnik", "eWojownikOrlow", "eWojownikOrlowUl", "halabardnik", "jez", "kawaleria1", "kawaleria2", "kawaleriaZLukiem", "kawaleriaZLukiem2", "kotAk", "lucznik", "lucznikKompozytowy", "mamut", "miniArmatka", "oszczepnik", "paladyn", "piechur", "piechurUlepszony", "pikinier", "plonacyOszczepnik", "podwojnyHalabardnik", "shurikeniarz", "skorpion", "slon", "slonOpancerzony", "slonTrykacz", "slonZBalista", "slonZTaranem", "superLucznik", "ulan", "ulanZPancerzem", "wlocznik", "wojownikOrlow", "wyszkolonyLucznik", "zaba", "zwiadowca"],
+  buildings: ["bramaDrewniana", "bramaKamienna", "dom", "koszary", "mur", "palisada", "ratusz", "stajnia", "strzelnica", "uniwersytet", "wiezaDrewniana", "wiezaKamienna", "zamek"],
 };

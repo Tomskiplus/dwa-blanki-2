@@ -131,23 +131,23 @@ Tomek, jeśli twoja jednostka wygląda w zeszycie inaczej, popraw jej opis, zani
 | ✅ | ulan | Ułan | a lancer on a fast horse, holding a very long lance with a small plain pennant, wearing a light helmet and a short coat. Background: a misty open steppe at dawn. |
 | ✅ | bombarda | Bombarda | a huge bronze bombard cannon lying on a heavy wooden bed, cannonballs stacked beside it, a gunner standing next to it. Background: a siege camp in front of distant city walls. |
 | ✅ | miniArmatka | Mini armatka | a small bronze cannon on a two-wheeled wooden carriage, compact and sturdy, with a few cannonballs. Background: a grassy hill near a fortress. |
-| ☐ | lucznikKompozytowy | Łucznik kompozytowy | an archer from the steppes in lamellar armor and a fur-trimmed hat, holding a strongly double-curved composite bow. Background: wide steppe with yurts in the distance. |
-| ☐ | skorpion | Skorpion | a scorpion ballista: a large wooden bolt-throwing machine on a frame with a toothed top and a big bow arm, a long bolt loaded. Background: a castle wall walkway. |
-| ☐ | armatkaTurbo | Armatka turbo | a whimsical, toy-like ornate bronze cannon with two short decorative barrels facing opposite sides, resting on a carved wooden stand, shown like a festive parade piece. Background: a sunny castle courtyard with banners and flowers. |
-| ☐ | slonZBalista | Słoń z balistą | a war elephant carrying a wooden ballista mounted on its back, a crew member operating it. Background: dry golden hills. |
-| ☐ | podwojnyHalabardnik | Podwójny halabardnik | a strong warrior holding two halberds crossed in front of him, wearing a breastplate and a plumed helmet. Background: a fortress gate. |
-| ☐ | plonacyOszczepnik | Płonący oszczepnik | a javelin thrower holding a javelin whose tip burns with a small bright flame, glowing light on his face. Background: dusk sky and a dark hill. |
-| ☐ | slonTrykacz | Opancerzony słoń trykacz | a war elephant in dark heavy iron armor plates, head lowered, with huge strong tusks, ready to push like a battering head. Background: a dusty battlefield plain under a stormy sky (no fighting shown). |
-| ☐ | shurikeniarz | Shurikeniarz | an agile warrior in dark quilted clothing and a hood, holding a steel throwing star (shuriken) in each hand. Background: a misty mountain path with pine trees. |
-| ☐ | kawaleriaZLukiem | Kawaleria z łukiem | a horse archer on a galloping horse, holding a bow, quiver at the side. Background: an open steppe with tall grass. |
-| ☐ | kawaleriaZLukiem2 | Kawaleria z łukiem 2 | a horse archer turning in the saddle and shooting an arrow backwards while riding. Background: rolling hills at sunset. |
-| ☐ | ulanZPancerzem | Ułan z pancerzem płytowym | a lancer in full plate armor on an armored horse, holding a long lance with a plain pennant. Background: a frosty plain and a forest. |
-| ☐ | slonZTaranem | Słoń z taranem | a war elephant carrying a big wooden battering ram beam with an iron head across its back. Background: a road leading to a city gate. |
-| ☐ | mamut | Mamut | a huge woolly mammoth with long curved tusks and shaggy brown fur, a large wooden tower on its back. Background: a snowy valley with mountains. |
-| ☐ | slonOpancerzony | Słoń opancerzony | a war elephant protected by overlapping steel scale armor, a wooden howdah with an archer on its back. Background: a river valley with ruins. |
-| ☐ | superLucznik | Super łucznik | a master archer with a bright red feather in his hat, an elegant longbow and fine leather armor, confident pose. Background: a royal park with a castle. |
+| ✅ | lucznikKompozytowy | Łucznik kompozytowy | an archer from the steppes in lamellar armor and a fur-trimmed hat, holding a strongly double-curved composite bow. Background: wide steppe with yurts in the distance. |
+| ✅ | skorpion | Skorpion | a scorpion ballista: a large wooden bolt-throwing machine on a frame with a toothed top and a big bow arm, a long bolt loaded. Background: a castle wall walkway. |
+| ✅ | armatkaTurbo | Armatka turbo | a whimsical, toy-like ornate bronze cannon with two short decorative barrels facing opposite sides, resting on a carved wooden stand, shown like a festive parade piece. Background: a sunny castle courtyard with banners and flowers. |
+| ✅ | slonZBalista | Słoń z balistą | a war elephant carrying a wooden ballista mounted on its back, a crew member operating it. Background: dry golden hills. |
+| ✅ | podwojnyHalabardnik | Podwójny halabardnik | a strong warrior holding two halberds crossed in front of him, wearing a breastplate and a plumed helmet. Background: a fortress gate. |
+| ✅ | plonacyOszczepnik | Płonący oszczepnik | a javelin thrower holding a javelin whose tip burns with a small bright flame, glowing light on his face. Background: dusk sky and a dark hill. |
+| ✅ | slonTrykacz | Opancerzony słoń trykacz | a war elephant in dark heavy iron armor plates, head lowered, with huge strong tusks, ready to push like a battering head. Background: a dusty battlefield plain under a stormy sky (no fighting shown). |
+| ✅ | shurikeniarz | Shurikeniarz | an agile warrior in dark quilted clothing and a hood, holding a steel throwing star (shuriken) in each hand. Background: a misty mountain path with pine trees. |
+| ✅ | kawaleriaZLukiem | Kawaleria z łukiem | a horse archer on a galloping horse, holding a bow, quiver at the side. Background: an open steppe with tall grass. |
+| ✅ | kawaleriaZLukiem2 | Kawaleria z łukiem 2 | a horse archer turning in the saddle and shooting an arrow backwards while riding. Background: rolling hills at sunset. |
+| ✅ | ulanZPancerzem | Ułan z pancerzem płytowym | a lancer in full plate armor on an armored horse, holding a long lance with a plain pennant. Background: a frosty plain and a forest. |
+| ✅ | slonZTaranem | Słoń z taranem | a war elephant carrying a big wooden battering ram beam with an iron head across its back. Background: a road leading to a city gate. |
+| ✅ | mamut | Mamut | a huge woolly mammoth with long curved tusks and shaggy brown fur, a large wooden tower on its back. Background: a snowy valley with mountains. |
+| ✅ | slonOpancerzony | Słoń opancerzony | a war elephant protected by overlapping steel scale armor, a wooden howdah with an archer on its back. Background: a river valley with ruins. |
+| ✅ | superLucznik | Super łucznik | a master archer with a bright red feather in his hat, an elegant longbow and fine leather armor, confident pose. Background: a royal park with a castle. |
 | ☐ | opancerzonyPaladyn | Opancerzony paladyn | a paladin in extra heavy plate armor, his horse in full steel barding, holding a plain cream shield. Background: a mountain pass. |
-| ☐ | zwiadowca | Zwiadowca | a scout in a hooded travelling cloak holding a longbow, kneeling on a rocky lookout, watching the land below. Background: a wide view over valleys and rivers. |
+| ✅ | zwiadowca | Zwiadowca | a scout in a hooded travelling cloak holding a longbow, kneeling on a rocky lookout, watching the land below. Background: a wide view over valleys and rivers. |
 
 ## Budynki (13) – `assets/buildings/<klucz>.webp`
 
@@ -155,19 +155,19 @@ Dla budynków ten sam BLOK STYLU. Słowo „subject” oznacza cały budynek, w 
 
 | ✔ | Klucz | Nazwa | Subject: … |
 |---|---|---|---|
-| ☐ | ratusz | Ratusz | a Renaissance town hall of stone and timber with arcades and a clock tower, a plain cream banner on top. Background: a small market square and houses. |
-| ☐ | uniwersytet | Uniwersytet | a Renaissance university building with arches, columns and a small dome, scholars' books visible in an open window. Background: a garden and city roofs. |
-| ☐ | dom | Dom | a small cozy timber-framed house with a red tiled roof and a chimney with smoke, a little garden. Background: a village and fields. |
-| ☐ | palisada | Palisada | a wooden palisade wall of sharpened logs tied with ropes, a short section. Background: forest edge and a meadow. |
-| ☐ | bramaDrewniana | Brama drewniana | a wooden gate in a log palisade, with a heavy wooden door and a portcullis, a plain cream flag on top. Background: a path into a forest. |
-| ☐ | mur | Mur | a section of a stone wall with crenellations (battlements), moss between the stones. Background: hills and a cloudy sky. |
-| ☐ | bramaKamienna | Brama kamienna | a stone gatehouse with crenellations on top, an arched entrance and an iron portcullis, a plain cream flag. Background: a road and a moat. |
-| ☐ | wiezaDrewniana | Wieża drewniana | a tall wooden watchtower with a dark shingled roof, a small window and a ladder. Background: a forest clearing. |
-| ☐ | wiezaKamienna | Wieża kamienna | a round stone defensive tower with battlements, a wooden door and narrow arrow slits. Background: a hill above a river. |
-| ☐ | zamek | Zamek | a mighty stone castle with two tall towers and two gates, plain cream banners on the towers. Background: a lake and mountains. |
+| ✅ | ratusz | Ratusz | a Renaissance town hall of stone and timber with arcades and a clock tower, a plain cream banner on top. Background: a small market square and houses. |
+| ✅ | uniwersytet | Uniwersytet | a Renaissance university building with arches, columns and a small dome, scholars' books visible in an open window. Background: a garden and city roofs. |
+| ✅ | dom | Dom | a small cozy timber-framed house with a red tiled roof and a chimney with smoke, a little garden. Background: a village and fields. |
+| ✅ | palisada | Palisada | a wooden palisade wall of sharpened logs tied with ropes, a short section. Background: forest edge and a meadow. |
+| ✅ | bramaDrewniana | Brama drewniana | a wooden gate in a log palisade, with a heavy wooden door and a portcullis, a plain cream flag on top. Background: a path into a forest. |
+| ✅ | mur | Mur | a section of a stone wall with crenellations (battlements), moss between the stones. Background: hills and a cloudy sky. |
+| ✅ | bramaKamienna | Brama kamienna | a stone gatehouse with crenellations on top, an arched entrance and an iron portcullis, a plain cream flag. Background: a road and a moat. |
+| ✅ | wiezaDrewniana | Wieża drewniana | a tall wooden watchtower with a dark shingled roof, a small window and a ladder. Background: a forest clearing. |
+| ✅ | wiezaKamienna | Wieża kamienna | a round stone defensive tower with battlements, a wooden door and narrow arrow slits. Background: a hill above a river. |
+| ✅ | zamek | Zamek | a mighty stone castle with two tall towers and two gates, plain cream banners on the towers. Background: a lake and mountains. |
 | ✅ | koszary | Koszary | *(próbka – prompt wyżej)* |
-| ☐ | strzelnica | Strzelnica | an archery range: a wooden shed with bows on racks and round straw targets standing in a row on the grass. Background: a meadow and a forest. |
-| ☐ | stajnia | Stajnia | a wooden stable with stone foundations, horses looking out of the stall doors, hay bales outside. Background: green pastures and a fence. |
+| ✅ | strzelnica | Strzelnica | an archery range: a wooden shed with bows on racks and round straw targets standing in a row on the grass. Background: a meadow and a forest. |
+| ✅ | stajnia | Stajnia | a wooden stable with stone foundations, horses looking out of the stall doors, hay bales outside. Background: green pastures and a fence. |
 
 ---
 
@@ -178,9 +178,9 @@ Na liście do ChatGPT są na końcu (numery 49–60), żeby numery 1–48 się n
 
 | ✔ | Klucz | Nazwa | Subject: … |
 |---|---|---|---|
-| ☐ | chlopUlepszony | Chłop ulepszony | a sturdy peasant with a long scythe on his shoulder and a leather vest. Background: a wheat field. |
-| ☐ | piechurUlepszony | Piechur ulepszony | a veteran foot soldier in mail armor and a nasal helmet, with a sword and a larger shield. Background: a training field outside a fortress. |
-| ☐ | eWojownikOrlowUl | Elit. wojownik orłów+ | the greatest Aztec eagle warrior, golden ornaments on the eagle helmet, huge feathered wings, a richly decorated spear. Background: a temple at sunrise. |
+| ✅ | chlopUlepszony | Chłop ulepszony | a sturdy peasant with a long scythe on his shoulder and a leather vest. Background: a wheat field. |
+| ✅ | piechurUlepszony | Piechur ulepszony | a veteran foot soldier in mail armor and a nasal helmet, with a sword and a larger shield. Background: a training field outside a fortress. |
+| ✅ | eWojownikOrlowUl | Elit. wojownik orłów+ | the greatest Aztec eagle warrior, golden ornaments on the eagle helmet, huge feathered wings, a richly decorated spear. Background: a temple at sunrise. |
 | ☐ | ulepszonyPaladyn | Ulepszony paladyn | a paladin on a white horse with a large dark shield and a gleaming sword. Background: green mountains. |
 | ☐ | ulepszonaMiniArmatka | Ulepszona mini armatka | a polished, reinforced small bronze cannon with iron bands on a stronger carriage. Background: a fortress hill. |
 | ☐ | ulepszonyLucznikKomp | Ulepszony łucznik kompozytowy | a steppe archer in rich lamellar armor with an ornate golden composite bow. Background: steppe and yurts. |
@@ -196,8 +196,8 @@ Zabawne „portrety” w tym samym stylu – humor polega na tym, że zwierzę p
 
 | ✔ | Klucz | Nazwa | Subject: … |
 |---|---|---|---|
-| ☐ | jez | Jeż | a brave hedgehog standing on its hind legs like a little knight, spiky brown quills, holding a small plain yellow wooden sign in front of itself. Background: a mossy forest floor with mushrooms. |
-| ☐ | zaba | Żaba | a big green frog with dark green spots and huge bulging golden eyes, sitting proudly on a stone like a nobleman posing for a portrait, its long tongue just slightly visible. Background: a pond with water lilies and reeds. |
+| ✅ | jez | Jeż | a brave hedgehog standing on its hind legs like a little knight, spiky brown quills, holding a small plain yellow wooden sign in front of itself. Background: a mossy forest floor with mushrooms. |
+| ✅ | zaba | Żaba | a big green frog with dark green spots and huge bulging golden eyes, sitting proudly on a stone like a nobleman posing for a portrait, its long tongue just slightly visible. Background: a pond with water lilies and reeds. |
 | ✅ | kotAk | Kot z AK-47 | a dignified grey tabby cat standing upright like a nobleman in a Renaissance portrait, wearing a velvet doublet and a ruff collar, holding a cartoonish AK-47 style rifle across its chest, pointing it at no one, calm and proud expression – a funny anachronism. Background: a palace hall with heavy curtains and a window to a landscape. |
 
 Kot – uwagi (decyzja TATY 2026-11-25: robimy):

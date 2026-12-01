@@ -1,4 +1,4 @@
-# Paczka obrazków 18–27 – krótka wiadomość do NOWEJ rozmowy w ChatGPT
+# Paczka obrazków 33–60 – krótka wiadomość do NOWEJ rozmowy w ChatGPT
 
 Zrobione przez `node tools/art-list.js --paczka 10`.
 
@@ -16,16 +16,16 @@ background, softer and slightly blurred. Muted earth-tone clothing; shields and 
 with no emblem. Family-friendly: no blood, no violence shown. No text, no frame.
 Above each image write only "<number> – <key>". Then wait until I write "dalej".
 
-18 – lucznikKompozytowy: an archer from the steppes in lamellar armor and a fur-trimmed hat, holding a strongly double-curved composite bow. Background: wide steppe with yurts in the distance.
-19 – skorpion: a scorpion ballista: a large wooden bolt-throwing machine on a frame with a toothed top and a big bow arm, a long bolt loaded. Background: a castle wall walkway.
-20 – armatkaTurbo: a whimsical, toy-like ornate bronze cannon with two short decorative barrels facing opposite sides, resting on a carved wooden stand, shown like a festive parade piece. Background: a sunny castle courtyard with banners and flowers.
-21 – slonZBalista: a war elephant carrying a wooden ballista mounted on its back, a crew member operating it. Background: dry golden hills.
-22 – podwojnyHalabardnik: a strong warrior holding two halberds crossed in front of him, wearing a breastplate and a plumed helmet. Background: a fortress gate.
-23 – plonacyOszczepnik: a javelin thrower holding a javelin whose tip burns with a small bright flame, glowing light on his face. Background: dusk sky and a dark hill.
-24 – slonTrykacz: a war elephant in dark heavy iron armor plates, head lowered, with huge strong tusks, ready to push like a battering head. Background: a dusty battlefield plain under a stormy sky (no fighting shown).
-25 – shurikeniarz: an agile warrior in dark quilted clothing and a hood, holding a steel throwing star (shuriken) in each hand. Background: a misty mountain path with pine trees.
-26 – kawaleriaZLukiem: a horse archer on a galloping horse, holding a bow, quiver at the side. Background: an open steppe with tall grass.
-27 – kawaleriaZLukiem2: a horse archer turning in the saddle and shooting an arrow backwards while riding. Background: rolling hills at sunset.
+33 – opancerzonyPaladyn: a paladin in extra heavy plate armor, his horse in full steel barding, holding a plain cream shield. Background: a mountain pass.
+52 – ulepszonyPaladyn: a paladin on a white horse with a large dark shield and a gleaming sword. Background: green mountains.
+53 – ulepszonaMiniArmatka: a polished, reinforced small bronze cannon with iron bands on a stronger carriage. Background: a fortress hill.
+54 – ulepszonyLucznikKomp: a steppe archer in rich lamellar armor with an ornate golden composite bow. Background: steppe and yurts.
+55 – ulepszonySkorpion: a larger reinforced scorpion ballista with iron fittings and two loaded bolts. Background: a castle wall.
+56 – ulepszonaArmatkaTurbo: a grander version of the toy-like ornate bronze double cannon, polished and decorated with golden ornaments, on a carved wooden stand with small wheels. Background: a castle courtyard on a festival day.
+57 – ulepszonyPodwHalabardnik: a giant warrior in full plate armor holding two great halberds crossed. Background: a fortress gate.
+58 – ulepszonySlonOpanc: a war elephant in shining full steel armor with a larger tower on its back. Background: a river valley.
+59 – ulepszonySuperLucznik: a legendary archer with two red feathers in his hat and a golden-trimmed longbow. Background: a royal park.
+60 – ulepszonaKawaleriaZLukiem2: an armored horse archer on an armored horse, shooting backwards at full gallop. Background: hills at sunset.
 
-Start with 18.
+Start with 33.
 ```
