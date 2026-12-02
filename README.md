@@ -48,7 +48,9 @@ Zrzuty ekranu (wygląd): `bash tests/zrzuty.sh`
 
 Głosy jednostek i budynków (`assets/sounds/`) to nagrania z [Freesound.org](https://freesound.org) z licencją **CC0**
 – autorzy i linki w `assets/sounds/LICENCJE.md`. Pozostałe efekty (ataki, kliknięcia, tura) syntezuje `sound.js`.
-Odsłuch wszystkich dźwięków: `context/design/dzwieki.html` (przez Live Preview).
+Muzyka (`assets/music/`): utwory RandomMind z OpenGameArt.org, licencja **CC0** – szczegóły w `assets/music/LICENCJE.md`.
+Menu ma swój utwór, a każda era swój.
+Odsłuch wszystkich dźwięków i muzyki: `context/design/dzwieki.html` (przez Live Preview).
 
 ## Czcionki
 

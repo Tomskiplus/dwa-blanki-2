@@ -12,7 +12,7 @@
 
 const SOUND_STORAGE_KEY = "dwaBlanki.sound";   // gdzie przeglądarka pamięta wyciszenie
 const EFFECTS_VOLUME = 0.55;   // głośność efektów (0..1)
-const MUSIC_VOLUME = 0.22;     // głośność muzyki - cicho, w tle (faza 4)
+const MUSIC_VOLUME = 0.16;     // głośność muzyki - ciszej niż efekty, w tle
 
 // Ustawienia: czy grają efekty i muzyka (domyślnie tak)
 const soundSettings = { music: true, effects: true };
@@ -559,6 +559,92 @@ function playRecipe(recipe, options) {
 }
 
 // =====================================================
+//  MUZYKA
+//  Utwory "Forgotten Ballads" kompozytora RandomMind (OpenGameArt.org, licencja CC0 - wolno wszystko).
+//  Pliki i źródła: assets/music/ i assets/music/LICENCJE.md.
+//  Menu ma swój utwór, a każda era swój - im dalsza era, tym bardziej okazała muzyka.
+//  Gramy przez <audio> (strumień - muzyka rusza od razu, bez pobierania całego pliku),
+//  a głośność i płynne przejścia robi Web Audio (węzeł audio.music).
+//
+//  start / end = gdzie w pliku zaczyna i kończy się muzyka (bez ciszy na brzegach, z pomiaru),
+//  gain = wyrównanie głośności (utwory są nagrane różnie głośno).
+// =====================================================
+
+const MUSIC_TRACKS = {
+  menu: { file: "menu", title: "Exploration",       start: 1.1, end: 230.0, gain: 2.0 },
+  era1: { file: "era1", title: "The Bard's Tale",   start: 2.2, end: 152.0, gain: 1.1 },
+  era2: { file: "era2", title: "The Old Tower Inn", start: 0.7, end: 97.3,  gain: 0.95 },
+  era3: { file: "era3", title: "Minstrel Dance",    start: 0.0, end: 136.3, gain: 0.65 },
+  era4: { file: "era4", title: "King's Feast",      start: 1.1, end: 129.5, gain: 0.6 },
+};
+const MUSIC_FADE = 2;               // ile sekund trwa płynne przejście (wyciszenie starego / wejście nowego)
+let musicFolder = "assets/music/";  // strona w innym folderze (np. próbnik) ustawia swoją ścieżkę
+let wantedMusic = null;             // jaki utwór POWINIEN grać (nazwa z MUSIC_TRACKS albo null = cisza)
+let currentMusic = null;            // co gra teraz: { theme, element, gain, fading }
+
+// Mówi, jaki utwór ma grać (woła to gra co klatkę - jeśli to ten sam, nic się nie dzieje)
+function setMusicTheme(theme) {
+  wantedMusic = MUSIC_TRACKS[theme] ? theme : null;
+  syncMusic();
+}
+
+// Doprowadza muzykę do porządku: gra to, co powinno (albo cisza, gdy muzyka wyłączona)
+function syncMusic() {
+  if (!audio) return;   // przed pierwszym kliknięciem przeglądarka nie pozwala grać
+  const theme = soundSettings.music ? wantedMusic : null;
+  if (currentMusic && currentMusic.theme === theme) return;
+  if (!currentMusic && !theme) return;
+  if (currentMusic) fadeOutMusic(currentMusic);
+  currentMusic = theme ? startMusic(theme, MUSIC_TRACKS[theme].start) : null;
+}
+
+// Zaczyna utwór od miejsca "offset" (w sekundach), z płynnym wejściem
+function startMusic(theme, offset) {
+  const track = MUSIC_TRACKS[theme];
+  const element = new Audio(musicFolder + track.file + ".mp3");
+  element.preload = "auto";
+  element.currentTime = offset;
+  // Niektóre przeglądarki ustawiają pozycję dopiero, gdy wiedzą coś o pliku
+  element.addEventListener("loadedmetadata", () => {
+    if (element.currentTime < offset) element.currentTime = offset;
+  }, { once: true });
+
+  const source = audio.ctx.createMediaElementSource(element);
+  const gain = audio.ctx.createGain();
+  const now = audio.ctx.currentTime;
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(track.gain, now + MUSIC_FADE);
+  source.connect(gain);
+  gain.connect(audio.music);
+
+  const player = { theme: theme, element: element, gain: gain, fading: false };
+  // Pętla: przed końcem muzyki zaczynamy ten sam utwór od nowa, z przenikaniem (bez ciszy z końca pliku)
+  element.addEventListener("timeupdate", () => {
+    if (player.fading || currentMusic !== player) return;
+    if (element.currentTime >= track.end - MUSIC_FADE) {
+      fadeOutMusic(player);
+      currentMusic = startMusic(theme, track.start);
+    }
+  });
+  element.play().catch(() => {});   // gdyby przeglądarka jeszcze nie pozwalała - spróbujemy przy następnej zmianie
+  return player;
+}
+
+// Płynnie wycisza utwór, a potem go zatrzymuje i sprząta
+function fadeOutMusic(player) {
+  player.fading = true;
+  const now = audio.ctx.currentTime;
+  player.gain.gain.cancelScheduledValues(now);
+  player.gain.gain.setValueAtTime(player.gain.gain.value, now);
+  player.gain.gain.linearRampToValueAtTime(0, now + MUSIC_FADE);
+  setTimeout(() => {
+    player.element.pause();
+    player.element.removeAttribute("src");   // przestaje pobierać plik
+    player.gain.disconnect();
+  }, MUSIC_FADE * 1000 + 100);
+}
+
+// =====================================================
 //  PRZYCISKI WYCISZANIA (pasek gry i ekran tytułowy)
 //  Każdy przycisk z data-sound="effects" albo data-sound="music" przełącza swoje ustawienie.
 // =====================================================
@@ -571,6 +657,7 @@ function toggleSound(which) {
     node.gain.setTargetAtTime(soundSettings[which] ? (which === "effects" ? EFFECTS_VOLUME : MUSIC_VOLUME) : 0,
                               audio.ctx.currentTime, 0.05);
   }
+  if (which === "music") syncMusic();   // włącza albo zatrzymuje utwór (wyłączona muzyka nie pobiera plików)
   updateSoundButtons();
   if (which === "effects") playSound("click");   // słychać, że dźwięki wróciły
 }

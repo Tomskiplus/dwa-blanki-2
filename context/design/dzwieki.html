@@ -50,11 +50,16 @@ Głosy to nagrania (assets/sounds/) – działają przez Live Preview albo w int
 
   // Próbnik leży w context/design/ - nagrania są dwa foldery wyżej
   voiceFolder = "../../assets/sounds/";
+  musicFolder = "../../assets/music/";
 
   // Próbnik gra ZAWSZE - nawet jeśli w grze dźwięki są wyciszone (to ustawienie zostaje w grze bez zmian)
   soundSettings.effects = true;
+  soundSettings.music = true;
   function forceSoundOn() {
-    if (audio) audio.effects.gain.value = EFFECTS_VOLUME;
+    if (audio) {
+      audio.effects.gain.value = EFFECTS_VOLUME;
+      audio.music.gain.value = MUSIC_VOLUME;
+    }
   }
 
   // Napis "Stan": czy przeglądarka gra i ile nagrań się wczytało - gdy nic nie słychać, tu widać dlaczego
@@ -96,6 +101,12 @@ Głosy to nagrania (assets/sounds/) – działają przez Live Preview albo w int
     });
     return button;
   }
+
+  // Muzyka: przycisk na każdy utwór + cisza (przejście jest płynne, jak w grze)
+  const MUSIC_NAMES = { menu: "menu", era1: "era mroku", era2: "era feudalna", era3: "era zamków", era4: "era imperiów" };
+  addSection("Muzyka", Object.keys(MUSIC_TRACKS).map(theme =>
+    makeButton("♪ " + MUSIC_NAMES[theme], MUSIC_TRACKS[theme].title, () => setMusicTheme(theme)))
+    .concat([makeButton("■ cisza", "zatrzymaj muzykę", () => setMusicTheme(null))]));
 
   addSection("Efekty", Object.keys(SOUND_RECIPES).map(name =>
     makeButton(EFFECT_NAMES[name] || name, name, () => playSound(name))));

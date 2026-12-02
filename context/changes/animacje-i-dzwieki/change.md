@@ -18,3 +18,7 @@ Zmiana w trakcie fazy 3 (TATA, 2026-12-02): syntezowane "głosy" i "bełkot" for
 Głosy jednostek i budynków to teraz nagrania CC0 z Freesound.org (assets/sounds/, LICENCJE.md),
 efekty walki i interfejsu zostają syntezowane w kodzie. ElevenLabs odrzucony (darmowy plan: tylko
 niekomercyjnie i zakaz udostępniania pojedynczych plików - a repo jest publiczne).
+
+Zmiana w fazie 4 (TATA, 2026-12-02): zamiast muzyki syntezowanej - 5 utworów CC0 RandomMind z OpenGameArt
+(assets/music/, LICENCJE.md), granych strumieniem przez <audio> + Web Audio (przejścia, pętla bez ciszy z końca pliku).
+Test 4.2 sprawdza dane MUSIC_TRACKS (pliki, licencje, pętla) zamiast "melodii w skali".

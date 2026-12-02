@@ -1570,6 +1570,16 @@ function botStepWithInfo(game) {
     noLicense.length === 0 && licenses.split("\n").filter(line => line.startsWith("| `")).every(line => line.includes("CC0")));
   check("Dźwięki: nagrania mają sensowne przycięcie (start >= 0, 0 < dur <= 3 s, gain > 0)",
     Object.values(VOICE_CLIPS).flat().every(c => c.start >= 0 && c.dur > 0 && c.dur <= 3 && c.gain > 0));
+  // Muzyka: menu + 4 ery, każdy utwór ma plik, wpis z licencją i sensowne miejsca pętli
+  const themes = ["menu", "era1", "era2", "era3", "era4"];
+  const musicLicenses = fs.readFileSync(path.join(__dirname, "..", "assets", "music", "LICENCJE.md"), "utf8");
+  check("Muzyka: jest utwór dla menu i dla każdej ery", themes.every(theme => MUSIC_TRACKS[theme]) && MAX_ERA === 4);
+  check("Muzyka: każdy utwór ma plik w assets/music i wpis w LICENCJE.md",
+    themes.every(theme => fs.existsSync(path.join(__dirname, "..", "assets", "music", MUSIC_TRACKS[theme].file + ".mp3")) &&
+      musicLicenses.includes("`" + MUSIC_TRACKS[theme].file + ".mp3`")));
+  check("Muzyka: pętla ma sens (start < koniec, dłużej niż przejście, głośność > 0)",
+    themes.every(theme => { const t = MUSIC_TRACKS[theme]; return t.start >= 0 && t.end - t.start > 2 * MUSIC_FADE && t.gain > 0; }));
+  check("Muzyka: bez przeglądarki setMusicTheme po cichu nic nie robi", (() => { setMusicTheme("era2"); return true; })());
   check("Dźwięki: bez przeglądarki playSound po cichu nic nie robi", (() => { playSound("cannon"); playSelectSound("unit", "slon"); return true; })());
 }
 

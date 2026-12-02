@@ -1509,8 +1509,20 @@ document.addEventListener("keydown", function (event) {
 // Ekrany, które wciąż są na starej kartce 800×600
 const CARD_SCREENS = ["victory", "multiMenu", "searching", "onlineEnd"];
 
+// Jaki utwór ma teraz grać (sound.js): menu, era gracza, którego widok pokazujemy, albo cisza
+// (na ekranie zwycięstwa - żeby było słychać fanfarę)
+function currentMusicTheme() {
+  if (currentScreen === "victory" || currentScreen === "onlineEnd") return null;
+  if (currentScreen !== "game" || !game) return "menu";
+  let viewer = game.current;                         // EDYTOR: gracz, który ma turę
+  if (isBotGame()) viewer = vsBot.humanSlot;         // z botem: ty
+  else if (online) viewer = online.mySlot;           // przez internet: ty
+  return "era" + game.players[viewer].era;
+}
+
 function gameLoop() {
   time++;
+  setMusicTheme(currentMusicTheme());   // jeśli to ten sam utwór - nic się nie dzieje (sound.js)
 
   // Rysujemy ekran, na którym teraz jesteśmy.
   // Ekranów menu (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) nie rysujemy - to strona HTML (ui-menu.js).
