@@ -67,6 +67,7 @@
 <!-- Te same pliki z danymi, których używa gra -->
 <script src="../../data.js"></script>
 <script src="../../art.js"></script>
+<script src="../../art-anim.js"></script>
 <script src="../../art-motion.js"></script>
 <script>
   // Rozmiar obrazków: duży albo "jak w panelu gry" (?maly=1 w adresie)
@@ -156,6 +157,7 @@
       "(Windows: Ustawienia → Ułatwienia dostępu → Efekty wizualne → Efekty animacji)"
     : "Ogranicz ruch w systemie: NIE – w grze obrazki powinny się ruszać.";
   artMotionAlways = true;   // galeria pokazuje ruch zawsze
+  artAssetPrefix = "../../";   // pliki animacji są dwa foldery wyżej
 
   const artView = document.getElementById("artview");   // art-motion.js zatrzymuje ruch, gdy okienko jest schowane
   let showRegions = false;

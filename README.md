@@ -44,6 +44,15 @@ Gracze grają po kolei przy jednym komputerze.
 Testy zasad: `node tests/run-tests.js`
 Zrzuty ekranu (wygląd): `bash tests/zrzuty.sh`
 
+## Animacje ilustracji
+
+W powiększeniu obrazka (kliknięcie w panelu) niektóre ilustracje się ruszają: flagi i chorągwie falują
+(`art-motion.js`), a jednostki z gotową animacją (np. chłop) oddychają i się kołyszą.
+Nowa animacja: zapisz animowany GIF (np. z ChatGPT) jako `assets/surowe/<klucz>_idle.gif` i uruchom
+`node tools/convert-anim.js`. Powstanie lekki plik w `assets/anim/` (zapisujemy tylko ruszające się
+fragmenty - z 16 MB robi się ok. 0,7 MB) i lista `ART_ANIMS` w `art-anim.js`.
+Fragment, który ma się nie odkształcać (np. głowa), wpisuje się w `LOCKS` w `tools/convert-anim.js`.
+
 ## Dźwięki
 
 Głosy jednostek i budynków (`assets/sounds/`) to nagrania z [Freesound.org](https://freesound.org) z licencją **CC0**

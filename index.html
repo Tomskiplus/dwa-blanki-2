@@ -95,7 +95,8 @@
               <dd>Tomek – napisany razem z Claude (Anthropic), czysty HTML, CSS i JavaScript.</dd>
               <dt>Ilustracje jednostek i budynków</dt>
               <dd><b>Wygenerowane przez AI</b> w ChatGPT (OpenAI) według naszych opisów,
-                  w stylu renesansowego obrazu olejnego. Każdy obrazek przejrzeliśmy przed dodaniem do gry.</dd>
+                  w stylu renesansowego obrazu olejnego. Każdy obrazek przejrzeliśmy przed dodaniem do gry.
+                  Animacje w powiększeniu (np. chłop) też zrobiło AI – ChatGPT (OpenAI).</dd>
               <dt>Dźwięki</dt>
               <dd>Okrzyki jednostek, rżenie koni, marsz i inne nagrania – z Freesound.org, licencja CC0
                   (lista autorów: assets/sounds/LICENCJE.md). Pozostałe efekty powstają w kodzie.</dd>
@@ -339,7 +340,9 @@
 
   <!-- Lista namalowanych ilustracji (robi ją tools/convert-art.sh) -->
   <script src="art.js"></script>
-  <!-- Ruch ilustracji w powiększeniu: oddech, flagi i peleryny na wietrze -->
+  <!-- Gotowe animacje ilustracji (robi je tools/convert-anim.js) -->
+  <script src="art-anim.js"></script>
+  <!-- Ruch ilustracji w powiększeniu: flagi i chorągwie na wietrze, gotowe animacje -->
   <script src="art-motion.js"></script>
   <script src="game.js"></script>
   <!-- Menu w HTML (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) - po game.js, bo korzysta z jego ustawień -->

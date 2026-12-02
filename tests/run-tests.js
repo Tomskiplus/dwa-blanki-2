@@ -22,6 +22,7 @@ loadGameFile("sound.js");      // dźwięki: same dane i przepisy (bez przegląd
 loadGameFile("animations.js"); // style animacji ataku (bez rysowania - tylko dane)
 loadGameFile("art.js");        // lista namalowanych ilustracji
 loadGameFile("art-motion.js"); // gdzie na ilustracjach wieje wiatr (dane)
+loadGameFile("art-anim.js");   // gotowe animacje ilustracji (robi je tools/convert-anim.js)
 
 // --- Mini-tester ---
 let passed = 0;
@@ -1603,6 +1604,16 @@ function botStepWithInfo(game) {
   }
   check("Ruch ilustracji: prostokąty mieszczą się w 512×512, mają przyczepioną krawędź i znany rodzaj ruchu" +
     (bad.length ? " (" + [...new Set(bad)].join(", ") + ")" : ""), bad.length === 0);
+  // Gotowe animacje: pliki są na miejscu, fragmenty mieszczą się w obrazku, dotyczą istniejących ilustracji
+  const animProblems = [];
+  for (const key of Object.keys(ART_ANIMS)) {
+    const a = ART_ANIMS[key];
+    if (!allArt.includes(key)) animProblems.push(key + ": nie ma takiej ilustracji");
+    for (const file of [a.base, a.sheet]) if (!fs.existsSync(path.join(__dirname, "..", file))) animProblems.push(key + ": brak " + file);
+    if (!(a.frames > 1 && a.frameMs > 0)) animProblems.push(key + ": zła liczba klatek");
+    for (const r of a.regions) if (r.x < 0 || r.y < 0 || r.x + r.w > 512 || r.y + r.h > 512 || r.cols < 1) animProblems.push(key + ": fragment poza obrazkiem");
+  }
+  check("Animacje ilustracji: pliki są, fragmenty w obrazku" + (animProblems.length ? " (" + animProblems.join("; ") + ")" : ""), animProblems.length === 0);
   check("Ruch ilustracji: flagi są przynajmniej na 20 obrazkach",
     Object.values(ART_MOTION).flat().filter(r => r.kind === "flag").length >= 20);
 }

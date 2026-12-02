@@ -1,0 +1,24 @@
+{
+  "base": "assets/anim/chlop-podstawa.webp",
+  "sheet": "assets/anim/chlop-klatki.webp",
+  "frames": 30,
+  "frameMs": 100,
+  "regions": [
+    {
+      "x": 92,
+      "y": 0,
+      "w": 323,
+      "h": 400,
+      "cols": 6,
+      "sheetY": 0
+    },
+    {
+      "x": 17,
+      "y": 40,
+      "w": 64,
+      "h": 98,
+      "cols": 32,
+      "sheetY": 2000
+    }
+  ]
+}

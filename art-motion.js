@@ -107,10 +107,18 @@ function isFirePixel(r, g, b) {
 
 // Zaczyna ruch dla obrazka <img> w powiększeniu (key = klucz jednostki/budynku).
 // Podmienia <img> na <canvas> tej samej klasy (ten sam rozmiar i ramka z CSS).
+let artAssetPrefix = "";   // strona w innym folderze (np. galeria) ustawia, gdzie są pliki gry, np. "../../"
+
 function startArtMotion(img, key) {
   stopArtMotion();
+  if (!img || (prefersReducedMotion() && !artMotionAlways)) return;
+  // Gotowa animacja (art-anim.js, robi ją tools/convert-anim.js)? Ma pierwszeństwo przed flagami
+  if (typeof ART_ANIMS !== "undefined" && ART_ANIMS[key]) {
+    startArtAnimation(img, ART_ANIMS[key]);
+    return;
+  }
   const regions = ART_MOTION[key];
-  if (!img || !regions || (prefersReducedMotion() && !artMotionAlways)) return;
+  if (!regions) return;
   const begin = () => {
     if (!img.isConnected) return;   // okienko zdążyło się zamknąć albo zmienić
     const canvas = document.createElement("canvas");
@@ -312,4 +320,58 @@ function drawMovingPart(ctx, part, seconds) {
     }
   }
   ctx.putImageData(out, box.x, box.y);
+}
+
+// =====================================================
+//  GOTOWE ANIMACJE (art-anim.js)
+//  Podstawa = nieruchoma klatka; na niej rysujemy klatki ruszających się fragmentów
+//  (np. tułów i koszyk chłopa) z arkusza. Między klatkami płynnie przenikamy.
+// =====================================================
+
+function startArtAnimation(img, anim) {
+  const base = new Image();
+  const sheet = new Image();
+  base.src = artAssetPrefix + anim.base;
+  sheet.src = artAssetPrefix + anim.sheet;
+  Promise.all([base.decode(), sheet.decode()]).then(() => {
+    if (!img.isConnected) return;   // okienko zdążyło się zamknąć
+    const canvas = document.createElement("canvas");
+    canvas.width = ART_SIZE_PX;
+    canvas.height = ART_SIZE_PX;
+    canvas.className = img.className;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(base, 0, 0, ART_SIZE_PX, ART_SIZE_PX);
+    img.replaceWith(canvas);
+    artMotion = { canvas: canvas, ctx: ctx, anim: anim, sheet: sheet, startedAt: performance.now(), frame: 0 };
+    drawAnimationFrame();
+  }).catch(() => {});   // pliki się nie wczytały (np. gra z pliku) - zostaje zwykły obrazek
+}
+
+function drawAnimationFrame() {
+  if (!artMotion) return;
+  if (artView.hidden || !artMotion.canvas.isConnected) {   // okienko zamknięte - koniec
+    stopArtMotion();
+    return;
+  }
+  const { ctx, anim, sheet } = artMotion;
+  const t = (performance.now() - artMotion.startedAt) / anim.frameMs;
+  const frame = Math.floor(t) % anim.frames;
+  const next = (frame + 1) % anim.frames;
+  const mix = t - Math.floor(t);
+  const blend = mix * mix * (3 - 2 * mix);   // łagodne przejście do następnej klatki
+  for (const region of anim.regions) {
+    ctx.globalAlpha = 1;
+    drawAnimationTile(ctx, sheet, region, frame);
+    ctx.globalAlpha = blend;
+    drawAnimationTile(ctx, sheet, region, next);
+  }
+  ctx.globalAlpha = 1;
+  artMotion.frame = requestAnimationFrame(drawAnimationFrame);
+}
+
+// Klatka "index" fragmentu "region" z arkusza -> na swoje miejsce na obrazku
+function drawAnimationTile(ctx, sheet, region, index) {
+  const sx = (index % region.cols) * region.w;
+  const sy = region.sheetY + Math.floor(index / region.cols) * region.h;
+  ctx.drawImage(sheet, sx, sy, region.w, region.h, region.x, region.y, region.w, region.h);
 }

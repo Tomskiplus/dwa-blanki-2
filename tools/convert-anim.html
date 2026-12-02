@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pl">
+<head><meta charset="utf-8"><title>Przerabianie animacji</title></head>
+<body>
+<!--
+  Przerabia animowany GIF (np. z ChatGPT) na lekki format do gry:
+   - podstawa: jedna nieruchoma klatka 512×512 (WebP),
+   - arkusz klatek: tylko fragmenty, które się ruszają (np. tułów, koszyk, flaga),
+   - opis: gdzie każdy fragment leży i ile trwa klatka.
+  Zamiast 16 MB GIF-a wychodzi kilkaset KB.
+  Uruchamia ją tools/convert-anim.js (Edge bez okna). Adres:
+    convert-anim.html?gif=chlop_idle.gif&lock=205,0,145,125
+  lock (opcjonalnie) = prostokąt w pikselach GIF-a, który ma się NIE odkształcać (np. głowa):
+  w każdej klatce wklejamy tam ten fragment z pierwszej klatki, tylko przesunięty tam, gdzie akurat jest.
+  Wynik: window.pageResult = obietnica z { base, sheet, meta } (obrazki jako data URL).
+-->
+<script>
+const SIZE = 512;            // rozmiar w grze
+const SHEET_WIDTH = 2048;    // szerokość arkusza klatek
+const MOTION_LIMIT = 9;      // od jakiej różnicy koloru (suma R+G+B) piksel "się rusza"
+const LOCK_FEATHER = 12;     // miękka krawędź wklejanej głowy (w pikselach GIF-a)
+const WEBP_QUALITY = 0.78;   // jakość WebP (0..1)
+const KEEP_FRAME_MS = 100;   // zapisujemy klatkę co ok. tyle ms (10 na sekundę) - gra płynnie przenika między nimi
+
+const params = new URLSearchParams(location.search);
+
+// --- 1. GIF -> klatki (kanwy w rozmiarze GIF-a) ---
+async function decodeGif(file) {
+  const data = await (await fetch("../assets/surowe/" + encodeURIComponent(file))).arrayBuffer();
+  const decoder = new ImageDecoder({ data: data, type: "image/gif" });
+  await decoder.tracks.ready;
+  await decoder.completed;
+  const frames = [];
+  let totalMs = 0;
+  for (let i = 0; i < decoder.tracks.selectedTrack.frameCount; i++) {
+    const result = await decoder.decode({ frameIndex: i });
+    const canvas = document.createElement("canvas");
+    canvas.width = result.image.displayWidth;
+    canvas.height = result.image.displayHeight;
+    canvas.getContext("2d", { willReadFrequently: true }).drawImage(result.image, 0, 0);
+    totalMs += result.image.duration / 1000;
+    result.image.close();
+    frames.push(canvas);
+  }
+  return { frames: frames, frameMs: totalMs / frames.length };
+}
+
+function pixelsOf(canvas) {
+  return canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
+}
+
+// Kolor w punkcie (x, y) z ułamkami - mieszamy 4 sąsiednie piksele (gładkie przesunięcie o 1/4 piksela)
+function sampleColor(img, x, y, out) {
+  const W = img.width, H = img.height;
+  x = Math.min(W - 1.001, Math.max(0, x));
+  y = Math.min(H - 1.001, Math.max(0, y));
+  const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+  const i = (y0 * W + x0) * 4, d = img.data;
+  for (let c = 0; c < 3; c++) {
+    out[c] = d[i + c] * (1 - fx) * (1 - fy) + d[i + 4 + c] * fx * (1 - fy) +
+             d[i + W * 4 + c] * (1 - fx) * fy + d[i + W * 4 + 4 + c] * fx * fy;
+  }
+}
+
+// --- 2. Blokada odkształceń: fragment (np. głowa) z pierwszej klatki, przesunięty jak w klatce f ---
+function lockRegion(frames, lock) {
+  const first = pixelsOf(frames[0]);
+  const W = first.width;
+  const gray = img => { const g = new Float32Array(img.width * img.height); for (let p = 0; p < g.length; p++) g[p] = img.data[p * 4] + img.data[p * 4 + 1] + img.data[p * 4 + 2]; return g; };
+  const ref = gray(first);
+  const sampleGray = (g, x, y) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, i = y0 * W + x0;
+    return g[i] * (1 - fx) * (1 - fy) + g[i + 1] * fx * (1 - fy) + g[i + W] * (1 - fx) * fy + g[i + W + 1] * fx * fy;
+  };
+  // jak bardzo fragment klatki f przesunięty o (tx, ty) różni się od fragmentu pierwszej klatki
+  const difference = (g, tx, ty) => {
+    let sum = 0;
+    for (let y = lock.y + 2; y < lock.y + lock.h - 2; y += 2) {
+      for (let x = lock.x + 2; x < lock.x + lock.w - 2; x += 2) sum += Math.abs(sampleGray(g, x + tx, y + ty) - ref[y * W + x]);
+    }
+    return sum;
+  };
+  const cx = lock.x + lock.w / 2, cy = lock.y + lock.h / 2;
+  const rx = lock.w / 2, ry = lock.h / 2;
+  const color = [0, 0, 0];
+  return frames.map((frame, f) => {
+    if (f === 0) return frame;
+    const img = pixelsOf(frame);
+    const g = gray(img);
+    // gdzie jest fragment w tej klatce: najpierw co 1 piksel, potem dokładniej co 1/4
+    let best = { tx: 0, ty: 0, e: difference(g, 0, 0) };
+    for (let tx = -4; tx <= 4; tx++) for (let ty = -4; ty <= 4; ty++) { const e = difference(g, tx, ty); if (e < best.e) best = { tx, ty, e }; }
+    const coarse = { ...best };
+    for (let tx = coarse.tx - 0.75; tx <= coarse.tx + 0.75; tx += 0.25) for (let ty = coarse.ty - 0.75; ty <= coarse.ty + 0.75; ty += 0.25) { const e = difference(g, tx, ty); if (e < best.e) best = { tx, ty, e }; }
+    // wklejamy fragment z pierwszej klatki (przesunięty) - owal z miękką krawędzią
+    for (let y = Math.max(0, lock.y - LOCK_FEATHER); y < Math.min(img.height, lock.y + lock.h + LOCK_FEATHER); y++) {
+      for (let x = Math.max(0, lock.x - LOCK_FEATHER); x < Math.min(W, lock.x + lock.w + LOCK_FEATHER); x++) {
+        // odległość od środka owalu: < 1 = w środku, potem miękko do zera
+        const dist = Math.hypot((x - best.tx - cx) / rx, (y - best.ty - cy) / ry);
+        const edge = LOCK_FEATHER / Math.min(rx, ry);
+        const weight = dist <= 1 ? 1 : Math.max(0, 1 - (dist - 1) / edge);
+        if (weight <= 0) continue;
+        sampleColor(first, x - best.tx, y - best.ty, color);
+        const i = (y * W + x) * 4;
+        for (let c = 0; c < 3; c++) img.data[i + c] = img.data[i + c] * (1 - weight) + color[c] * weight;
+      }
+    }
+    const fixed = document.createElement("canvas");
+    fixed.width = img.width; fixed.height = img.height;
+    fixed.getContext("2d").putImageData(img, 0, 0);
+    return fixed;
+  });
+}
+
+// --- 3. Skalowanie do 512×512 (środkowy kwadrat, wysoka jakość) ---
+function toGameSize(canvas) {
+  const side = Math.min(canvas.width, canvas.height);
+  const out = document.createElement("canvas");
+  out.width = out.height = SIZE;
+  const ctx = out.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(canvas, (canvas.width - side) / 2, (canvas.height - side) / 2, side, side, 0, 0, SIZE, SIZE);
+  return out;
+}
+
+// --- 4. Ruszające się fragmenty: prostokąty wokół pikseli, które się zmieniają ---
+function movingRegions(frames) {
+  const first = pixelsOf(frames[0]).data;
+  const moving = new Uint8Array(SIZE * SIZE);
+  for (const frame of frames.slice(1)) {
+    const d = pixelsOf(frame).data;
+    for (let p = 0; p < SIZE * SIZE; p++) {
+      if (moving[p]) continue;
+      const diff = Math.abs(d[p * 4] - first[p * 4]) + Math.abs(d[p * 4 + 1] - first[p * 4 + 1]) + Math.abs(d[p * 4 + 2] - first[p * 4 + 2]);
+      if (diff > MOTION_LIMIT) moving[p] = 1;
+    }
+  }
+  // kawałki (zalewanie) -> prostokąty; drobinki pomijamy
+  const seen = new Uint8Array(SIZE * SIZE);
+  let boxes = [];
+  for (let start = 0; start < SIZE * SIZE; start++) {
+    if (!moving[start] || seen[start]) continue;
+    const stack = [start];
+    seen[start] = 1;
+    let count = 0, x0 = SIZE, y0 = SIZE, x1 = 0, y1 = 0;
+    while (stack.length) {
+      const p = stack.pop();
+      const x = p % SIZE, y = (p - x) / SIZE;
+      count++;
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+      // sąsiedzi w promieniu 3 px - pobliskie plamki łączą się w jeden kawałek
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= SIZE || yy >= SIZE) continue;
+        const q = yy * SIZE + xx;
+        if (moving[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
+      }
+    }
+    if (count >= 60) boxes.push({ x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
+  }
+  // margines 3 px i łączenie prostokątów, które na siebie zachodzą
+  boxes = boxes.map(b => ({ x: Math.max(0, b.x - 3), y: Math.max(0, b.y - 3), w: Math.min(SIZE, b.x + b.w + 3) - Math.max(0, b.x - 3), h: Math.min(SIZE, b.y + b.h + 3) - Math.max(0, b.y - 3) }));
+  let merged = true;
+  while (merged) {
+    merged = false;
+    outer: for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (a.x <= b.x + b.w && b.x <= a.x + a.w && a.y <= b.y + b.h && b.y <= a.y + a.h) {
+        const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+        boxes[i] = { x: x, y: y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+        boxes.splice(j, 1);
+        merged = true;
+        break outer;
+      }
+    }
+  }
+  return boxes;
+}
+
+// --- 4b. Mniej klatek: jeśli animacja się powtarza (np. klatka 45 = klatka 0), zostaje jedno powtórzenie;
+//         potem bierzemy co którąś klatkę (gra i tak płynnie przenika między zapisanymi klatkami)
+function averageDifference(a, b) {
+  const da = pixelsOf(a).data, db = pixelsOf(b).data;
+  let sum = 0;
+  for (let i = 0; i < da.length; i += 16) sum += Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]);
+  return sum / (da.length / 16);
+}
+function findPeriod(frames) {
+  for (let period = 2; period <= frames.length / 2; period++) {
+    if (frames.length % period !== 0) continue;
+    let same = true;
+    for (let i = 0; i + period < frames.length && same; i += 3) same = averageDifference(frames[i], frames[i + period]) < 1.5;
+    if (same) return period;
+  }
+  return frames.length;
+}
+
+// --- 5. Arkusz: dla każdego fragmentu wszystkie jego klatki, rząd za rzędem ---
+function buildSheet(frames, boxes) {
+  let height = 0;
+  const regions = boxes.map(box => {
+    const cols = Math.max(1, Math.floor(SHEET_WIDTH / box.w));
+    const region = { x: box.x, y: box.y, w: box.w, h: box.h, cols: cols, sheetY: height };
+    height += Math.ceil(frames.length / cols) * box.h;
+    return region;
+  });
+  if (height > 16000) throw new Error("arkusz za wysoki (" + height + " px) - za dużo ruchu w animacji");
+  const sheet = document.createElement("canvas");
+  sheet.width = SHEET_WIDTH;
+  sheet.height = Math.max(1, height);
+  const ctx = sheet.getContext("2d");
+  frames.forEach((frame, i) => {
+    for (const r of regions) {
+      ctx.drawImage(frame, r.x, r.y, r.w, r.h, (i % r.cols) * r.w, r.sheetY + Math.floor(i / r.cols) * r.h, r.w, r.h);
+    }
+  });
+  return { sheet: sheet, regions: regions };
+}
+
+async function convert() {
+  const file = params.get("gif");
+  const lock = params.get("lock") ? params.get("lock").split(",").map(Number) : null;
+  const decoded = await decodeGif(file);
+  let frames = decoded.frames;
+  if (lock) frames = lockRegion(frames, { x: lock[0], y: lock[1], w: lock[2], h: lock[3] });
+  frames = frames.map(toGameSize);
+  frames = frames.slice(0, findPeriod(frames));                      // jedno powtórzenie
+  const step = Math.max(1, Math.round(KEEP_FRAME_MS / decoded.frameMs));
+  frames = frames.filter((frame, i) => i % step === 0);             // co "step" klatkę
+  const boxes = movingRegions(frames);
+  const { sheet, regions } = buildSheet(frames, boxes);
+  return {
+    base: frames[0].toDataURL("image/webp", WEBP_QUALITY),
+    sheet: sheet.toDataURL("image/webp", WEBP_QUALITY),
+    meta: { frames: frames.length, frameMs: Math.round(decoded.frameMs * step * 10) / 10, regions: regions },
+  };
+}
+
+window.pageResult = convert().then(result => JSON.stringify(result)).catch(error => JSON.stringify({ error: String(error) }));
+</script>
+</body>
+</html>

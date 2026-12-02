@@ -76,7 +76,13 @@ Zgłoszone przy testach animacji ataku – do zrobienia po zmianie `animacje-i-d
 4. (Pomysł Claude, czeka na decyzję) Ostatni cios, który kończy grę, od razu przełącza na ekran
    zwycięstwa – animacji tego ciosu nie widać. Można opóźnić ekran zwycięstwa o ok. 1 s.
 
-## 9. Animowane ilustracje z Sory (od TATY, 2026-12-02 – na później)
+## 9. Animowane ilustracje (od TATY, 2026-12-02)
+✅ Chłop zrobiony 2026-12-02: GIF z ChatGPT („programistyczne odkształcenia” na nieruchomym tle)
+→ `node tools/convert-anim.js` → `assets/anim/chlop-*.webp` (0,7 MB zamiast 16 MB), głowa zablokowana
+(`LOCKS` w convert-anim.js), bo w GIF-ie „puchła” z oddychającym tułowiem.
+Kolejne jednostki: TATA prosi ChatGPT o taki sam GIF „idle” dla następnego obrazka
+(tło nieruchome, oddech i delikatne kołysanie, głowa bez rozciągania), zapis jako `<klucz>_idle.gif`.
+Poniżej notatki z pierwszej próby (Sora / wideo) – na wypadek, gdyby ChatGPT nie wystarczył:
 Ruszająca się postać w powiększeniu obrazka (np. chłop odwraca głowę i się uśmiecha).
 W kodzie da się tylko falowanie flag (zrobione w `art-motion.js`) – ruch postaci trzeba wygenerować.
 - **Generuje TATA w Sorze** (ChatGPT Pro), z obecnej ilustracji jako punktu startowego.
