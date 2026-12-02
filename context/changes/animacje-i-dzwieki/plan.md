@@ -488,14 +488,14 @@ się w 512×512, `fixed` ma dozwoloną wartość.
 
 #### Automated
 
-- [x] 4.1 Testy przechodzą: `node tests/run-tests.js`
-- [x] 4.2 Test danych: każdy motyw z `MUSIC_THEMES` ma melodię i tempo > 0, nuty w znanej skali
+- [x] 4.1 Testy przechodzą: `node tests/run-tests.js` — a9bb1b7
+- [x] 4.2 Test danych: każdy motyw z `MUSIC_THEMES` ma melodię i tempo > 0, nuty w znanej skali — a9bb1b7
 
 #### Manual
 
-- [x] 4.3 Menu i każda era brzmią inaczej; przejście przy zmianie ery jest płynne
-- [x] 4.4 Muzyka nie „rozjeżdża się” po przełączeniu karty przeglądarki i powrocie
-- [x] 4.5 Muzyka po 10 minutach gry nie męczy (cicha, w tle)
+- [x] 4.3 Menu i każda era brzmią inaczej; przejście przy zmianie ery jest płynne — a9bb1b7
+- [x] 4.4 Muzyka nie „rozjeżdża się” po przełączeniu karty przeglądarki i powrocie — a9bb1b7
+- [x] 4.5 Muzyka po 10 minutach gry nie męczy (cicha, w tle) — a9bb1b7
 
 ### Phase 5: Ruch ilustracji w powiększeniu
 
