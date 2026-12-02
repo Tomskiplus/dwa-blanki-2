@@ -401,8 +401,8 @@ Jak zrobiliśmy (2026-11-25):
 #### Manual
 
 - [x] 5.3 Próbka stylu (3 obrazki) zaakceptowana przez TATĘ i autora gry
-- [ ] 5.4 Wszystkie obrazki z listy zrobione; wyglądają spójnie obok siebie (galeria w makiecie / panelu)
-- [ ] 5.5 Treści odpowiednie dla 12-latka, licencja/regulamin źródła sprawdzone
+- [x] 5.4 Wszystkie obrazki z listy zrobione; wyglądają spójnie obok siebie (galeria w makiecie / panelu) — sprawdzone przez TATĘ 2026-12-02 w context/design/galeria-ilustracji.html
+- [x] 5.5 Treści odpowiednie dla 12-latka, licencja/regulamin źródła sprawdzone — TATA 2026-12-02 (jeż z napisem „I Am Not Tusk” zostaje jako żart)
 
 ### Phase 6: Pozostałe ekrany, motyw i porządki
 

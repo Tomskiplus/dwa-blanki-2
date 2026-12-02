@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galeria ilustracji – DWA BLANKI</title>
+<!--
+  Galeria WSZYSTKICH ilustracji z gry na jednej stronie.
+  Po co? Żeby zobaczyć obrazki obok siebie i wyłapać te, które odstają stylem
+  (inne światło, inne kolory, za ciemne, postać za mała w ramce...).
+  Lista bierze się sama z data.js (jednostki i budynki) i art.js (które obrazki są).
+  Otwórz: prawy klik na ten plik -> Show Preview (albo w przeglądarce).
+  Parametry w adresie:  ?maly=1  -> obrazki w rozmiarze jak w panelu gry (96 px)
+-->
+<style>
+  body {
+    margin: 0;
+    padding: 20px 28px 40px;
+    background: #23263a;          /* to samo "biurko" co w grze */
+    color: #fbfaf4;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  .info { margin: 0 0 14px; color: #c9cbd8; font-size: 14px; }
+  .switch button {
+    font: inherit; padding: 6px 14px; margin-right: 6px; border-radius: 10px;
+    border: 2px solid #17171c; background: #fff; color: #17171c; cursor: pointer;
+  }
+  .switch button.on { background: #ffd23f; }
+  h2 {
+    margin: 26px 0 10px; font-size: 18px; color: #ffd23f;
+    border-bottom: 1px solid #3c4166; padding-bottom: 4px;
+  }
+  .grid { display: flex; flex-wrap: wrap; gap: 14px; }
+  .card {
+    width: var(--size); text-align: center; font-size: 12px; line-height: 1.25;
+  }
+  /* Ramka podobna do karty w panelu gry */
+  .card img, .card .missing {
+    display: block; width: var(--size); height: var(--size);
+    border: 3px solid #17171c; border-radius: 12px; background: #f3efe2;
+    box-shadow: 0 3px 0 #17171c; object-fit: cover;
+  }
+  .card .missing {
+    display: flex; align-items: center; justify-content: center;
+    color: #c0392b; font-weight: bold; font-size: 14px;
+  }
+  .card .name { margin-top: 6px; }
+  .card .key { color: #8f93ad; font-family: Consolas, monospace; font-size: 11px; }
+  .era { color: #ffd23f; }
+</style>
+</head>
+<body>
+<h1>Galeria ilustracji</h1>
+<p class="info" id="summary"></p>
+<div class="switch">
+  <button id="btn-big">Duże (220 px)</button>
+  <button id="btn-small">Jak w panelu (96 px)</button>
+</div>
+<div id="gallery"></div>
+
+<!-- Te same pliki z danymi, których używa gra -->
+<script src="../../data.js"></script>
+<script src="../../art.js"></script>
+<script>
+  // Rozmiar obrazków: duży albo "jak w panelu gry" (?maly=1 w adresie)
+  const params = new URLSearchParams(location.search);
+  const small = params.get("maly") === "1";
+  document.body.style.setProperty("--size", small ? "96px" : "220px");
+  document.getElementById(small ? "btn-small" : "btn-big").classList.add("on");
+  document.getElementById("btn-big").onclick = () => { location.search = ""; };
+  document.getElementById("btn-small").onclick = () => { location.search = "?maly=1"; };
+
+  const gallery = document.getElementById("gallery");
+
+  // Jedna karta: obrazek (albo czerwone "BRAK") + nazwa + era + klucz
+  function makeCard(key, info, folder, hasArt) {
+    const card = document.createElement("div");
+    card.className = "card";
+    const picture = hasArt
+      ? `<img src="../../assets/${folder}/${key}.webp" alt="${info.name}" loading="lazy">`
+      : `<div class="missing">BRAK</div>`;
+    const era = info.era ? ` <span class="era">· era ${info.era}</span>` : "";
+    card.innerHTML = `${picture}<div class="name">${info.name}${era}</div><div class="key">${key}</div>`;
+    return card;
+  }
+
+  // Jedna sekcja: nagłówek + siatka kart
+  function addSection(title, cards) {
+    if (cards.length === 0) return;
+    const h2 = document.createElement("h2");
+    h2.textContent = `${title} (${cards.length})`;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    cards.forEach(card => grid.appendChild(card));
+    gallery.append(h2, grid);
+  }
+
+  let missing = 0;
+
+  // 1. Budynki
+  const buildingCards = Object.keys(BUILDING_TYPES).map(key => {
+    const hasArt = ART_FILES.buildings.includes(key);
+    if (!hasArt) missing++;
+    return makeCard(key, BUILDING_TYPES[key], "buildings", hasArt);
+  });
+  addSection("Budynki", buildingCards);
+
+  // 2. Jednostki pogrupowane wg budynku, który je robi (tajne = bez budynku)
+  const groups = {};
+  for (const key of Object.keys(UNIT_TYPES)) {
+    const unit = UNIT_TYPES[key];
+    const group = unit.building || "tajne";
+    if (!groups[group]) groups[group] = [];
+    groups[group].push(key);
+  }
+  for (const group of Object.keys(groups)) {
+    // W grupie: od najwcześniejszej ery
+    const keys = groups[group].sort((a, b) => UNIT_TYPES[a].era - UNIT_TYPES[b].era);
+    const cards = keys.map(key => {
+      const hasArt = ART_FILES.units.includes(key);
+      if (!hasArt) missing++;
+      return makeCard(key, UNIT_TYPES[key], "units", hasArt);
+    });
+    const title = group === "tajne"
+      ? "Tajne jednostki (kody w EDYTORZE)"
+      : "Jednostki: " + BUILDING_TYPES[group].name;
+    addSection(title, cards);
+  }
+
+  // Podsumowanie na górze
+  const total = Object.keys(BUILDING_TYPES).length + Object.keys(UNIT_TYPES).length;
+  document.getElementById("summary").textContent =
+    `${total - missing} z ${total} obrazków` + (missing ? ` – brakuje ${missing}` : " – komplet");
+</script>
+</body>
+</html>
