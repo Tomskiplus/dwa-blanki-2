@@ -1261,7 +1261,7 @@ function drawBotHighlight() {
 
 // Kolory kropek ruchu
 const MOVE_DOT_FREE_COLOR = "rgba(41, 128, 185, 0.45)";  // jasnoniebieska: wystarczą darmowe kroki
-const MOVE_DOT_PAID_COLOR = "rgba(21, 52, 110, 0.75)";   // ciemnoniebieska: zabierze punkty budowy
+const MOVE_DOT_PAID_COLOR = "rgba(41, 128, 185, 0.18)";  // wyblakła: zabierze punkty budowy
 
 // Wybrana jednostka: żółte ramki wokół całego oddziału, niebieskie kropki tam,
 // gdzie może dojść, i zielony "duch" oddziału pod myszką
@@ -1282,7 +1282,7 @@ function drawUnitSelection() {
   }
 
   // Kropki na polach, na które może trafić "uchwyt" (kliknięta kratka jednostki).
-  // Jasne = wystarczą darmowe kroki. Ciemne = trzeba dopłacić punktami budowy.
+  // Zwykłe = wystarczą darmowe kroki. Wyblakłe = trzeba dopłacić punktami budowy.
   const freeSteps = squad ? squad.minFree : 0;
   for (const [key, cost] of reachableMoves) {
     const [dx, dy] = key.split(",").map(Number);
@@ -1400,8 +1400,17 @@ function getPanelHint() {
     }
     const move = getHoveredMove();
     if (move) {
-      text = "Ten ruch kosztuje " + move.cost + " pkt.";
-      tone = "ok";
+      // Ile z darmowych kroków, a ile z punktów budowy (wyblakłe kropki)
+      const squad = getSquadOfUnit(game, unit);
+      const free = Math.min(move.cost, squad ? squad.minFree : 0);
+      const paid = move.cost - free;
+      if (paid > 0) {
+        text = "Ten ruch kosztuje " + free + " pkt ruchu i " + paid + " pkt budowy.";
+        tone = "info";
+      } else {
+        text = "Ten ruch kosztuje " + free + " pkt ruchu (darmowe kroki).";
+        tone = "ok";
+      }
     }
     // Myszka nad wrogiem w zasięgu - pokazujemy, ile obrażeń zadamy
     const cell = mouseToCell(mouse);

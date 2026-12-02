@@ -992,6 +992,9 @@ kbd {
   z-index: 2;
   flex-shrink: 0;
   box-shadow: 0 0 0 8px var(--surface), 0 -14px 0 8px var(--surface);
+  /* Zawsze miejsce na 2 linijki (2 × wysokość linii 1.35) - gdy tekst zmienia się z jednej
+     linijki na dwie, reszta panelu nie "skacze" w dół i w górę */
+  min-height: 2.7em;
 }
 .hint-plain { background: var(--surface-2); color: var(--ink-soft); border-color: rgba(23, 23, 28, 0.18); }
 .hint-info { background: #d6e4ff; color: #173a80; }

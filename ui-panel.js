@@ -415,7 +415,7 @@ function moveTipText(counter) {
   if (counter.unlimited) return "Ruch bez końca – może iść, dokąd chce.";
   return "Ruch: zostały " + counter.left + " z " + counter.total + " darmowych kroków w tej turze. " +
     "(+" + counter.extra + ") to twoje punkty budowy – możesz nimi iść dalej, 1 punkt za kratkę " +
-    "(ciemne kropki na planszy), ale zostanie ci mniej na budowanie.";
+    "(wyblakłe kropki na planszy), ale zostanie ci mniej na budowanie.";
 }
 
 // Podpowiedź do pola "Sam" / "Oddział"
