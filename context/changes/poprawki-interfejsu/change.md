@@ -1,7 +1,7 @@
 ---
 change_id: poprawki-interfejsu
 title: Poprawki interfejsu – dymki na telefonie, licznik ruchu, podświetlenie, opóźnienie zwycięstwa
-status: implementing
+status: implemented
 created: 2026-12-02
 updated: 2026-12-02
 archived_at: null

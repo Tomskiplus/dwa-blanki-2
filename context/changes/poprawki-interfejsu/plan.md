@@ -489,13 +489,13 @@ Brak – stan gry w bazie się nie zmienia (licznik liczy się z pól, które ju
 
 #### Automated
 
-- [x] 4.1 Testy przechodzą: `node tests/run-tests.js`
-- [x] 4.2 (Opcjonalnie) test oczekującego końca gry w Node
+- [x] 4.1 Testy przechodzą: `node tests/run-tests.js` — df6457a
+- [x] 4.2 (Opcjonalnie) test oczekującego końca gry w Node — df6457a
 
 #### Manual
 
-- [x] 4.3 EDYTOR: widać cały ostatni cios, potem zwycięstwo i fanfara
-- [x] 4.4 W pauzie plansza i KONIEC TURY nie działają; MENU wraca do menu bez ekranu zwycięstwa
-- [x] 4.5 1 VS BOT: widać ostatni cios bota, potem ekran końca
-- [ ] 4.6 Online: obaj gracze widzą ostatni cios, potem ekran końca z rankingiem
-- [ ] 4.7 Online: PODDAJ SIĘ dalej kończy grę (po krótkiej pauzie)
+- [x] 4.3 EDYTOR: widać cały ostatni cios, potem zwycięstwo i fanfara — df6457a
+- [x] 4.4 W pauzie plansza i KONIEC TURY nie działają; MENU wraca do menu bez ekranu zwycięstwa — df6457a
+- [x] 4.5 1 VS BOT: widać ostatni cios bota, potem ekran końca — df6457a
+- [x] 4.6 Online: obaj gracze widzą ostatni cios, potem ekran końca z rankingiem
+- [x] 4.7 Online: PODDAJ SIĘ dalej kończy grę (po krótkiej pauzie)
