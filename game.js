@@ -1342,18 +1342,49 @@ function drawGhost() {
     ctx.fillRect(p.x, p.y, board.cell, board.cell);
   }
   ctx.globalAlpha = 1;
-  drawShapeOutline(cells.filter(c => isInsideBoard(game, c.x, c.y)), 2, color);
+  const insideCells = cells.filter(c => isInsideBoard(game, c.x, c.y));
+  if (!canPlace) drawForbiddenStripes(insideCells);   // "zakaz" - widać nawet, gdy gracz jest czerwony
+  drawShapeOutline(insideCells, 2, color);
 
-  // Rysunek na duchu miga razem z nim (trochę wyraźniejszy niż samo tło, żeby było widać, CO stawiamy)
+  // Rysunek na duchu: same czarne linie (bez koloru gracza - inaczej zakryłby zielone/czerwone tło
+  // i duch wyglądałby jak postawiona budowla). Miga razem z duchem, trochę wyraźniej niż tło.
   ctx.globalAlpha = Math.min(1, alpha + 0.2);
-  // Jednostka: na duchu widać też jej rysunek (w aktualnym obrocie)
   if (action.kind === "unit") drawUnitPicture(action.key, cells, action.rotation);
-  // Budowla z rysunkiem (mur, brama, wieża...): rysunek w kolorze gracza
   if (action.kind === "building" && BUILDING_DRAWINGS[action.key]) {
-    drawPicture(BUILDING_TYPES[action.key].shape, BUILDING_DRAWINGS[action.key], cells, action.rotation,
-      game.players[game.current].color);
+    drawPicture(BUILDING_TYPES[action.key].shape, BUILDING_DRAWINGS[action.key], cells, action.rotation);
   }
   ctx.globalAlpha = 1;
+}
+
+// Ukośne czerwone paski na kratkach - jak taśma "zakaz wstępu" na budowie
+const FORBIDDEN_STRIPE_COLOR = "rgba(192, 57, 43, 0.9)";
+function drawForbiddenStripes(cells) {
+  const size = board.cell;
+  const gap = Math.max(6, size * 0.3);   // odstęp między paskami
+  ctx.save();
+  // Rysujemy tylko w środku kratek ducha (reszta planszy jest "zasłonięta")
+  ctx.beginPath();
+  for (const c of cells) {
+    const p = cellToPixel(c.x, c.y);
+    ctx.rect(p.x, p.y, size, size);
+  }
+  ctx.clip();
+  // Paski "\" przez całą szerokość ducha
+  const xs = cells.map(c => cellToPixel(c.x, c.y).x);
+  const ys = cells.map(c => cellToPixel(c.x, c.y).y);
+  const left = Math.min(...xs);
+  const top = Math.min(...ys);
+  const right = Math.max(...xs) + size;
+  const bottom = Math.max(...ys) + size;
+  ctx.strokeStyle = FORBIDDEN_STRIPE_COLOR;
+  ctx.lineWidth = Math.max(2, size * 0.1);
+  ctx.beginPath();
+  for (let start = left - (bottom - top); start < right; start += gap) {
+    ctx.moveTo(start, top);
+    ctx.lineTo(start + (bottom - top), bottom);
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 // =====================================================
