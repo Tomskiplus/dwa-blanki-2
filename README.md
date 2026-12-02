@@ -61,6 +61,10 @@ Muzyka (`assets/music/`): utwory RandomMind z OpenGameArt.org, licencja **CC0** 
 Menu ma swój utwór, a każda era swój.
 Odsłuch wszystkich dźwięków i muzyki: `context/design/dzwieki.html` (przez Live Preview).
 
+Gra zaczyna się od **ekranu ładowania** (`preload.js`): wczytuje z góry ilustracje, animacje, czcionki
+i głosy (ok. 9 MB, bez muzyki), potem pokazuje przycisk **ROZPOCZNIJ**. Przeglądarka pozwala grać dźwięk
+dopiero po kliknięciu – to kliknięcie od razu włącza muzykę menu. Adresy z `?ekran=...` pomijają ten ekran.
+
 ## Czcionki
 
 Bungee, Rubik i Caveat – licencja SIL Open Font License 1.1 (pliki i licencje w `assets/fonts/`).

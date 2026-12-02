@@ -69,10 +69,11 @@ const mouse = { x: -1, y: -1 };  // gdzie jest myszka
 let message = "";                // napis pokazywany po kliknięciu
 let time = 0;                    // licznik czasu do animacji
 
-// Na którym ekranie jesteśmy: "title", "singleMenu", "editorSetup", "botSetup", "credits", "game", "victory",
+// Na którym ekranie jesteśmy: "loading", "title", "singleMenu", "editorSetup", "botSetup", "credits", "game", "victory",
 // a w grze przez internet (online.js) także "multiMenu", "searching" i "onlineEnd".
-// Pierwsze cztery to strona HTML (ui-menu.js), reszta jest rysowana na canvasie.
-let currentScreen = "title";
+// Ekrany menu to strona HTML (ui-menu.js: HTML_SCREENS), reszta jest rysowana na canvasie.
+// Na start: ekran ładowania (preload.js) - chyba że adres testowy "?ekran=..." mówi, gdzie iść.
+let currentScreen = new URLSearchParams(window.location.search).get("ekran") ? "title" : "loading";
 
 // Ustawienia wybrane w edytorze
 const setup = {
@@ -1512,7 +1513,8 @@ const CARD_SCREENS = ["victory", "multiMenu", "searching", "onlineEnd"];
 // Jaki utwór ma teraz grać (sound.js): menu, era gracza, którego widok pokazujemy, albo cisza
 // (na ekranie zwycięstwa - żeby było słychać fanfarę)
 function currentMusicTheme() {
-  if (currentScreen === "victory" || currentScreen === "onlineEnd") return null;
+  // Ekran ładowania: cisza - muzyka menu startuje po kliknięciu ROZPOCZNIJ
+  if (currentScreen === "loading" || currentScreen === "victory" || currentScreen === "onlineEnd") return null;
   if (currentScreen !== "game" || !game) return "menu";
   let viewer = game.current;                         // EDYTOR: gracz, który ma turę
   if (isBotGame()) viewer = vsBot.humanSlot;         // z botem: ty
@@ -1623,7 +1625,10 @@ function openScreenFromAddress() {
   }
 }
 
-loadFonts().then(function () {
+const fontsLoading = loadFonts();
+// Ekran ładowania: wczytujemy z góry obrazki, głosy i czcionki (preload.js)
+if (currentScreen === "loading") startPreload(fontsLoading);
+fontsLoading.then(function () {
   openScreenFromAddress();
   gameLoop(); // start!
 });

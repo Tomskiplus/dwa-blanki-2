@@ -24,6 +24,7 @@ loadGameFile("art.js");        // lista namalowanych ilustracji
 loadGameFile("art-motion.js"); // gdzie na ilustracjach wieje wiatr (dane)
 loadGameFile("art-anim.js");   // gotowe animacje ilustracji (robi je tools/convert-anim.js)
 loadGameFile("descriptions.js"); // opisy jednostek i budynków pod powiększonym obrazkiem
+loadGameFile("preload.js");     // ekran ładowania: lista plików do wczytania z góry
 
 // --- Mini-tester ---
 let passed = 0;
@@ -1645,6 +1646,21 @@ function botStepWithInfo(game) {
   // Opis nie zdradza tajnych kodów
   const leaks = all.filter(([, text]) => Object.keys(CHEAT_CODES).concat(ERA_CODE).some(code => text.includes(code))).map(([key]) => key);
   check("Opisy: nie zdradzają tajnych kodów" + (leaks.length ? " (" + leaks.join(", ") + ")" : ""), leaks.length === 0);
+}
+
+// =====================================================
+//  EKRAN ŁADOWANIA (preload.js)
+// =====================================================
+
+{
+  // Każdy plik z listy "wczytaj z góry" naprawdę istnieje (literówka = pasek nigdy nie dojdzie do 100%)
+  const urls = preloadImageUrls().concat(voiceClipFiles().map(name => voiceFolder + name + ".mp3"));
+  const missing = urls.filter(url => !fs.existsSync(path.join(__dirname, "..", url)));
+  check("Ładowanie: wszystkie pliki z listy istnieją" + (missing.length ? " (brak: " + missing.join(", ") + ")" : ""), missing.length === 0);
+  check("Ładowanie: są wszystkie ilustracje i animacje",
+    preloadImageUrls().length === ART_FILES.units.length + ART_FILES.buildings.length + Object.keys(ART_ANIMS).length * 2);
+  check("Ładowanie: każde nagranie głosu tylko raz", new Set(voiceClipFiles()).size === voiceClipFiles().length && voiceClipFiles().length > 0);
+  check("Ładowanie: muzyki NIE wczytujemy z góry (za duża)", !urls.some(url => url.includes("assets/music/")));
 }
 
 // =====================================================

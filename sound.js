@@ -425,11 +425,37 @@ const VOICE_VOLUME = 0.35;   // wspólna głośność wszystkich nagrań - tak, 
 const VOICE_FADE = 0.12;   // ostatnie sekundy nagrania łagodnie cichną (bez "ucięcia")
 const voiceBuffers = {};   // plik -> zdekodowany dźwięk (albo obietnica, gdy jeszcze się wczytuje)
 
+const voiceBytes = {};     // plik -> surowe bajty mp3 pobrane z góry na ekranie ładowania (preload.js)
+
+// Lista plików wszystkich nagrań (bez powtórek) - do wczytania z góry
+function voiceClipFiles() {
+  const files = Object.values(VOICE_CLIPS).flat().map(clip => clip.file);
+  return [...new Set(files)];
+}
+
+// Pobiera bajty nagrania JESZCZE PRZED kliknięciem (ekran ładowania).
+// Zdekodować dźwięk można dopiero po kliknięciu (wtedy powstaje "mikser"), ale pobieranie
+// z internetu - najdłuższa część - jest już wtedy zrobione.
+function prefetchVoiceClip(file) {
+  if (!voiceBytes[file]) {
+    voiceBytes[file] = fetch(voiceFolder + file + ".mp3")
+      .then(response => {
+        if (!response.ok) throw new Error("brak pliku");
+        return response.arrayBuffer();
+      });
+    voiceBytes[file].catch(() => { voiceBytes[file] = null; });   // nie wyszło - później spróbujemy jeszcze raz
+  }
+  return voiceBytes[file];
+}
+
 // Wczytuje jedno nagranie (tylko raz - potem bierze z pamięci)
 function loadVoiceClip(file) {
   if (!voiceBuffers[file]) {
-    voiceBuffers[file] = fetch(voiceFolder + file + ".mp3")
-      .then(response => response.arrayBuffer())
+    // Bajty z ekranu ładowania, a gdy ich nie ma (albo pobieranie się nie udało) - pobieramy teraz
+    const bytes = (voiceBytes[file] || Promise.reject())
+      .catch(() => fetch(voiceFolder + file + ".mp3").then(response => response.arrayBuffer()));
+    voiceBytes[file] = null;   // bajty zużyje dekodowanie (potem są już "puste")
+    voiceBuffers[file] = bytes
       .then(data => audio.ctx.decodeAudioData(data))
       .then(buffer => { voiceBuffers[file] = buffer; return buffer; })
       .catch(() => { voiceBuffers[file] = null; return null; });   // brak pliku = cisza (gra działa dalej)
