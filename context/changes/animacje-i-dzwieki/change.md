@@ -13,3 +13,8 @@ animacje ataku (miecz/strzała/kula, mruganie trafionego, powolne znikanie pokon
 
 Decyzje TATY (2026-12-02): ruch obrazków robimy w kodzie (bez wideo z Sory), dźwięki i muzykę
 generujemy w kodzie przez Web Audio (bez plików i bez nowych serwisów). Claude robi to sam.
+
+Zmiana w trakcie fazy 3 (TATA, 2026-12-02): syntezowane "głosy" i "bełkot" formantowy brzmiały słabo.
+Głosy jednostek i budynków to teraz nagrania CC0 z Freesound.org (assets/sounds/, LICENCJE.md),
+efekty walki i interfejsu zostają syntezowane w kodzie. ElevenLabs odrzucony (darmowy plan: tylko
+niekomercyjnie i zakaz udostępniania pojedynczych plików - a repo jest publiczne).

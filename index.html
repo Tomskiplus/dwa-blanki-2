@@ -23,6 +23,11 @@
       <!-- ================= EKRAN TYTUŁOWY ================= -->
       <section class="screen title-screen" data-screen="title">
         <div class="paper">
+          <!-- Muzyka i dźwięki: włącz / wyłącz (sound.js). Ikonki wstawia sound.js -->
+          <div class="sound-toggles">
+            <button class="btn btn-icon btn-xs" data-sound="music"></button>
+            <button class="btn btn-icon btn-xs" data-sound="effects"></button>
+          </div>
           <!-- Ozdoby: słoń bojowy (twój kolor) i elitarny wojownik orłów (kolor bota) -
                prawdziwe rysunki z drawings.js; data-player = 0 (ty) albo 1 (bot) z ekranu 1 VS BOT -->
           <div class="decor decor-a" title="Słoń bojowy">
@@ -91,6 +96,9 @@
               <dt>Ilustracje jednostek i budynków</dt>
               <dd><b>Wygenerowane przez AI</b> w ChatGPT (OpenAI) według naszych opisów,
                   w stylu renesansowego obrazu olejnego. Każdy obrazek przejrzeliśmy przed dodaniem do gry.</dd>
+              <dt>Dźwięki</dt>
+              <dd>Okrzyki jednostek, rżenie koni, marsz i inne nagrania – z Freesound.org, licencja CC0
+                  (lista autorów: assets/sounds/LICENCJE.md). Pozostałe efekty i muzyka powstają w kodzie.</dd>
               <dt>Czcionki</dt>
               <dd>Bungee, Rubik i Caveat – licencja SIL Open Font License 1.1.</dd>
               <dt>Gra przez internet</dt>
@@ -220,6 +228,9 @@
         <!-- Czat palcem (na telefonie nie ma Entera) - tylko w grze przez internet -->
         <button class="btn btn-icon btn-xs" id="hud-chat" data-act="chat" aria-label="Napisz na czacie" title="Czat (Enter)" hidden><span data-icon="chat" data-size="18"></span></button>
         <button class="btn btn-sm" id="hud-mute" data-act="mute" hidden>Wycisz czat</button>
+        <!-- Muzyka i dźwięki: włącz / wyłącz (sound.js). Na telefonie są w narzędziach planszy (mniej miejsca) -->
+        <button class="btn btn-icon btn-xs no-phone" data-sound="music"></button>
+        <button class="btn btn-icon btn-xs no-phone" data-sound="effects"></button>
         <div class="chip" title="Punkty budowy">
           <b id="hud-points">8</b><span class="txt-long">pkt</span>
           <span class="bonus" id="hud-bonus" title="Bonus tylko na koszary" hidden>+1</span>
@@ -243,6 +254,9 @@
                   aria-label="Ramka" title="Ramka: przeciągnij palcem, żeby zrobić oddział"><span data-icon="frame" data-size="18"></span></button>
           <button class="btn btn-icon btn-xs only-phone" id="tool-big" data-act="board-max" aria-pressed="false"
                   aria-label="Większa plansza" title="Większa plansza"><span data-icon="expand" data-size="18"></span></button>
+          <!-- Muzyka i dźwięki - tutaj tylko na telefonie (na komputerze są w pasku u góry) -->
+          <button class="btn btn-icon btn-xs only-phone" data-sound="music"></button>
+          <button class="btn btn-icon btn-xs only-phone" data-sound="effects"></button>
         </div>
         <!-- Minimapa: cała plansza w małym (widać ją tylko, gdy plansza jest przybliżona) -->
         <canvas id="minimap" class="minimap" aria-label="Minimapa" hidden></canvas>
@@ -304,6 +318,8 @@
   <!-- Mózg bota (gra 1 VS BOT) - korzysta z zasad, więc po rules.js -->
   <script src="bot.js"></script>
   <script src="drawings.js"></script>
+  <!-- Dźwięki i muzyka (Web Audio - bez plików). Przed animacjami, bo animacje grają dźwięki -->
+  <script src="sound.js"></script>
   <!-- Animacje walki (miecz, strzała, kula...) - korzysta z rysunków, więc po drawings.js -->
   <script src="animations.js"></script>
   <script src="designs.js"></script>

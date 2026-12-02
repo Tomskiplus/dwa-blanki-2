@@ -44,6 +44,12 @@ Gracze grają po kolei przy jednym komputerze.
 Testy zasad: `node tests/run-tests.js`
 Zrzuty ekranu (wygląd): `bash tests/zrzuty.sh`
 
+## Dźwięki
+
+Głosy jednostek i budynków (`assets/sounds/`) to nagrania z [Freesound.org](https://freesound.org) z licencją **CC0**
+– autorzy i linki w `assets/sounds/LICENCJE.md`. Pozostałe efekty (ataki, kliknięcia, tura) syntezuje `sound.js`.
+Odsłuch wszystkich dźwięków: `context/design/dzwieki.html` (przez Live Preview).
+
 ## Czcionki
 
 Bungee, Rubik i Caveat – licencja SIL Open Font License 1.1 (pliki i licencje w `assets/fonts/`).

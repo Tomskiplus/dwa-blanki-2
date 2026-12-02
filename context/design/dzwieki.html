@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Próbnik dźwięków – DWA BLANKI</title>
+<!--
+  Próbnik WSZYSTKICH dźwięków z gry: każdy przycisk gra jeden dźwięk.
+  Po co? Żeby szybko odsłuchać i ocenić dźwięki bez grania w grę.
+  Dźwięki biorą się z sound.js (ten sam plik, którego używa gra).
+  Otwórz: prawy klik na ten plik -> Show Preview (albo w przeglądarce).
+-->
+<style>
+  body { margin: 0; padding: 20px 28px 40px; background: #23263a; color: #fbfaf4; font-family: "Segoe UI", Arial, sans-serif; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  .info { margin: 0 0 10px; color: #c9cbd8; font-size: 14px; }
+  h2 { margin: 24px 0 10px; font-size: 18px; color: #ffd23f; border-bottom: 1px solid #3c4166; padding-bottom: 4px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  button {
+    font: 600 14px "Segoe UI", Arial, sans-serif; padding: 8px 14px; border-radius: 10px;
+    border: 2px solid #17171c; background: #fff; color: #17171c; cursor: pointer; box-shadow: 0 3px 0 #17171c;
+  }
+  button:hover { background: #ffd23f; }
+  button small { display: block; font-weight: 400; color: #5d6070; font-size: 11px; }
+</style>
+</head>
+<body>
+<h1>Próbnik dźwięków</h1>
+<p class="info">Kliknij przycisk, żeby usłyszeć dźwięk. Pierwsze kliknięcie włącza dźwięk w przeglądarce.
+Głosy to nagrania (assets/sounds/) – działają przez Live Preview albo w internecie (nie z pliku otwartego dwuklikiem).</p>
+<p class="info" id="status" style="color:#ffd23f">Stan: kliknij dowolny przycisk…</p>
+<h2>Każde nagranie osobno</h2><div class="grid" id="clips"></div>
+<div id="list"></div>
+
+<script>function icon() { return ""; }   // ikonki nie są tu potrzebne (w grze robi je ui-menu.js)</script>
+<script src="../../data.js"></script>
+<script src="../../sound.js"></script>
+<script>
+  // Nazwy efektów po polsku (klucz z SOUND_RECIPES -> opis)
+  const EFFECT_NAMES = {
+    click: "kliknięcie", error: "błąd", turn: "nowa tura", era: "nowa era", victory: "zwycięstwo",
+    place: "postawienie budynku", recruit: "nowa jednostka", move: "ruch",
+    sword: "atak: miecz", thrust: "atak: włócznia", arrow: "atak: łuk", javelin: "atak: oszczep",
+    fireJavelin: "atak: płonący oszczep", bolt: "atak: balista", cannon: "atak: armata", shuriken: "atak: shuriken",
+    charge: "atak: szarża słonia", tongue: "atak: język żaby", bullets: "atak: kot", spikes: "atak: jeż",
+    hit: "trafienie", destroyUnit: "pokonana jednostka", destroyBuilding: "zniszczony budynek",
+  };
+
+  const list = document.getElementById("list");
+
+  // Próbnik leży w context/design/ - nagrania są dwa foldery wyżej
+  voiceFolder = "../../assets/sounds/";
+
+  // Próbnik gra ZAWSZE - nawet jeśli w grze dźwięki są wyciszone (to ustawienie zostaje w grze bez zmian)
+  soundSettings.effects = true;
+  function forceSoundOn() {
+    if (audio) audio.effects.gain.value = EFFECTS_VOLUME;
+  }
+
+  // Napis "Stan": czy przeglądarka gra i ile nagrań się wczytało - gdy nic nie słychać, tu widać dlaczego
+  function showStatus() {
+    const status = document.getElementById("status");
+    if (!audio) {
+      status.textContent = "Stan: przeglądarka nie obsługuje dźwięku (brak Web Audio).";
+      return;
+    }
+    const files = Object.keys(voiceBuffers);
+    const ok = files.filter(f => voiceBuffers[f] instanceof AudioBuffer).length;
+    const failed = files.filter(f => voiceBuffers[f] === null).length;
+    let text = "Stan: dźwięk " + (audio.ctx.state === "running" ? "DZIAŁA" : "ZABLOKOWANY (" + audio.ctx.state + ")") +
+      " · nagrania wczytane: " + ok + "/" + files.length;
+    if (failed > 0) text += " · NIE wczytało się: " + failed + " (otwórz przez Live Preview albo w przeglądarce, nie dwuklikiem)";
+    if (audio.ctx.state === "running" && ok > 0) text += " · jeśli dalej cisza: sprawdź głośność systemu / otwórz w Chrome lub Edge";
+    status.textContent = text;
+  }
+
+  // Sekcja z nagłówkiem i przyciskami
+  function addSection(title, buttons) {
+    const h2 = document.createElement("h2");
+    h2.textContent = title;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    buttons.forEach(b => grid.appendChild(b));
+    list.append(h2, grid);
+  }
+
+  // Przycisk: napis, mały podpis i co zagrać po kliknięciu
+  function makeButton(label, small, play) {
+    const button = document.createElement("button");
+    button.innerHTML = label + (small ? "<small>" + small + "</small>" : "");
+    button.addEventListener("click", function () {
+      unlockAudio();   // pierwsze kliknięcie musi "obudzić" dźwięk
+      forceSoundOn();
+      play();
+      setTimeout(showStatus, 400);
+    });
+    return button;
+  }
+
+  addSection("Efekty", Object.keys(SOUND_RECIPES).map(name =>
+    makeButton(EFFECT_NAMES[name] || name, name, () => playSound(name))));
+
+  // Głosy: jeden przycisk na grupę + przykładowa ulepszona wersja
+  addSection("Głosy przy zaznaczeniu", Object.keys(SELECT_SOUND_GROUPS).map(group => {
+    const keys = SELECT_SOUND_GROUPS[group];
+    const first = keys[0];
+    const type = UNIT_TYPES[first] || BUILDING_TYPES[first];
+    const clips = VOICE_CLIPS[group];
+    return makeButton(type.name, clips.length + (clips.length > 1 ? " nagrania (losowo)" : " nagranie"),
+      () => playSelectSound(UNIT_TYPES[first] ? "unit" : "building", first));
+  }));
+  // Każde nagranie osobno (żeby łatwo powiedzieć, które się nie podoba)
+  const clipsGrid = document.getElementById("clips");
+  for (const group of Object.keys(VOICE_CLIPS)) {
+    VOICE_CLIPS[group].forEach(clip => clipsGrid.appendChild(
+      makeButton(clip.file + (clip.rate ? " ×" + clip.rate : ""), group, () => playRecipe(() => playVoiceClip(clip)))));
+  }
+  addSection("Ulepszone wersje (niżej i głośniej)", UPGRADED_UNITS.map(key =>
+    makeButton(UNIT_TYPES[key].name, "", () => playSelectSound("unit", key))));
+</script>
+</body>
+</html>

@@ -536,6 +536,7 @@ function openArt(kind, key, color) {
   box.innerHTML = pictureTag(kind, key, color, ART_SIZE, "art");
   fillPictures(box);
   setText(document.getElementById("artview-name"), typeByKind(kind, key).name);
+  playSelectSound(kind, key);   // ten sam okrzyk co przy zaznaczeniu (sound.js)
   // Podpis tylko pod rysunkiem z planszy. (Że ilustracje zrobiło AI, mówi ekran Autorzy
   // i napis na ekranie tytułowym - regulamin OpenAI.)
   const spec = document.getElementById("artview-spec");
@@ -564,6 +565,7 @@ gameScreen.addEventListener("click", function (event) {
   const button = event.target.closest("[data-act]");
   if (!button || button.disabled) return;
   const data = button.dataset;
+  playSound("click");   // sound.js
 
   switch (data.act) {
     case "menu":

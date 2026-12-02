@@ -463,23 +463,23 @@ się w 512×512, `fixed` ma dozwoloną wartość.
 
 #### Automated
 
-- [x] 2.1 Testy przechodzą: `node tests/run-tests.js` (5 nowych przypadków `detectRemoteAttacks`)
+- [x] 2.1 Testy przechodzą: `node tests/run-tests.js` (5 nowych przypadków `detectRemoteAttacks`) — 279e957
 
 #### Manual
 
-- [ ] 2.2 Online (2 przeglądarki): atak przeciwnika widać z pociskiem, trafiony mruga, pokonany blednie
-- [ ] 2.3 Własne ataki online nie animują się podwójnie (echo z bazy)
+- [x] 2.2 Online (2 przeglądarki): atak przeciwnika widać z pociskiem, trafiony mruga, pokonany blednie — 279e957
+- [x] 2.3 Własne ataki online nie animują się podwójnie (echo z bazy) — 279e957
 
 ### Phase 3: Dźwięki i przyciski wyciszania
 
 #### Automated
 
-- [ ] 3.1 Testy przechodzą: `node tests/run-tests.js` (pokrycie `SELECT_SOUNDS` i dźwięków stylów)
-- [ ] 3.2 Zrzuty `bash tests/zrzuty.sh`: przyciski wyciszania widoczne na tytule i w pasku gry (komputer i telefon), nic nie wychodzi poza pasek
+- [x] 3.1 Testy przechodzą: `node tests/run-tests.js` (pokrycie `SELECT_SOUNDS` i dźwięków stylów)
+- [x] 3.2 Zrzuty `bash tests/zrzuty.sh`: przyciski wyciszania widoczne na tytule i w pasku gry (komputer i telefon), nic nie wychodzi poza pasek
 
 #### Manual
 
-- [ ] 3.3 Zaznaczanie różnych jednostek i budynków brzmi różnie; ulepszone brzmią „mocniej”
+- [x] 3.3 Zaznaczanie różnych jednostek i budynków brzmi różnie; ulepszone brzmią „mocniej”
 - [ ] 3.4 Ataki, trafienia, zniszczenie, stawianie, ruch, błąd, tura, era, zwycięstwo mają dźwięk; nic nie jest za głośne
 - [ ] 3.5 Przycisk dźwięków wycisza efekty; ustawienie zostaje po odświeżeniu strony
 - [ ] 3.6 Na telefonie dźwięk działa po pierwszym dotknięciu

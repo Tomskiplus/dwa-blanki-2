@@ -18,6 +18,7 @@ loadGameFile("rules.js");
 loadGameFile("bot.js");
 loadGameFile("chat-filter.js");
 loadGameFile("drawings.js");   // tylko po to, żeby sprawdzić, że każda jednostka ma rysunek
+loadGameFile("sound.js");      // dźwięki: same dane i przepisy (bez przeglądarki nic nie gra)
 loadGameFile("animations.js"); // style animacji ataku (bez rysowania - tylko dane)
 
 // --- Mini-tester ---
@@ -1537,6 +1538,39 @@ function botStepWithInfo(game) {
     check("Online: atakujący, który odszedł, dalej rozpoznany",
       hits.length === 1 && hits[0].attacker && hits[0].attacker.id === archer.id);
   }
+}
+
+// =====================================================
+//  DŹWIĘKI (sound.js)
+// =====================================================
+
+{
+  const everything = Object.keys(UNIT_TYPES).concat(Object.keys(BUILDING_TYPES));
+  const noVoice = everything.filter(key => !SELECT_SOUNDS[key]);
+  check("Dźwięki: każda jednostka i budynek ma swój głos przy zaznaczeniu" + (noVoice.length ? " (brak: " + noVoice.join(", ") + ")" : ""),
+    noVoice.length === 0);
+  const typos = Object.keys(SELECT_SOUNDS).filter(key => !UNIT_TYPES[key] && !BUILDING_TYPES[key])
+    .concat(UPGRADED_UNITS.filter(key => !UNIT_TYPES[key]));
+  check("Dźwięki: w listach nie ma literówek w nazwach" + (typos.length ? " (" + typos.join(", ") + ")" : ""), typos.length === 0);
+  const noRecipe = Object.keys(SELECT_SOUND_GROUPS).filter(group => typeof SELECT_RECIPES[group] !== "function");
+  check("Dźwięki: każdy głos ma przepis" + (noRecipe.length ? " (brak: " + noRecipe.join(", ") + ")" : ""), noRecipe.length === 0);
+  const silentStyles = Object.keys(ATTACK_STYLE_GROUPS).filter(style => typeof SOUND_RECIPES[style] !== "function");
+  check("Dźwięki: każdy styl ataku ma swój dźwięk" + (silentStyles.length ? " (brak: " + silentStyles.join(", ") + ")" : ""),
+    silentStyles.length === 0);
+  const events = ["click", "error", "turn", "era", "victory", "place", "recruit", "move", "hit", "destroyUnit", "destroyBuilding"];
+  check("Dźwięki: są wszystkie dźwięki zdarzeń (tura, era, trafienie...)", events.every(name => typeof SOUND_RECIPES[name] === "function"));
+  // Nagrania głosów: każdy plik istnieje i ma wpis z licencją
+  const clipFiles = [...new Set(Object.values(VOICE_CLIPS).flat().map(clip => clip.file))];
+  const missingFiles = clipFiles.filter(file => !fs.existsSync(path.join(__dirname, "..", "assets", "sounds", file + ".mp3")));
+  check("Dźwięki: każde nagranie z VOICE_CLIPS jest w assets/sounds" + (missingFiles.length ? " (brak: " + missingFiles.join(", ") + ")" : ""),
+    missingFiles.length === 0);
+  const licenses = fs.readFileSync(path.join(__dirname, "..", "assets", "sounds", "LICENCJE.md"), "utf8");
+  const noLicense = fs.readdirSync(path.join(__dirname, "..", "assets", "sounds")).filter(f => f.endsWith(".mp3") && !licenses.includes("`" + f + "`"));
+  check("Dźwięki: każdy plik mp3 ma wpis w LICENCJE.md (CC0)" + (noLicense.length ? " (brak: " + noLicense.join(", ") + ")" : ""),
+    noLicense.length === 0 && licenses.split("\n").filter(line => line.startsWith("| `")).every(line => line.includes("CC0")));
+  check("Dźwięki: nagrania mają sensowne przycięcie (start >= 0, 0 < dur <= 3 s, gain > 0)",
+    Object.values(VOICE_CLIPS).flat().every(c => c.start >= 0 && c.dur > 0 && c.dur <= 3 && c.gain > 0));
+  check("Dźwięki: bez przeglądarki playSound po cichu nic nie robi", (() => { playSound("cannon"); playSelectSound("unit", "slon"); return true; })());
 }
 
 // =====================================================

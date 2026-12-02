@@ -158,6 +158,16 @@ function addEffect(style, from, to, distance, attacker, target, destroyed, damag
     total: Math.max(busy, timing.impact + DAMAGE_TEXT_MS),
     startedAt: effectClock(),
   });
+  playEffectSounds(style, target, destroyed, timing.impact);
+}
+
+// Dźwięki walki (sound.js): broń od razu, a trafienie albo zniszczenie - w chwili, gdy pocisk doleci
+function playEffectSounds(style, target, destroyed, impactMs) {
+  if (frozenClock !== null || typeof playSound !== "function") return;   // pokaz do zrzutów / testy bez dźwięku
+  if (style) playSound(style);
+  let hitSound = "hit";
+  if (destroyed) hitSound = target.kind === "building" ? "destroyBuilding" : "destroyUnit";
+  playSound(hitSound, { delay: impactMs / 1000 });
 }
 
 // Czy jakaś walka jeszcze "trwa"? (bot czeka, aż się skończy)

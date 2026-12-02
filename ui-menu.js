@@ -46,6 +46,11 @@ const ICON_PATHS = {
   expand: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
   frame: '<rect x="4" y="5" width="16" height="14" rx="1.5" stroke-dasharray="3 2.5"/>',
   chat: '<path d="M4 5.5h16v10H10l-4.5 4v-4H4z"/>',
+  // Muzyka i dźwięki (sound.js) - wersja "Off" jest przekreślona
+  sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  soundOff: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
+  music: '<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
+  musicOff: '<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/><path d="M3 3l18 18"/>',
 };
 
 // Zwraca kod SVG ikony o nazwie "name" i rozmiarze "size" (w pikselach)
@@ -248,6 +253,8 @@ menu.addEventListener("click", function (event) {
   const button = event.target.closest("button");
   if (!button) return;
   const data = button.dataset;
+  if (data.sound) return;   // przyciski muzyki/dźwięków obsługuje sound.js
+  playSound("click");       // sound.js
 
   // Przejście na inny ekran albo start gry - po tym nic tu już nie odświeżamy
   if (data.go) return goToScreen(data.go);
@@ -274,4 +281,5 @@ window.addEventListener("resize", drawDecor);
 
 // --- Start: budujemy menu i pokazujemy ekran, na którym jesteśmy (na początku: tytułowy) ---
 buildMenu();
+updateSoundButtons();   // ikonki muzyki i dźwięków (sound.js)
 showHtmlScreen(currentScreen);

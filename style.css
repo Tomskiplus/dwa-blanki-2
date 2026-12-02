@@ -990,6 +990,7 @@ kbd {
   .board-tools { top: 16px; right: 16px; gap: 6px; }
   .board-tools .btn-xs { width: 30px; height: 30px; border-radius: 9px; }
   .only-phone { display: grid !important; }
+  .no-phone { display: none !important; }
   .minimap { right: 16px; bottom: 20px; }
   .board-toast { top: 16px; max-width: calc(100% - 100px); font-size: 0.88rem; padding: 6px 12px; }
 
@@ -999,3 +1000,20 @@ kbd {
   .game-layout.board-max .panel { overflow: hidden; gap: 8px; }
   .game-layout.board-max #panel-main > :not(.sel-card) { display: none; }
 }
+
+/* --- Muzyka i dźwięki: przyciski włącz/wyłącz (sound.js) --- */
+/* Na ekranie tytułowym: w lewym górnym rogu kartki */
+.sound-toggles {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+/* Wyciszone = przekreślona ikonka i trochę bledszy przycisk */
+[data-sound][aria-pressed="false"] { opacity: 0.6; }
+/* W narzędziach planszy "wciśnięty" przycisk jest żółty (np. Ramka) - dźwięki mają wyglądać
+   tak samo jak w pasku na komputerze (włączone = zwykły biały przycisk) */
+.board-tools [data-sound][aria-pressed="true"] { background: var(--surface); }
+.board-tools [data-sound]:hover { background: var(--accent); }

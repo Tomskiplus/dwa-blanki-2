@@ -117,9 +117,11 @@ let toastShownAt = 0;           // kiedy ostatnio ustawiono message albo attackI
 // Komunikat "dlaczego nie można" (czerwony). Zawsze przez tę funkcję, a nie "message = ...",
 // bo dymek nad planszą (ui-panel.js) musi wiedzieć, KIEDY go ustawiono - nawet gdy tekst
 // jest taki sam jak poprzednio (np. drugi raz ten sam błąd).
-function setMessage(text) {
+// silent = bez dźwięku błędu (np. zwykła informacja "Nowa jednostka ruszy się w następnej turze")
+function setMessage(text, silent) {
   message = text;
   if (text !== "") toastShownAt = performance.now();
+  if (text !== "" && !silent && currentScreen === "game") playSound("error");   // sound.js
 }
 
 // Wynik akcji, np. "Trafienie! -2 życia" (niebieski). Też pokazuje dymek.
@@ -139,6 +141,7 @@ const DRAG_MIN_PIXELS = 6;      // o ile trzeba przesunąć myszkę, żeby to by
 // Zmienia ekran i czyści stary komunikat
 function goToScreen(screenName) {
   currentScreen = screenName;
+  if (screenName === "victory") playSound("victory");   // fanfara zwycięstwa (sound.js)
   setMessage("");
   mouse.x = -1;   // na nowym ekranie myszka jeszcze "nigdzie nie jest"
   mouse.y = -1;
@@ -529,6 +532,7 @@ function runBotStep() {
       ? botName + " przechodzi do " + ERA_GENITIVE[result.era] + "!"
       : "";
     showTurnBanner = true;
+    playSound(turnBannerNote ? "era" : "turn");   // twoja tura (a jeśli bot wszedł w erę - fanfara)
   }
 }
 
@@ -569,7 +573,10 @@ function applyRemoteState(newGame) {
     // Zmieniła się tura
     clearSelection();
     setMessage("");
-    if (isMyTurn()) showTurnBanner = true;   // "TWOJA TURA"
+    if (isMyTurn()) {
+      showTurnBanner = true;   // "TWOJA TURA"
+      playSound(turnBannerNote ? "era" : "turn");
+    }
   } else {
     // Ta sama tura: zaznaczenie zostaje, jeśli obiekt dalej istnieje
     const stillThere = id => id === null || game.objects.some(obj => obj.id === id);
@@ -615,7 +622,8 @@ function selectUnit(unit, cell) {
   selectedUnitId = unit.id;
   selectedAnchor = cell;
   refreshReachable();
-  if (unit.isNew) setMessage("Nowa jednostka - ruszy się w następnej turze.");
+  playSelectSound("unit", unit.type);   // "głos" jednostki (sound.js)
+  if (unit.isNew) setMessage("Nowa jednostka - ruszy się w następnej turze.", true);
 }
 
 // Liczy od nowa pola, na które może dojść oddział wybranej jednostki, i cele do ataku.
@@ -659,7 +667,7 @@ function finishFrame(from, to) {
 
   const groups = formSquads(game, picked.map(unit => unit.id));
   if (groups.length === 0) {
-    setMessage("Nowe jednostki ruszą się w następnej turze.");
+    setMessage("Nowe jednostki ruszą się w następnej turze.", true);
     return;
   }
   // Najpierw wybieramy największą grupę
@@ -722,6 +730,8 @@ function finishTurn() {
   turnBannerNote = "";
   // Przez internet i z botem baneru nie ma - teraz po prostu patrzymy na turę przeciwnika
   showTurnBanner = !online && !isBotGame();
+  // EDYTOR: zaczyna się tura kolejnego gracza. Z botem i online - tylko kliknięcie (twoja tura wróci potem)
+  playSound(showTurnBanner ? "turn" : "click");
   if (isBotGame()) resetBotClock();   // bot zacznie za pół sekundy
   afterAction();
 }
@@ -737,6 +747,7 @@ function goToNextEra() {
   clearSelection();
   setMessage("");
   turnBannerNote = player.colorName + " przechodzi do " + ERA_GENITIVE[result.era] + "!";
+  playSound("era");   // fanfara (sound.js)
   showTurnBanner = !online && !isBotGame();   // przez internet: przeciwnik zobaczy to na swoim banerze
   if (isBotGame()) resetBotClock();           // z botem: od razu gra bot
   afterAction();
@@ -808,6 +819,7 @@ function clickBoard(pos) {
     else result = placeUnit(game, action.key, getSelectedBuilding(), cells, action.rotation);
 
     if (result.ok) {
+      playSound(action.kind === "building" ? "place" : "recruit");   // stuk młotka / róg (sound.js)
       // Palisada i mur: tryb stawiania zostaje, żeby klikać pole za polem
       const isWall = action.kind === "building" && BUILDING_TYPES[action.key].wall;
       if (!isWall) action = null;
@@ -840,6 +852,7 @@ function clickBoard(pos) {
       // "Uchwyt" przesuwa się razem z jednostką, więc można iść dalej
       selectedAnchor = { x: selectedAnchor.x + dx, y: selectedAnchor.y + dy };
       refreshReachable();
+      playSound("move");
       afterAction();
     } else {
       setMessage(result.reason);
@@ -854,6 +867,7 @@ function clickBoard(pos) {
   } else if (obj && obj.owner === game.current && obj.kind === "building") {
     clearSelection();
     selectedBuildingId = obj.id;   // pokazujemy budynek w panelu (jednostki robimy tylko w fazie budowy)
+    playSelectSound("building", obj.type);
     refreshReachable();            // wieża/zamek: od razu liczymy cele do strzału
   } else {
     clearSelection();
