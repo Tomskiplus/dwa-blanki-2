@@ -535,6 +535,8 @@ function openArt(kind, key, color) {
   box.style.setProperty("--c", color);
   box.innerHTML = pictureTag(kind, key, color, ART_SIZE, "art");
   fillPictures(box);
+  // Namalowana ilustracja "ożywa": oddech + flagi i peleryny na wietrze (art-motion.js)
+  if (hasPaintedArt(kind, key)) startArtMotion(box.querySelector("img.art-painted"), key);
   setText(document.getElementById("artview-name"), typeByKind(kind, key).name);
   playSelectSound(kind, key);   // ten sam okrzyk co przy zaznaczeniu (sound.js)
   // Podpis tylko pod rysunkiem z planszy. (Że ilustracje zrobiło AI, mówi ekran Autorzy

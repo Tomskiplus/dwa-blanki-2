@@ -48,11 +48,16 @@
   .card .name { margin-top: 6px; }
   .card .key { color: #8f93ad; font-family: Consolas, monospace; font-size: 11px; }
   .era { color: #ffd23f; }
+  /* Duży podgląd w ruchu: schowany, gdy ma atrybut hidden; kanwa wypełnia ramkę */
+  #artview[hidden] { display: none !important; }
+  #artview-art canvas, #artview-art img { width: 100%; height: 100%; display: block; }
 </style>
 </head>
 <body>
 <h1>Galeria ilustracji</h1>
 <p class="info" id="summary"></p>
+<p class="info" id="motion-status" style="color:#ffd23f"></p>
+<p class="info">Kliknij obrazek, żeby zobaczyć go w ruchu (flagi, chorągwie, ogień). Żółte ramki = gdzie wieje wiatr (przycisk niżej).</p>
 <div class="switch">
   <button id="btn-big">Duże (220 px)</button>
   <button id="btn-small">Jak w panelu (96 px)</button>
@@ -62,6 +67,7 @@
 <!-- Te same pliki z danymi, których używa gra -->
 <script src="../../data.js"></script>
 <script src="../../art.js"></script>
+<script src="../../art-motion.js"></script>
 <script>
   // Rozmiar obrazków: duży albo "jak w panelu gry" (?maly=1 w adresie)
   const params = new URLSearchParams(location.search);
@@ -132,6 +138,65 @@
   const total = Object.keys(BUILDING_TYPES).length + Object.keys(UNIT_TYPES).length;
   document.getElementById("summary").textContent =
     `${total - missing} z ${total} obrazków` + (missing ? ` – brakuje ${missing}` : " – komplet");
+</script>
+<!-- Duży podgląd w ruchu (ta sama animacja co w grze - art-motion.js) -->
+<div id="artview" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9">
+  <div style="background:#fbfaf4;color:#17171c;padding:14px;border-radius:14px;text-align:center">
+    <div id="artview-art" style="position:relative;width:min(512px,86vw);aspect-ratio:1"></div>
+    <p id="artview-name" style="font-weight:bold;margin:8px 0"></p>
+    <button id="btn-regions">Pokaż / ukryj ramki wiatru</button>
+    <button id="btn-close">Zamknij</button>
+  </div>
+</div>
+<script>
+  // Diagnoza: czy system prosi o "ogranicz ruch"? (wtedy w GRZE obrazki stoją - tak ma być)
+  const reduced = prefersReducedMotion();
+  document.getElementById("motion-status").textContent = reduced
+    ? "Ogranicz ruch w systemie: TAK – dlatego w grze obrazki stoją. Tu w galerii ruch jest pokazany mimo to. " +
+      "(Windows: Ustawienia → Ułatwienia dostępu → Efekty wizualne → Efekty animacji)"
+    : "Ogranicz ruch w systemie: NIE – w grze obrazki powinny się ruszać.";
+  artMotionAlways = true;   // galeria pokazuje ruch zawsze
+
+  const artView = document.getElementById("artview");   // art-motion.js zatrzymuje ruch, gdy okienko jest schowane
+  let showRegions = false;
+  let currentKey = null;
+
+  // Kliknięcie obrazka -> duży podgląd w ruchu
+  document.getElementById("gallery").addEventListener("click", event => {
+    const img = event.target.closest("img");
+    if (!img) return;
+    currentKey = img.closest(".card").querySelector(".key").textContent;
+    openPreview();
+  });
+
+  function openPreview() {
+    const box = document.getElementById("artview-art");
+    const folder = ART_FILES.units.includes(currentKey) ? "units" : "buildings";
+    box.innerHTML = '<img class="art-painted" style="width:100%;height:100%;display:block" src="../../assets/' + folder + "/" + currentKey + '.webp">';
+    const regions = ART_MOTION[currentKey] || [];
+    document.getElementById("artview-name").textContent = currentKey + " – " +
+      (regions.length ? regions.map(r => r.kind).join(", ") : "bez ruchu");
+    artView.hidden = false;
+    startArtMotion(box.querySelector("img"), currentKey);
+    drawRegionFrames();
+  }
+
+  // Żółte ramki prostokątów wiatru (żeby łatwo sprawdzić, czy trafiają we flagę / pelerynę)
+  function drawRegionFrames() {
+    const box = document.getElementById("artview-art");
+    box.querySelectorAll(".frame").forEach(el => el.remove());
+    if (!showRegions) return;
+    for (const r of ART_MOTION[currentKey] || []) {
+      const el = document.createElement("div");
+      el.className = "frame";
+      el.style.cssText = "position:absolute;border:3px solid #ffd23f;background:rgba(255,210,63,.25);box-shadow:0 0 0 1px #000;pointer-events:none;" +
+        "left:" + (r.x / 5.12) + "%;top:" + (r.y / 5.12) + "%;width:" + (r.w / 5.12) + "%;height:" + (r.h / 5.12) + "%";
+      box.appendChild(el);
+    }
+  }
+  document.getElementById("btn-regions").onclick = () => { showRegions = !showRegions; drawRegionFrames(); };
+  document.getElementById("btn-close").onclick = () => { artView.hidden = true; };
+  artView.addEventListener("click", event => { if (event.target === artView) artView.hidden = true; });
 </script>
 </body>
 </html>

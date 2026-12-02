@@ -480,9 +480,9 @@ się w 512×512, `fixed` ma dozwoloną wartość.
 #### Manual
 
 - [x] 3.3 Zaznaczanie różnych jednostek i budynków brzmi różnie; ulepszone brzmią „mocniej” — 6be85e9
-- [ ] 3.4 Ataki, trafienia, zniszczenie, stawianie, ruch, błąd, tura, era, zwycięstwo mają dźwięk; nic nie jest za głośne
-- [ ] 3.5 Przycisk dźwięków wycisza efekty; ustawienie zostaje po odświeżeniu strony
-- [ ] 3.6 Na telefonie dźwięk działa po pierwszym dotknięciu
+- [x] 3.4 Ataki, trafienia, zniszczenie, stawianie, ruch, błąd, tura, era, zwycięstwo mają dźwięk; nic nie jest za głośne — 6be85e9
+- [x] 3.5 Przycisk dźwięków wycisza efekty; ustawienie zostaje po odświeżeniu strony — 6be85e9
+- [x] 3.6 Na telefonie dźwięk działa po pierwszym dotknięciu — 6be85e9
 
 ### Phase 4: Muzyka
 
@@ -501,11 +501,11 @@ się w 512×512, `fixed` ma dozwoloną wartość.
 
 #### Automated
 
-- [ ] 5.1 Testy przechodzą: `node tests/run-tests.js` (walidacja `ART_MOTION`)
-- [ ] 5.2 Zrzut `?ekran=gra&obraz=piechur` i kilku budynków z flagą: obrazek widoczny, bez przesunięć/ucięć
+- [x] 5.1 Testy przechodzą: `node tests/run-tests.js` (walidacja `ART_MOTION`)
+- [x] 5.2 Zrzut `?ekran=gra&obraz=piechur` i kilku budynków z flagą: obrazek widoczny, bez przesunięć/ucięć
 
 #### Manual
 
-- [ ] 5.3 Kilka obrazków w powiększeniu: postać delikatnie oddycha, flaga/peleryna faluje, nic nie „rwie się”
-- [ ] 5.4 Po zamknięciu powiększenia animacja nie działa w tle
-- [ ] 5.5 Z ustawieniem „ogranicz ruch” obrazek stoi
+- [x] 5.3 Kilka obrazków w powiększeniu: postać delikatnie oddycha, flaga/peleryna faluje, nic nie „rwie się”
+- [x] 5.4 Po zamknięciu powiększenia animacja nie działa w tle
+- [x] 5.5 Z ustawieniem „ogranicz ruch” obrazek stoi

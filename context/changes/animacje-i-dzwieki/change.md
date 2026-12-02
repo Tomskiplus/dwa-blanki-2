@@ -1,7 +1,7 @@
 ---
 change_id: animacje-i-dzwieki
 title: Animacje ataku, ruch ilustracji, dźwięki i muzyka
-status: implementing
+status: implemented
 created: 2026-12-02
 updated: 2026-12-02
 archived_at: null
@@ -22,3 +22,7 @@ niekomercyjnie i zakaz udostępniania pojedynczych plików - a repo jest publicz
 Zmiana w fazie 4 (TATA, 2026-12-02): zamiast muzyki syntezowanej - 5 utworów CC0 RandomMind z OpenGameArt
 (assets/music/, LICENCJE.md), granych strumieniem przez <audio> + Web Audio (przejścia, pętla bez ciszy z końca pliku).
 Test 4.2 sprawdza dane MUSIC_TRACKS (pliki, licencje, pętla) zamiast "melodii w skali".
+
+Zmiana w fazie 5 (TATA, 2026-12-02): oddech całego obrazu, peleryny i pióra usunięte (ruszało się tło).
+Zostały flagi, wiszące chorągwie i ogień (32 ilustracje) z automatyczną maską z kolorów - niebo stoi.
+Próba z GIF-em z generatora (animacja-chlop.html) odłożona - do-zrobienia.md, punkt 9 (Sora).

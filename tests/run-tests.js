@@ -20,6 +20,8 @@ loadGameFile("chat-filter.js");
 loadGameFile("drawings.js");   // tylko po to, żeby sprawdzić, że każda jednostka ma rysunek
 loadGameFile("sound.js");      // dźwięki: same dane i przepisy (bez przeglądarki nic nie gra)
 loadGameFile("animations.js"); // style animacji ataku (bez rysowania - tylko dane)
+loadGameFile("art.js");        // lista namalowanych ilustracji
+loadGameFile("art-motion.js"); // gdzie na ilustracjach wieje wiatr (dane)
 
 // --- Mini-tester ---
 let passed = 0;
@@ -1581,6 +1583,28 @@ function botStepWithInfo(game) {
     themes.every(theme => { const t = MUSIC_TRACKS[theme]; return t.start >= 0 && t.end - t.start > 2 * MUSIC_FADE && t.gain > 0; }));
   check("Muzyka: bez przeglądarki setMusicTheme po cichu nic nie robi", (() => { setMusicTheme("era2"); return true; })());
   check("Dźwięki: bez przeglądarki playSound po cichu nic nie robi", (() => { playSound("cannon"); playSelectSound("unit", "slon"); return true; })());
+}
+
+// =====================================================
+//  RUCH ILUSTRACJI (art-motion.js)
+// =====================================================
+
+{
+  const allArt = ART_FILES.units.concat(ART_FILES.buildings);
+  const unknown = Object.keys(ART_MOTION).filter(key => !allArt.includes(key));
+  check("Ruch ilustracji: każdy wpis dotyczy istniejącej ilustracji" + (unknown.length ? " (" + unknown.join(", ") + ")" : ""), unknown.length === 0);
+  const bad = [];
+  for (const key of Object.keys(ART_MOTION)) {
+    for (const r of ART_MOTION[key]) {
+      const inside = r.x >= 0 && r.y >= 0 && r.w > 0 && r.h > 0 && r.x + r.w <= 512 && r.y + r.h <= 512;
+      const okFixed = ["left", "right", "top", "bottom"].includes(r.fixed);
+      if (!inside || !okFixed || !MOTION_KINDS[r.kind]) bad.push(key);
+    }
+  }
+  check("Ruch ilustracji: prostokąty mieszczą się w 512×512, mają przyczepioną krawędź i znany rodzaj ruchu" +
+    (bad.length ? " (" + [...new Set(bad)].join(", ") + ")" : ""), bad.length === 0);
+  check("Ruch ilustracji: flagi są przynajmniej na 20 obrazkach",
+    Object.values(ART_MOTION).flat().filter(r => r.kind === "flag").length >= 20);
 }
 
 // =====================================================

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animowany chłop – porównanie</title>
+<!--
+  Porównanie: oryginalny GIF / ten sam GIF upłynniony i podrasowany / obecny obrazek z falującą flagą.
+  GIF leży w assets/surowe/ (poza gitem). Otwórz przez Live Preview (nie dwuklikiem).
+  Upłynnienie: między każdymi dwiema klatkami GIF-a płynne przenikanie (60 klatek na sekundę).
+  Podrasowanie: przycięcie do kwadratu, przeskalowanie do 512 px i lekkie wyostrzenie.
+-->
+<style>
+  body { margin: 0; padding: 20px; background: #23263a; color: #fbfaf4; font-family: "Segoe UI", Arial, sans-serif; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  .info { color: #c9cbd8; font-size: 14px; margin: 0 0 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; }
+  figure { margin: 0; width: 300px; }
+  figure img, figure canvas { width: 300px; height: 300px; display: block; border: 3px solid #17171c; border-radius: 12px; background: #000; object-fit: cover; }
+  figcaption { margin-top: 6px; font-size: 14px; }
+  figcaption b { color: #ffd23f; }
+  .controls { margin: 14px 0; }
+  .controls button { font: inherit; padding: 6px 12px; margin-right: 6px; border-radius: 10px; border: 2px solid #17171c; background: #fff; cursor: pointer; }
+  .controls button.on { background: #ffd23f; }
+</style>
+</head>
+<body>
+<h1>Animowany chłop – porównanie</h1>
+<p class="info" id="status">Wczytuję GIF…</p>
+<div class="controls">
+  Tempo upłynnionej wersji:
+  <button data-speed="1" class="on">jak w GIF-ie</button>
+  <button data-speed="1.5">wolniej</button>
+  <button data-speed="2">dużo wolniej</button>
+</div>
+<div class="row">
+  <figure>
+    <img src="../../assets/surowe/Animowany%20chłop.gif" alt="">
+    <figcaption><b>1. Oryginalny GIF</b> – 311×307 px, 16 klatek, ok. 9 na sekundę</figcaption>
+  </figure>
+  <figure>
+    <canvas id="smooth" width="512" height="512"></canvas>
+    <figcaption><b>2. Upłynniony i podrasowany</b> – 512 px, przenikanie klatek (60 na sekundę), wyostrzony</figcaption>
+  </figure>
+  <figure>
+    <canvas id="still" width="512" height="512"></canvas>
+    <figcaption><b>4. Rusza się tylko chłop</b> – tło „zamrożone” (mediana z 16 klatek), chłop z GIF-a, upłynniony</figcaption>
+  </figure>
+  <figure>
+    <canvas id="mask" width="512" height="512"></canvas>
+    <figcaption><b>Maska chłopa</b> (biały = bierzemy z GIF-a, czarny = zamrożone tło)</figcaption>
+  </figure>
+  <figure>
+    <img src="../../assets/units/chlop.webp" alt="">
+    <figcaption><b>3. Obecny obrazek</b> (w grze flaga w tle faluje)</figcaption>
+  </figure>
+</div>
+
+<script>
+  const SIZE = 512;
+  let frames = [];        // przygotowane klatki (kanwy 512×512)
+  let stillFrames = [];   // klatki z zamrożonym tłem (wersja 4)
+  let frameMs = 110;      // ile trwa jedna klatka GIF-a
+  let speed = 1;          // 1 = jak w GIF-ie, 2 = dwa razy wolniej
+  const status = document.getElementById("status");
+
+  // Jedna klatka GIF-a -> kwadrat 512×512, wysoka jakość skalowania + lekkie wyostrzenie
+  function prepareFrame(image) {
+    const w = image.displayWidth || image.width, h = image.displayHeight || image.height;
+    const side = Math.min(w, h);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = SIZE;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(image, (w - side) / 2, (h - side) / 2, side, side, 0, 0, SIZE, SIZE);
+    sharpen(ctx);
+    return canvas;
+  }
+
+  // Wyostrzenie ("unsharp mask"): obraz + 0,6 × (obraz − rozmyty obraz)
+  function sharpen(ctx) {
+    const blurred = document.createElement("canvas");
+    blurred.width = blurred.height = SIZE;
+    const bctx = blurred.getContext("2d", { willReadFrequently: true });
+    bctx.filter = "blur(1.2px)";
+    bctx.drawImage(ctx.canvas, 0, 0);
+    const sharp = ctx.getImageData(0, 0, SIZE, SIZE);
+    const soft = bctx.getImageData(0, 0, SIZE, SIZE).data;
+    const d = sharp.data;
+    for (let i = 0; i < d.length; i += 4) {
+      for (let c = 0; c < 3; c++) d[i + c] = d[i + c] + 0.6 * (d[i + c] - soft[i + c]);
+    }
+    ctx.putImageData(sharp, 0, 0);
+  }
+
+  // Odtwarzanie: klatka "teraz" + przenikanie do następnej (płynnie zamiast skoków)
+  const out = document.getElementById("smooth").getContext("2d");
+  const outStill = document.getElementById("still").getContext("2d");
+  const startedAt = performance.now();
+  // Rysuje klatkę "teraz" i przenika do następnej
+  function drawBlended(ctx, list, t) {
+    const i = Math.floor(t) % list.length;
+    const next = (i + 1) % list.length;
+    const mix = t - Math.floor(t);
+    const eased = mix * mix * (3 - 2 * mix);   // łagodne przejście
+    ctx.globalAlpha = 1;
+    ctx.drawImage(list[i], 0, 0);
+    ctx.globalAlpha = eased;
+    ctx.drawImage(list[next], 0, 0);
+  }
+  function play() {
+    const t = (performance.now() - startedAt) / (frameMs * speed);
+    if (frames.length) drawBlended(out, frames, t);
+    if (stillFrames.length) drawBlended(outStill, stillFrames, t);
+    requestAnimationFrame(play);
+  }
+
+  // ---------- Wersja 4: rusza się tylko chłop ----------
+  const PERSON_X0 = 70, PERSON_X1 = 265;   // pas z chłopem w GIF-ie (flaga jest po lewej - odpada)
+  const MOTION_THRESHOLD = 24;              // od jakiej zmiany jasności uznajemy, że coś się rusza
+
+  // Rozmycie pudełkowe (promień r) - ruch liczymy z kształtów, a nie z kropek kompresji GIF-a
+  function boxBlur(a, W, H, r) {
+    const o = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let sum = 0, n = 0;
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        const yy = y + dy, xx = x + dx;
+        if (yy < 0 || xx < 0 || yy >= H || xx >= W) continue;
+        sum += a[yy * W + xx]; n++;
+      }
+      o[y * W + x] = sum / n;
+    }
+    return o;
+  }
+  // Poszerzenie (grow = true) albo zwężenie maski o r pikseli
+  function morph(m, W, H, r, grow) {
+    const o = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let hit = !grow;
+      for (let dy = -r; dy <= r && hit !== grow; dy++) for (let dx = -r; dx <= r; dx++) {
+        const yy = Math.min(H - 1, Math.max(0, y + dy)), xx = Math.min(W - 1, Math.max(0, x + dx));
+        if (grow ? m[yy * W + xx] : !m[yy * W + xx]) { hit = grow; break; }
+      }
+      o[y * W + x] = hit ? 1 : 0;
+    }
+    return o;
+  }
+  // Maska chłopa: co się wyraźnie rusza, w pasie z chłopem, tylko duże kawałki, bez dziur, miękka krawędź
+  function personMask(images, W, H) {
+    const N = images.length;
+    const blurred = images.map(img => {
+      const g = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) g[i] = (img.data[i * 4] + img.data[i * 4 + 1] + img.data[i * 4 + 2]) / 3;
+      return boxBlur(g, W, H, 2);
+    });
+    let m = new Uint8Array(W * H);
+    for (let p = 0; p < W * H; p++) {
+      const x = p % W;
+      if (x < PERSON_X0 || x >= PERSON_X1) continue;
+      let lo = 1e9, hi = -1e9;
+      for (let f = 0; f < N; f++) { const v = blurred[f][p]; if (v < lo) lo = v; if (v > hi) hi = v; }
+      if (hi - lo > MOTION_THRESHOLD) m[p] = 1;
+    }
+    // tylko duże spójne kawałki (plamki z rusztowania odpadają)
+    const label = new Int32Array(W * H).fill(-1); const keep = new Uint8Array(W * H);
+    for (let s0 = 0; s0 < W * H; s0++) {
+      if (!m[s0] || label[s0] >= 0) continue;
+      const stack = [s0], members = []; label[s0] = s0;
+      while (stack.length) { const p = stack.pop(); members.push(p); const x = p % W;
+        for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) if (q >= 0 && q < W * H && m[q] && label[q] < 0) { label[q] = s0; stack.push(q); } }
+      if (members.length > 400) for (const p of members) keep[p] = 1;
+    }
+    // domknięcie (poszerz i zwęź) + wypełnienie dziur (zalewanie od brzegów)
+    m = morph(morph(keep, W, H, 6, true), W, H, 6, false);
+    const outside = new Uint8Array(W * H); const stack = [];
+    for (let x = 0; x < W; x++) { stack.push(x, (H - 1) * W + x); }
+    for (let y = 0; y < H; y++) { stack.push(y * W, y * W + W - 1); }
+    while (stack.length) { const p = stack.pop(); if (outside[p] || m[p]) continue; outside[p] = 1; const x = p % W;
+      if (x > 0) stack.push(p - 1); if (x < W - 1) stack.push(p + 1); if (p >= W) stack.push(p - W); if (p < W * (H - 1)) stack.push(p + W); }
+    for (let p = 0; p < W * H; p++) m[p] = outside[p] ? 0 : 1;
+    // miękka krawędź
+    const soft = boxBlur(Float32Array.from(morph(m, W, H, 2, true)), W, H, 3);
+    return soft;
+  }
+  // Tło: mediana z wszystkich klatek (dla każdego piksela środkowa wartość) - nic się nie rusza
+  function medianImage(images, W, H) {
+    const N = images.length, out = new ImageData(W, H), vals = new Array(N);
+    for (let p = 0; p < W * H; p++) {
+      for (let c = 0; c < 3; c++) {
+        for (let f = 0; f < N; f++) vals[f] = images[f].data[p * 4 + c];
+        vals.sort((a, b) => a - b);
+        out.data[p * 4 + c] = (vals[(N - 1) >> 1] + vals[N >> 1]) / 2;
+      }
+      out.data[p * 4 + 3] = 255;
+    }
+    return out;
+  }
+  function buildStillFrames(images) {
+    const W = images[0].width, H = images[0].height;
+    const mask = personMask(images, W, H);
+    const background = medianImage(images, W, H);
+    // podgląd maski
+    const mv = new ImageData(W, H);
+    for (let p = 0; p < W * H; p++) { const v = mask[p] * 255; mv.data[p * 4] = mv.data[p * 4 + 1] = mv.data[p * 4 + 2] = v; mv.data[p * 4 + 3] = 255; }
+    const tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H;
+    tmp.getContext("2d").putImageData(mv, 0, 0);
+    document.getElementById("mask").getContext("2d").drawImage(tmp, (W - Math.min(W, H)) / 2, (H - Math.min(W, H)) / 2, Math.min(W, H), Math.min(W, H), 0, 0, SIZE, SIZE);
+    // klatki: chłop z GIF-a, reszta z mediany
+    return images.map(img => {
+      const mixed = new ImageData(W, H);
+      for (let p = 0; p < W * H; p++) {
+        const a = mask[p];
+        for (let c = 0; c < 3; c++) mixed.data[p * 4 + c] = background.data[p * 4 + c] * (1 - a) + img.data[p * 4 + c] * a;
+        mixed.data[p * 4 + 3] = 255;
+      }
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      c.getContext("2d").putImageData(mixed, 0, 0);
+      return prepareFrame(c);
+    });
+  }
+
+  async function load() {
+    if (!("ImageDecoder" in window)) {
+      status.textContent = "Ta przeglądarka nie umie rozłożyć GIF-a na klatki (potrzebny Chrome albo Edge).";
+      return;
+    }
+    const data = await (await fetch("../../assets/surowe/" + encodeURIComponent("Animowany chłop.gif"))).arrayBuffer();
+    const decoder = new ImageDecoder({ data: data, type: "image/gif" });
+    await decoder.tracks.ready;
+    await decoder.completed;
+    const count = decoder.tracks.selectedTrack.frameCount;
+    const raw = [];   // surowe piksele klatek (do wersji 4)
+    for (let i = 0; i < count; i++) {
+      const result = await decoder.decode({ frameIndex: i });
+      if (i === 0) frameMs = result.image.duration / 1000 || 110;
+      frames.push(prepareFrame(result.image));
+      const c = document.createElement("canvas");
+      c.width = result.image.displayWidth; c.height = result.image.displayHeight;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.drawImage(result.image, 0, 0);
+      raw.push(x.getImageData(0, 0, c.width, c.height));
+      result.image.close();
+    }
+    status.textContent = "Liczę wersję 4 (maska chłopa i zamrożone tło)…";
+    await new Promise(r => setTimeout(r, 30));
+    stillFrames = buildStillFrames(raw);
+    status.textContent = "Gotowe: " + count + " klatek po " + frameMs + " ms. Porównaj wersje 1, 2 i 4.";
+  }
+
+  document.querySelector(".controls").addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    speed = Number(button.dataset.speed);
+    document.querySelectorAll(".controls button").forEach(b => b.classList.toggle("on", b === button));
+  });
+
+  load().catch(error => { status.textContent = "Błąd: " + error.message + " (otwórz przez Live Preview)"; });
+  play();
+</script>
+</body>
+</html>

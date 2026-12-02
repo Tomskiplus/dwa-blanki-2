@@ -76,6 +76,20 @@ Zgłoszone przy testach animacji ataku – do zrobienia po zmianie `animacje-i-d
 4. (Pomysł Claude, czeka na decyzję) Ostatni cios, który kończy grę, od razu przełącza na ekran
    zwycięstwa – animacji tego ciosu nie widać. Można opóźnić ekran zwycięstwa o ok. 1 s.
 
+## 9. Animowane ilustracje z Sory (od TATY, 2026-12-02 – na później)
+Ruszająca się postać w powiększeniu obrazka (np. chłop odwraca głowę i się uśmiecha).
+W kodzie da się tylko falowanie flag (zrobione w `art-motion.js`) – ruch postaci trzeba wygenerować.
+- **Generuje TATA w Sorze** (ChatGPT Pro), z obecnej ilustracji jako punktu startowego.
+- Wskazówki do promptu (z próby z GIF-em chłopa):
+  - „static locked-off camera, the background stays completely still, only the character moves”
+    – w próbnym GIF-ie generator przerysowywał tło w każdej klatce (trawa, kamienie „gotowały się”),
+  - krótka pętla (2–4 s), ten sam początek i koniec, delikatny ruch (oddech, obrót głowy, uśmiech),
+  - najlepiej w rozdzielczości 512 px lub większej (próbny GIF miał tylko 311 px – w powiększeniu był miękki).
+- Narzędzie już jest: `context/design/animacja-chlop.html` rozkłada GIF na klatki, liczy maskę postaci
+  (to, co się rusza), zamraża tło (mediana z klatek), skaluje do 512 px, wyostrza i płynnie przenika klatki.
+  Do zrobienia: zapis gotowych klatek do jednego pliku i odtwarzanie w powiększeniu w grze.
+- Plik próbny: `assets/surowe/Animowany chłop.gif` (poza gitem).
+
 ## Później (po MVP)
 - ✅ Gra z botem (1 vs bot) – zrobiona 2026-11-14 (`bot.js`, ekran SINGLEPLAYER → 1 VS BOT,
   tryby ofensywny i defensywny). Pomysły na później:
