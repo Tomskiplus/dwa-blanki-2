@@ -501,11 +501,11 @@ się w 512×512, `fixed` ma dozwoloną wartość.
 
 #### Automated
 
-- [x] 5.1 Testy przechodzą: `node tests/run-tests.js` (walidacja `ART_MOTION`)
-- [x] 5.2 Zrzut `?ekran=gra&obraz=piechur` i kilku budynków z flagą: obrazek widoczny, bez przesunięć/ucięć
+- [x] 5.1 Testy przechodzą: `node tests/run-tests.js` (walidacja `ART_MOTION`) — 0f0dca1
+- [x] 5.2 Zrzut `?ekran=gra&obraz=piechur` i kilku budynków z flagą: obrazek widoczny, bez przesunięć/ucięć — 0f0dca1
 
 #### Manual
 
-- [x] 5.3 Kilka obrazków w powiększeniu: postać delikatnie oddycha, flaga/peleryna faluje, nic nie „rwie się”
-- [x] 5.4 Po zamknięciu powiększenia animacja nie działa w tle
-- [x] 5.5 Z ustawieniem „ogranicz ruch” obrazek stoi
+- [x] 5.3 Kilka obrazków w powiększeniu: postać delikatnie oddycha, flaga/peleryna faluje, nic nie „rwie się” — 0f0dca1
+- [x] 5.4 Po zamknięciu powiększenia animacja nie działa w tle — 0f0dca1
+- [x] 5.5 Z ustawieniem „ogranicz ruch” obrazek stoi — 0f0dca1
