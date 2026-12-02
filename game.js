@@ -1311,12 +1311,29 @@ function drawUnitSelection() {
 
 // Rysuje "ducha": półprzezroczysty kształt pod myszką.
 // Zielony = można tu postawić, czerwony = nie można.
+// --- Miganie ducha: "to jeszcze nie stoi, to tylko podgląd" ---
+const GHOST_PULSE_MS = 1000;      // jedno mrugnięcie (od jasnego do jasnego) trwa 1 sekundę
+const GHOST_ALPHA_MIN = 0.25;     // najbardziej przezroczysty
+const GHOST_ALPHA_MAX = 0.8;      // najmniej przezroczysty
+const GHOST_STILL_ALPHA = 0.55;   // gdy nie można postawić (czerwony) albo ktoś wyłączył animacje
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// Przezroczystość ducha w tej chwili: płynnie w górę i w dół (fala sinusa), jak oddech
+function ghostPulseAlpha() {
+  if (reduceMotion.matches) return GHOST_STILL_ALPHA;   // "ogranicz ruch" w systemie - bez migania
+  const wave = (Math.sin(Date.now() / GHOST_PULSE_MS * Math.PI * 2) + 1) / 2;   // od 0 do 1
+  return GHOST_ALPHA_MIN + (GHOST_ALPHA_MAX - GHOST_ALPHA_MIN) * wave;
+}
+
 function drawGhost() {
   const cells = getGhostCells(mouseToCell(mouse));
   if (!cells) return;
 
-  const color = checkGhost(cells).ok ? "#2ecc71" : "#e74c3c";
-  ctx.globalAlpha = 0.55;
+  // Da się tu postawić? Zielony i miga. Nie da się? Czerwony i stoi w miejscu.
+  const canPlace = checkGhost(cells).ok;
+  const color = canPlace ? "#2ecc71" : "#e74c3c";
+  const alpha = canPlace ? ghostPulseAlpha() : GHOST_STILL_ALPHA;
+  ctx.globalAlpha = alpha;
   ctx.fillStyle = color;
   for (const c of cells) {
     // Kratki poza planszą pomijamy (ale duch i tak będzie czerwony)
@@ -1327,15 +1344,16 @@ function drawGhost() {
   ctx.globalAlpha = 1;
   drawShapeOutline(cells.filter(c => isInsideBoard(game, c.x, c.y)), 2, color);
 
+  // Rysunek na duchu miga razem z nim (trochę wyraźniejszy niż samo tło, żeby było widać, CO stawiamy)
+  ctx.globalAlpha = Math.min(1, alpha + 0.2);
   // Jednostka: na duchu widać też jej rysunek (w aktualnym obrocie)
   if (action.kind === "unit") drawUnitPicture(action.key, cells, action.rotation);
-  // Budowla z rysunkiem (mur, brama, wieża...): półprzezroczysty rysunek na duchu
+  // Budowla z rysunkiem (mur, brama, wieża...): rysunek w kolorze gracza
   if (action.kind === "building" && BUILDING_DRAWINGS[action.key]) {
-    ctx.globalAlpha = 0.6;
     drawPicture(BUILDING_TYPES[action.key].shape, BUILDING_DRAWINGS[action.key], cells, action.rotation,
       game.players[game.current].color);
-    ctx.globalAlpha = 1;
   }
+  ctx.globalAlpha = 1;
 }
 
 // =====================================================
