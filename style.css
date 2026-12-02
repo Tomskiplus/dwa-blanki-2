@@ -326,7 +326,7 @@ body {
 }
 .btn-back { display: flex; align-items: center; gap: 6px; padding: 0.5em 0.9em 0.5em 0.6em; font-size: 0.95rem; }
 
-/* Link "Autorzy" na dole ekranu tytułowego - mały, ale wyraźny */
+/* Link "O autorach" na dole ekranu tytułowego - mały, ale wyraźny */
 .credits-link {
   position: relative;
   z-index: 1;
@@ -341,6 +341,16 @@ body {
   cursor: pointer;
 }
 .credits-link:hover { color: var(--ink); }
+
+/* AUTORZY: zdanie o AI na górze - w ramce, żeby nikt go nie przeoczył */
+.credits-ai {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font: 400 1rem/1.45 var(--font-ui);
+}
 
 /* AUTORZY: lista "kto co zrobił" */
 .credits { margin: 0; display: grid; gap: 4px; font: 400 1rem/1.45 var(--font-ui); }
