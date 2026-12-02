@@ -474,12 +474,12 @@ się w 512×512, `fixed` ma dozwoloną wartość.
 
 #### Automated
 
-- [x] 3.1 Testy przechodzą: `node tests/run-tests.js` (pokrycie `SELECT_SOUNDS` i dźwięków stylów)
-- [x] 3.2 Zrzuty `bash tests/zrzuty.sh`: przyciski wyciszania widoczne na tytule i w pasku gry (komputer i telefon), nic nie wychodzi poza pasek
+- [x] 3.1 Testy przechodzą: `node tests/run-tests.js` (pokrycie `SELECT_SOUNDS` i dźwięków stylów) — 6be85e9
+- [x] 3.2 Zrzuty `bash tests/zrzuty.sh`: przyciski wyciszania widoczne na tytule i w pasku gry (komputer i telefon), nic nie wychodzi poza pasek — 6be85e9
 
 #### Manual
 
-- [x] 3.3 Zaznaczanie różnych jednostek i budynków brzmi różnie; ulepszone brzmią „mocniej”
+- [x] 3.3 Zaznaczanie różnych jednostek i budynków brzmi różnie; ulepszone brzmią „mocniej” — 6be85e9
 - [ ] 3.4 Ataki, trafienia, zniszczenie, stawianie, ruch, błąd, tura, era, zwycięstwo mają dźwięk; nic nie jest za głośne
 - [ ] 3.5 Przycisk dźwięków wycisza efekty; ustawienie zostaje po odświeżeniu strony
 - [ ] 3.6 Na telefonie dźwięk działa po pierwszym dotknięciu
