@@ -966,7 +966,46 @@ kbd {
   padding: 22px;
   animation: popIn 0.28s cubic-bezier(0.2, 1.4, 0.5, 1);
 }
-.art-modal { width: min(380px, 100%); gap: 10px; }
+/* Okienko obrazka = kolumna: obrazek, nazwa, opis, przycisk.
+   Okienko nie jest wyższe niż ekran. Gdy brakuje miejsca, przewija się TYLKO opis -
+   obrazek, nazwa i "Zamknij" zostają zawsze widoczne. */
+.art-modal {
+  width: min(400px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* Tło okienka jako flex: wtedy "max-height: 100%" okienka liczy się od wysokości ekranu
+   (w siatce grid ta wysokość jest nieznana i okienko wychodziło poza mały telefon) */
+#artview:not([hidden]) { display: flex; align-items: center; justify-content: center; }
+.art-modal > * { flex-shrink: 0; }   /* nic się nie ściska... */
+.art-modal .art-big { width: min(100%, 48vh); align-self: center; }
+.art-desc {
+  flex-shrink: 1;                     /* ...oprócz opisu - on oddaje miejsce i się przewija */
+  min-height: 3em;
+  overflow-y: auto;
+  margin: 0;
+  font: 400 0.95rem/1.45 var(--font-ui);
+  text-align: left;
+  color: var(--ink);
+}
+.art-desc[hidden] { display: none; }
+/* Pod opisem jest jeszcze tekst? Dół blednie - znak "przewiń" (klasę "more" daje ui-panel.js) */
+.art-desc.more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
+}
+/* Niski ekran (np. mały telefon): mniejszy obrazek, żeby opis zwykle mieścił się bez przewijania */
+@media (max-height: 760px) {
+  .art-modal { padding: 16px; gap: 8px; }
+  .art-modal .art-big { width: min(100%, 36vh); }
+  .art-modal h2 { font-size: 1.3rem; }
+}
+/* Bardzo niski ekran (najmniejsze telefony): obrazek jeszcze mniejszy - opis ważniejszy */
+@media (max-height: 600px) {
+  .art-modal .art-big { width: min(100%, 30vh); }
+}
 .art-modal h2 { margin: 4px 0 0; font: 400 1.5rem var(--font-display); }
 .art-big { position: relative; width: 100%; aspect-ratio: 1; border: 3px solid var(--line); border-radius: 16px; overflow: hidden; background: #efe2c4; }
 .art-spec { margin: 0; font: 500 0.85rem/1.4 var(--font-ui); color: var(--ink-soft); }

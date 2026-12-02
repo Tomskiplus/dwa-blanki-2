@@ -68,6 +68,10 @@ Bungee, Rubik i Caveat – licencja SIL Open Font License 1.1 (pliki i licencje 
 ## Ilustracje
 
 Ilustracje jednostek i budynków (`assets/units/`, `assets/buildings/`) są **wygenerowane w ChatGPT (OpenAI)**.
-W grze mówi o tym napis na ekranie tytułowym i ekran **Autorzy** (regulamin OpenAI: nie udajemy, że obrazki narysował człowiek).
+W grze mówi o tym ekran **O autorach** (zdanie na samej górze) (regulamin OpenAI: nie udajemy, że obrazki narysował człowiek).
 Styl: renesansowy obraz olejny. Nowe obrazki: wrzuć surowe pliki do `assets/surowe/`
 (nazwa = klucz z `data.js`) i uruchom `bash tools/convert-art.sh`.
+
+Pod powiększonym obrazkiem jest **opis** – trochę historii i rola w grze (`descriptions.js`).
+Nowa jednostka albo budynek w `data.js` = nowy opis w `descriptions.js` (test tego pilnuje).
+W opisach nie ma cyfr – liczby (życie, atak) zmieniają się przy poprawkach gry.

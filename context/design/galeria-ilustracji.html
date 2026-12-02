@@ -67,6 +67,7 @@
 <!-- Te same pliki z danymi, których używa gra -->
 <script src="../../data.js"></script>
 <script src="../../art.js"></script>
+<script src="../../descriptions.js"></script>
 <script src="../../art-anim.js"></script>
 <script src="../../art-motion.js"></script>
 <script>
@@ -145,6 +146,7 @@
   <div style="background:#fbfaf4;color:#17171c;padding:14px;border-radius:14px;text-align:center">
     <div id="artview-art" style="position:relative;width:min(512px,86vw);aspect-ratio:1"></div>
     <p id="artview-name" style="font-weight:bold;margin:8px 0"></p>
+    <p id="artview-desc" style="max-width:min(512px,86vw);margin:0 auto 10px;text-align:left;line-height:1.45"></p>
     <button id="btn-regions">Pokaż / ukryj ramki wiatru</button>
     <button id="btn-close">Zamknij</button>
   </div>
@@ -178,6 +180,9 @@
     const regions = ART_MOTION[currentKey] || [];
     document.getElementById("artview-name").textContent = currentKey + " – " +
       (regions.length ? regions.map(r => r.kind).join(", ") : "bez ruchu");
+    // Opis z descriptions.js (ten sam co w grze)
+    document.getElementById("artview-desc").textContent =
+      UNIT_DESCRIPTIONS[currentKey] || BUILDING_DESCRIPTIONS[currentKey] || "(brak opisu)";
     artView.hidden = false;
     startArtMotion(box.querySelector("img"), currentKey);
     drawRegionFrames();

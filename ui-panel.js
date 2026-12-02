@@ -535,17 +535,36 @@ function openArt(kind, key, color) {
   box.style.setProperty("--c", color);
   box.innerHTML = pictureTag(kind, key, color, ART_SIZE, "art");
   fillPictures(box);
-  // Namalowana ilustracja "ożywa": oddech + flagi i peleryny na wietrze (art-motion.js)
-  if (hasPaintedArt(kind, key)) startArtMotion(box.querySelector("img.art-painted"), key);
   setText(document.getElementById("artview-name"), typeByKind(kind, key).name);
+  // Opis pod nazwą: trochę historii + rola w grze (descriptions.js); brak opisu = pusty akapit znika
+  const descriptions = kind === "unit" ? UNIT_DESCRIPTIONS : BUILDING_DESCRIPTIONS;
+  const desc = document.getElementById("artview-desc");
+  setText(desc, descriptions[key] || "");
+  desc.hidden = !descriptions[key];
+  desc.scrollTop = 0;   // każdy opis czytamy od początku
   playSelectSound(kind, key);   // ten sam okrzyk co przy zaznaczeniu (sound.js)
-  // Podpis tylko pod rysunkiem z planszy. (Że ilustracje zrobiło AI, mówi ekran Autorzy
-  // i napis na ekranie tytułowym - regulamin OpenAI.)
+  // Podpis tylko pod rysunkiem z planszy. (Że ilustracje zrobiło AI, mówi ekran O autorach - regulamin OpenAI.)
   const spec = document.getElementById("artview-spec");
   spec.hidden = hasPaintedArt(kind, key);
   setText(spec, "Na razie rysunek z planszy. Namalowany obraz dojdzie później.");
   artView.hidden = false;
+  updateDescFade();   // dopiero teraz okienko jest widoczne i da się zmierzyć opis
+  // Namalowana ilustracja "ożywa": flagi i chorągwie na wietrze, gotowe animacje (art-motion.js).
+  // Dopiero PO pokazaniu okienka! Ruch kończy się sam, gdy okienko jest schowane - a gdy obrazek
+  // był już wczytany (np. ratusz widać wcześniej w panelu), ruch startował od razu i widział
+  // jeszcze schowane okienko, więc od razu się kończył.
+  if (hasPaintedArt(kind, key)) startArtMotion(box.querySelector("img.art-painted"), key);
 }
+
+// Czy pod opisem jest jeszcze tekst do przewinięcia? Wtedy dół opisu blednie (klasa "more" w style.css).
+// Na telefonie pasek przewijania jest niewidoczny, więc bez tego łatwo nie zauważyć dalszego ciągu.
+function updateDescFade() {
+  const desc = document.getElementById("artview-desc");
+  const hiddenBelow = desc.scrollHeight - desc.clientHeight - desc.scrollTop;
+  desc.classList.toggle("more", hiddenBelow > 2);
+}
+document.getElementById("artview-desc").addEventListener("scroll", updateDescFade);
+window.addEventListener("resize", updateDescFade);
 
 // =====================================================
 //  KLIKNIĘCIA - jeden "słuchacz" na cały ekran gry (jak w ui-menu.js).

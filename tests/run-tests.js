@@ -23,6 +23,7 @@ loadGameFile("animations.js"); // style animacji ataku (bez rysowania - tylko da
 loadGameFile("art.js");        // lista namalowanych ilustracji
 loadGameFile("art-motion.js"); // gdzie na ilustracjach wieje wiatr (dane)
 loadGameFile("art-anim.js");   // gotowe animacje ilustracji (robi je tools/convert-anim.js)
+loadGameFile("descriptions.js"); // opisy jednostek i budynków pod powiększonym obrazkiem
 
 // --- Mini-tester ---
 let passed = 0;
@@ -1616,6 +1617,34 @@ function botStepWithInfo(game) {
   check("Animacje ilustracji: pliki są, fragmenty w obrazku" + (animProblems.length ? " (" + animProblems.join("; ") + ")" : ""), animProblems.length === 0);
   check("Ruch ilustracji: flagi są przynajmniej na 20 obrazkach",
     Object.values(ART_MOTION).flat().filter(r => r.kind === "flag").length >= 20);
+}
+
+// =====================================================
+//  OPISY JEDNOSTEK I BUDYNKÓW (descriptions.js)
+// =====================================================
+
+{
+  // Każda jednostka i każdy budynek ma opis
+  const noUnit = Object.keys(UNIT_TYPES).filter(key => !UNIT_DESCRIPTIONS[key]);
+  const noBuilding = Object.keys(BUILDING_TYPES).filter(key => !BUILDING_DESCRIPTIONS[key]);
+  check("Opisy: każda jednostka ma opis" + (noUnit.length ? " (brak: " + noUnit.join(", ") + ")" : ""), noUnit.length === 0);
+  check("Opisy: każdy budynek ma opis" + (noBuilding.length ? " (brak: " + noBuilding.join(", ") + ")" : ""), noBuilding.length === 0);
+
+  // Nie ma opisów "sierot" (np. po zmianie nazwy jednostki w data.js)
+  const orphans = Object.keys(UNIT_DESCRIPTIONS).filter(key => !UNIT_TYPES[key])
+    .concat(Object.keys(BUILDING_DESCRIPTIONS).filter(key => !BUILDING_TYPES[key]));
+  check("Opisy: każdy opis pasuje do jednostki/budynku" + (orphans.length ? " (" + orphans.join(", ") + ")" : ""), orphans.length === 0);
+
+  // Bez cyfr (liczby się zmieniają) i nie za długie (ma się zmieścić na telefonie)
+  const all = Object.entries(UNIT_DESCRIPTIONS).concat(Object.entries(BUILDING_DESCRIPTIONS));
+  const withDigits = all.filter(([, text]) => /[0-9]/.test(text)).map(([key]) => key);
+  check("Opisy: bez cyfr" + (withDigits.length ? " (" + withDigits.join(", ") + ")" : ""), withDigits.length === 0);
+  const tooLong = all.filter(([, text]) => text.length > 330).map(([key, text]) => key + " " + text.length);
+  check("Opisy: najwyżej 330 znaków" + (tooLong.length ? " (" + tooLong.join(", ") + ")" : ""), tooLong.length === 0);
+
+  // Opis nie zdradza tajnych kodów
+  const leaks = all.filter(([, text]) => Object.keys(CHEAT_CODES).concat(ERA_CODE).some(code => text.includes(code))).map(([key]) => key);
+  check("Opisy: nie zdradzają tajnych kodów" + (leaks.length ? " (" + leaks.join(", ") + ")" : ""), leaks.length === 0);
 }
 
 // =====================================================
