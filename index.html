@@ -241,9 +241,10 @@
       <!-- Pasek u góry: MENU, tura, kto gra, gracze, punkty, era -->
       <div class="hud">
         <button class="btn btn-sm" id="hud-menu" data-act="menu">Menu</button>
-        <div class="turn-badge"><small>TURA</small><b id="hud-turn">1</b></div>
-        <span class="clock" id="hud-clock" hidden></span>
-        <div class="player-chip" id="hud-player">
+        <!-- Teksty w "title" (dymki) ustawia renderHud w ui-panel.js - tu są tylko na start -->
+        <div class="turn-badge" id="hud-turn-badge" title="Tura 1"><small>TURA</small><b id="hud-turn">1</b></div>
+        <span class="clock" id="hud-clock" title="Czas na turę – gdy minie, tura skończy się sama" hidden></span>
+        <div class="player-chip" id="hud-player" title="Teraz gra">
           <span class="avatar" id="hud-number">1</span>
           <span class="player-text"><b id="hud-name">Czerwony</b><small id="hud-who">twoja tura</small></span>
         </div>
@@ -255,15 +256,18 @@
         <!-- Muzyka i dźwięki: włącz / wyłącz (sound.js). Na telefonie są w narzędziach planszy (mniej miejsca) -->
         <button class="btn btn-icon btn-xs no-phone" data-sound="music"></button>
         <button class="btn btn-icon btn-xs no-phone" data-sound="effects"></button>
-        <div class="chip" title="Punkty budowy">
+        <div class="chip" id="hud-points-chip" title="Punkty budowy">
           <b id="hud-points">8</b><span class="txt-long">pkt</span>
-          <span class="bonus" id="hud-bonus" title="Bonus tylko na koszary" hidden>+1</span>
+          <span class="bonus" id="hud-bonus" title="+1 punkt tylko na koszary" hidden>+1</span>
         </div>
         <div class="era" id="hud-era">
           <span class="txt-long" id="hud-era-name">Era mroku</span>
           <span class="pips" id="hud-pips"></span>
         </div>
       </div>
+      <!-- Dymek po stuknięciu (albo kliknięciu) w pasek u góry: ten sam tekst co "title" po najechaniu
+           myszką. Na telefonie "title" nie działa, więc tylko tak da się go przeczytać (ui-panel.js) -->
+      <p class="hud-tip" id="hud-tip" role="tooltip" hidden></p>
 
       <!-- Plansza - jedyna rzecz, którą dalej rysuje canvas -->
       <div class="board-wrap">

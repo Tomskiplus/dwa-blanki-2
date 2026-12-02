@@ -16,6 +16,9 @@ const ART_SIZE = 320;        // powiększony obrazek (px)
 const hud = {
   menu: document.getElementById("hud-menu"),
   turn: document.getElementById("hud-turn"),
+  turnBadge: document.getElementById("hud-turn-badge"),
+  pointsChip: document.getElementById("hud-points-chip"),
+  tip: document.getElementById("hud-tip"),
   clock: document.getElementById("hud-clock"),
   player: document.getElementById("hud-player"),
   number: document.getElementById("hud-number"),
@@ -53,6 +56,11 @@ function setHtml(element, html) {
 
 function setText(element, text) {
   if (element.textContent !== text) element.textContent = text;
+}
+
+// To samo dla podpowiedzi (atrybut "title" = dymek po najechaniu myszką albo po stuknięciu)
+function setTitle(element, text) {
+  if (element.title !== text) element.title = text;
 }
 
 // Zamienia znaki specjalne HTML (<, >, &, ") na bezpieczne - tekst zawsze pokaże się jako tekst
@@ -216,9 +224,51 @@ function whoseTurnText() {
   return "gracz " + (game.current + 1);
 }
 
+// Podpowiedź kwadracika gracza, np. "Czerwony – gra teraz" albo "Zielony – odpadł"
+function playerTipText(player, index) {
+  if (!player.alive) return player.colorName + " – odpadł";
+  if (index === game.current) return player.colorName + " – gra teraz";
+  return player.colorName;
+}
+
+// --- Dymek po stuknięciu w pasek u góry ---
+// Na telefonie nie ma myszki, więc "title" (dymek po najechaniu) nigdy się nie pokaże.
+// Dlatego stuknięcie (albo kliknięcie) w element paska pokazuje jego tekst w naszym dymku.
+const HUD_TIP_MS = 3000;   // po ilu milisekundach dymek sam znika
+const HUD_TIP_EDGE = 8;    // odstęp dymku od brzegu ekranu gry (px)
+let hudTipTimer = null;
+
+// Pokazuje dymek z tekstem "title" elementu pod tym elementem
+function showHudTip(element) {
+  const tip = hud.tip;
+  tip.textContent = element.title;
+  tip.hidden = false;
+  // Najpierw pokazujemy, potem mierzymy - schowanego elementu nie da się zmierzyć.
+  // Liczymy względem "rodzica" dymku (ekran gry), bo dymek ma position: absolute.
+  const box = tip.offsetParent.getBoundingClientRect();
+  const target = element.getBoundingClientRect();
+  const width = tip.offsetWidth;
+  const center = target.left + target.width / 2 - box.left;   // środek elementu w ekranie gry
+  // Dymek na środku pod elementem, ale nie dalej niż do brzegu ekranu gry
+  const left = Math.max(HUD_TIP_EDGE, Math.min(center - width / 2, box.width - width - HUD_TIP_EDGE));
+  tip.style.left = left + "px";
+  tip.style.top = (target.bottom - box.top + 8) + "px";
+  tip.style.setProperty("--arrow-x", (center - left) + "px");   // strzałka dymku celuje w element
+
+  // Stary licznik kasujemy - ponowne stuknięcie liczy 3 sekundy od nowa
+  clearTimeout(hudTipTimer);
+  hudTipTimer = setTimeout(hideHudTip, HUD_TIP_MS);
+}
+
+function hideHudTip() {
+  clearTimeout(hudTipTimer);
+  hud.tip.hidden = true;
+}
+
 function renderHud() {
   const player = game.players[game.current];
   setText(hud.turn, String(game.turn));
+  setTitle(hud.turnBadge, "Tura " + game.turn);
 
   // Zegar tury (tylko przez internet) - czerwony, gdy zostało mniej niż 30 sekund
   hud.clock.hidden = !online;
@@ -234,20 +284,24 @@ function renderHud() {
   setText(hud.number, String(game.current + 1));
   setText(hud.name, player.colorName);
   setText(hud.who, whoseTurnText());
+  setTitle(hud.player, "Teraz gra: " + player.colorName + " (" + whoseTurnText() + ")");
 
   // Kwadraciki wszystkich graczy: obecny ma ramkę, przegrany jest przekreślony
   setHtml(hud.players, game.players.map((p, index) =>
     '<i class="' + (index === game.current ? "current" : "") + (p.alive ? "" : " out") + '" ' +
-    'style="--c:' + p.color + '" title="' + escapeHtml(p.colorName) + '"></i>').join(""));
+    'style="--c:' + p.color + '" title="' + escapeHtml(playerTipText(p, index)) + '"></i>').join(""));
 
   // Punkty budowy (+ bonus, który można wydać tylko na koszary)
   setText(hud.points, String(game.buildPoints));
+  setTitle(hud.pointsChip, "Punkty budowy: " + game.buildPoints +
+    " – na budynki, jednostki i ruch dalej niż darmowe kroki");
   hud.bonus.hidden = game.barracksBonus <= 0;
   setText(hud.bonus, "+" + game.barracksBonus);
+  setTitle(hud.bonus, "+" + game.barracksBonus + " punkt tylko na koszary");
 
   // Era: nazwa i romby (zapalone = tyle er za tobą)
   setText(hud.eraName, eraTitle(player.era));
-  hud.era.title = eraTitle(player.era) + " (" + player.era + " z " + MAX_ERA + ")";
+  setTitle(hud.era, eraTitle(player.era) + " (" + player.era + " z " + MAX_ERA + ")");
   let pips = "";
   for (let era = 1; era <= MAX_ERA; era++) pips += '<i class="' + (era <= player.era ? "on" : "") + '"></i>';
   setHtml(hud.pips, pips);
@@ -591,6 +645,14 @@ gameScreen.addEventListener("click", function (event) {
     artView.hidden = true;
     return;
   }
+  // Stuknięcie w element paska z podpowiedzią (punkty, era, tura...) - dymek z jej tekstem.
+  // Przyciski (MENU, czat, dźwięki) nie: stuknięcie w nie robi swoją akcję.
+  const tipSource = event.target.closest(".hud [title]");
+  if (tipSource && !tipSource.closest("button")) {
+    showHudTip(tipSource);
+    return;
+  }
+  hideHudTip();   // stuknięcie gdzie indziej chowa dymek
 
   const button = event.target.closest("[data-act]");
   if (!button || button.disabled) return;

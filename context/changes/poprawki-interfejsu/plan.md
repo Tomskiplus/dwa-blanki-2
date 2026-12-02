@@ -434,27 +434,27 @@ Brak – stan gry w bazie się nie zmienia (licznik liczy się z pól, które ju
 
 #### Automated
 
-- [x] 1.1 Testy przechodzą: `node tests/run-tests.js`
-- [x] 1.2 Nowe testy `getMoveCounter` są na liście ✅
+- [x] 1.1 Testy przechodzą: `node tests/run-tests.js` — 1857a41
+- [x] 1.2 Nowe testy `getMoveCounter` są na liście ✅ — 1857a41
 
 #### Manual
 
-- [x] 1.3 W grze karta jednostki pokazuje 5/5 (+8); po ruchu o 2 → 3/5 (+8); po budynku za 4 → 3/5 (+4)
-- [x] 1.4 Na telefonie cztery statystyki mieszczą się w rzędzie
+- [x] 1.3 W grze karta jednostki pokazuje 5/5 (+8); po ruchu o 2 → 3/5 (+8); po budynku za 4 → 3/5 (+4) — 1857a41
+- [x] 1.4 Na telefonie cztery statystyki mieszczą się w rzędzie — 1857a41
 
 ### Phase 2: Dymki w pasku u góry (stuknięcie / kliknięcie)
 
 #### Automated
 
-- [ ] 2.1 Testy przechodzą: `node tests/run-tests.js`
+- [x] 2.1 Testy przechodzą: `node tests/run-tests.js`
 
 #### Manual
 
-- [ ] 2.2 Na telefonie stuknięcie w punkty, romby ery, turę i kółko gracza pokazuje dymek; znika po ~3 s
-- [ ] 2.3 Stuknięcie w bonus +1 pokazuje tekst bonusu
-- [ ] 2.4 Dymek przy prawej krawędzi nie wychodzi poza ekran
-- [ ] 2.5 Na komputerze najechanie pokazuje `title`, kliknięcie pokazuje dymek
-- [ ] 2.6 Przyciski paska działają jak wcześniej, bez dymku
+- [x] 2.2 Na telefonie stuknięcie w punkty, romby ery, turę i kółko gracza pokazuje dymek; znika po ~3 s
+- [x] 2.3 Stuknięcie w bonus +1 pokazuje tekst bonusu
+- [x] 2.4 Dymek przy prawej krawędzi nie wychodzi poza ekran
+- [x] 2.5 Na komputerze najechanie pokazuje `title`, kliknięcie pokazuje dymek
+- [x] 2.6 Przyciski paska działają jak wcześniej, bez dymku
 
 ### Phase 3: Jednostka pod myszką się unosi
 
