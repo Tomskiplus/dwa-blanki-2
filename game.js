@@ -1259,6 +1259,10 @@ function drawBotHighlight() {
   if (obj) drawShapeOutline(obj.cells, 5, BOT_HIGHLIGHT_COLOR);
 }
 
+// Kolory kropek ruchu
+const MOVE_DOT_FREE_COLOR = "rgba(41, 128, 185, 0.45)";  // jasnoniebieska: wystarczą darmowe kroki
+const MOVE_DOT_PAID_COLOR = "rgba(21, 52, 110, 0.75)";   // ciemnoniebieska: zabierze punkty budowy
+
 // Wybrana jednostka: żółte ramki wokół całego oddziału, niebieskie kropki tam,
 // gdzie może dojść, i zielony "duch" oddziału pod myszką
 function drawUnitSelection() {
@@ -1277,12 +1281,14 @@ function drawUnitSelection() {
     drawShapeOutline(target.cells, 4, "#e74c3c");
   }
 
-  // Kropki na polach, na które może trafić "uchwyt" (kliknięta kratka jednostki)
-  ctx.fillStyle = "rgba(41, 128, 185, 0.45)";
-  for (const key of reachableMoves.keys()) {
+  // Kropki na polach, na które może trafić "uchwyt" (kliknięta kratka jednostki).
+  // Jasne = wystarczą darmowe kroki. Ciemne = trzeba dopłacić punktami budowy.
+  const freeSteps = squad ? squad.minFree : 0;
+  for (const [key, cost] of reachableMoves) {
     const [dx, dy] = key.split(",").map(Number);
     const p = cellToPixel(selectedAnchor.x + dx, selectedAnchor.y + dy);
     const r = board.cell * 0.2;
+    ctx.fillStyle = cost > freeSteps ? MOVE_DOT_PAID_COLOR : MOVE_DOT_FREE_COLOR;
     ctx.beginPath();
     ctx.arc(p.x + board.cell / 2, p.y + board.cell / 2, r, 0, Math.PI * 2);
     ctx.fill();

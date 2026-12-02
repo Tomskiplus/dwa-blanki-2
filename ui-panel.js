@@ -252,8 +252,12 @@ function showHudTip(element) {
   // Dymek na środku pod elementem, ale nie dalej niż do brzegu ekranu gry
   const left = Math.max(HUD_TIP_EDGE, Math.min(center - width / 2, box.width - width - HUD_TIP_EDGE));
   tip.style.left = left + "px";
-  tip.style.top = (target.bottom - box.top + 8) + "px";
   tip.style.setProperty("--arrow-x", (center - left) + "px");   // strzałka dymku celuje w element
+  // Zwykle pod elementem. Gdy pod spodem nie ma miejsca (statystyki na dole ekranu telefonu) - nad nim.
+  const below = target.bottom - box.top + 8;
+  const fitsBelow = below + tip.offsetHeight <= box.height - HUD_TIP_EDGE;
+  tip.style.top = (fitsBelow ? below : target.top - box.top - tip.offsetHeight - 8) + "px";
+  tip.classList.toggle("above", !fitsBelow);
 
   // Stary licznik kasujemy - ponowne stuknięcie liczy 3 sekundy od nowa
   clearTimeout(hudTipTimer);
@@ -331,7 +335,8 @@ function selCardHtml(card) {
   let hp = "";
   if (card.hp !== undefined) {
     const percent = Math.round(card.hp / card.maxHp * 100);
-    hp = '<div class="hp">' + icon("heart", 16) +
+    hp = '<div class="hp" title="Życie: ' + card.hp + " z " + card.maxHp + '. Gdy spadnie do 0, ' +
+      (card.kind === "unit" ? "jednostka znika" : "budynek jest zniszczony") + '.">' + icon("heart", 16) +
       '<span class="hp-bar"><i style="width:' + percent + '%"></i></span>' +
       "<span>" + card.hp + "/" + card.maxHp + "</span></div>";
   }
@@ -350,8 +355,10 @@ function selCardHtml(card) {
 }
 
 // Jedno pole ze statystyką, np. [miecz] 3 ATAK
-function statHtml(iconName, value, label) {
-  return '<div class="stat">' + icon(iconName, 18) + "<b>" + value + "</b><small>" + label + "</small></div>";
+// tip = podpowiedź: dymek po najechaniu myszką albo po stuknięciu (showHudTip)
+function statHtml(iconName, value, label, tip) {
+  const title = tip ? ' title="' + escapeHtml(tip) + '"' : "";
+  return '<div class="stat"' + title + ">" + icon(iconName, 18) + "<b>" + value + "</b><small>" + label + "</small></div>";
 }
 
 // Jeden przycisk na liście: miniaturka, nazwa, koszt.
@@ -399,8 +406,23 @@ function buildingMenuHtml(building, color) {
 function moveCounterHtml(counter) {
   if (!counter) return "-";
   if (counter.unlimited) return "∞";
-  return counter.left + "/" + counter.total +
-    '<span class="stat-extra" title="punkty budowy, które można dołożyć do ruchu">(+' + counter.extra + ")</span>";
+  return counter.left + "/" + counter.total + '<span class="stat-extra">(+' + counter.extra + ")</span>";
+}
+
+// Podpowiedź do licznika ruchu - wyjaśnia, skąd jest nawias (+8)
+function moveTipText(counter) {
+  if (!counter) return "Nowa jednostka ruszy się dopiero w następnej turze.";
+  if (counter.unlimited) return "Ruch bez końca – może iść, dokąd chce.";
+  return "Ruch: zostały " + counter.left + " z " + counter.total + " darmowych kroków w tej turze. " +
+    "(+" + counter.extra + ") to twoje punkty budowy – możesz nimi iść dalej, 1 punkt za kratkę " +
+    "(ciemne kropki na planszy), ale zostanie ci mniej na budowanie.";
+}
+
+// Podpowiedź do pola "Sam" / "Oddział"
+function squadTipText(squadSize) {
+  if (squadSize > 1) return "Oddział: " + squadSize + " jednostki ruszają się razem (do końca tury).";
+  const how = usingTouch ? "włącz przycisk Ramka i przeciągnij palcem" : "przeciągnij ramkę myszką";   // board-view.js
+  return "Jednostka chodzi sama. Żeby zrobić oddział, " + how + " wokół stykających się jednostek.";
 }
 
 // Karta wybranej jednostki: obrazek, życie, stan ataku i 4 statystyki
@@ -427,13 +449,20 @@ function unitCardHtml(unit) {
 
   // Zasięg 999 (kot z AK-47) i ruch 999 (żaba) to "nieskończoność" - pokazujemy ∞
   const range = type.range >= 999 ? "∞" : type.range;
-  const move = moveCounterHtml(getMoveCounter(game, unit));   // rules.js
+  const counter = getMoveCounter(game, unit);   // rules.js
   const squadSize = squad ? squad.unitIds.length : 1;
+  const attackTip = type.attack > 0
+    ? "Atak: tyle życia zabiera wrogowi jeden cios."
+    : "Ta jednostka nie walczy.";
+  let rangeTip = "Zasięg: z ilu kratek może zaatakować wroga (" + type.range + " = " +
+    (type.range === 1 ? "tylko stojącego tuż obok" : "do " + type.range + " kratek dalej") + ").";
+  if (type.range >= 999) rangeTip = "Zasięg bez końca – trafi wroga w każdym miejscu planszy.";
+  if (type.attack <= 0) rangeTip = "Ta jednostka nie walczy, więc nie ma zasięgu.";
   html += '<div class="stats">' +
-    statHtml("sword", type.attack, "Atak") +
-    statHtml("target", range, "Zasięg") +
-    statHtml("boot", move, "Ruch") +
-    statHtml("squad", squadSize, squadSize === 1 ? "Sam" : "Oddział") +
+    statHtml("sword", type.attack, "Atak", attackTip) +
+    statHtml("target", range, "Zasięg", rangeTip) +
+    statHtml("boot", moveCounterHtml(counter), "Ruch", moveTipText(counter)) +
+    statHtml("squad", squadSize, squadSize === 1 ? "Sam" : "Oddział", squadTipText(squadSize)) +
   "</div>";
   html += '<button class="btn btn-sm btn-ghost btn-wide" data-act="close">' + icon("close", 16) + " Zamknij</button>";
   return html;
@@ -660,7 +689,7 @@ gameScreen.addEventListener("click", function (event) {
   }
   // Stuknięcie w element paska z podpowiedzią (punkty, era, tura...) - dymek z jej tekstem.
   // Przyciski (MENU, czat, dźwięki) nie: stuknięcie w nie robi swoją akcję.
-  const tipSource = event.target.closest(".hud [title]");
+  const tipSource = event.target.closest(".hud [title], .stat[title], .hp[title]");
   if (tipSource && !tipSource.closest("button")) {
     showHudTip(tipSource);
     return;
