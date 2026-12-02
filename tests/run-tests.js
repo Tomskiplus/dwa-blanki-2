@@ -308,6 +308,49 @@ function firstUnit(game, type) {
 }
 
 {
+  // Licznik ruchu w karcie jednostki: "zostało/razem (+punkty budowy)", np. 3/5 (+8)
+  const game = createGame(2, "mala");
+  const [peasant] = objectsOf(game, 0, "chlop");
+  const fresh = getMoveCounter(game, peasant);
+  check("Licznik ruchu: świeża jednostka ma 5/5 (+8)",
+    fresh.left === 5 && fresh.total === 5 && fresh.extra === 8 && !fresh.unlimited);
+
+  moveSquad(game, peasant, 0, 2);
+  const moved = getMoveCounter(game, peasant);
+  check("Licznik ruchu: po ruchu o 2 pola 3/5 (+8)", moved.left === 3 && moved.total === 5 && moved.extra === 8);
+
+  game.buildPoints -= 4;   // jakby gracz postawił budynek za 4
+  const built = getMoveCounter(game, peasant);
+  check("Licznik ruchu: budowanie zmniejsza tylko nawias (3/5 (+4))", built.left === 3 && built.extra === 4);
+
+  // Oddział: liczy się jednostka z najmniejszą liczbą darmowych kroków
+  const a = addUnit(game, "lucznik", 0, [{ x: 10, y: 0 }]);
+  const b = addUnit(game, "lucznik", 0, [{ x: 13, y: 0 }]);
+  moveSquad(game, b, -2, 0);   // b ma już tylko 3 darmowe kroki i stoi obok a
+  formSquads(game, [a.id, b.id]);
+  check("Licznik ruchu: oddział pokazuje kroki najsłabszego (3/5)",
+    getMoveCounter(game, a).left === 3 && getMoveCounter(game, a).total === 5);
+
+  // Nowa jednostka jeszcze się nie rusza - licznika nie ma
+  const newOne = addUnit(game, "lucznik", 0, [{ x: 16, y: 10 }]);
+  newOne.isNew = true;
+  check("Licznik ruchu: nowa jednostka nie ma licznika (null)", getMoveCounter(game, newOne) === null);
+
+  // Pancerz łuskowy: 7 darmowych kroków na turę
+  game.players[0].research.pancerzLuskowy = true;
+  check("Licznik ruchu: z Pancerzem łuskowym razem jest 7", getMoveCounter(game, peasant).total === 7);
+}
+
+{
+  // Licznik ruchu żaby: ruch "bez końca"
+  const game = createGame(2, "mala");
+  const frog = useCheatCode(game, "ILLfroggy");
+  endTurn(game);
+  endTurn(game);   // znowu tura gracza 0 - żaba już nie jest nowa
+  check("Licznik ruchu: żaba ma ruch bez końca (∞)", getMoveCounter(game, frog.unit).unlimited === true);
+}
+
+{
   // Nowa jednostka obok własnej jednostki, która stoi przy budynku
   const game = createGame(2, "mala");
   placeBuilding(game, "koszary", buildingCells("koszary", 2, 6));  // koszary (2..4, 6..8)

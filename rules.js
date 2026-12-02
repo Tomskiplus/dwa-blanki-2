@@ -615,6 +615,23 @@ function getSquadOfUnit(game, unit) {
   return { unitIds: ids, points: minFree + game.buildPoints, minFree: minFree };
 }
 
+// Liczby do licznika ruchu w karcie jednostki, np. "3/5 (+8)":
+//   left = ile darmowych kroków zostało (w oddziale: najsłabszej jednostce),
+//   total = ile darmowych kroków jest na turę (5, z Pancerzem łuskowym 7),
+//   extra = punkty budowy, które można jeszcze dołożyć do ruchu,
+//   unlimited = ruch "bez końca" (żaba) - wtedy pokazujemy ∞.
+// Zwraca null, gdy jednostka nie może się ruszać (nowa albo nie nasza).
+function getMoveCounter(game, unit) {
+  const squad = getSquadOfUnit(game, unit);
+  if (!squad) return null;
+  return {
+    left: squad.minFree,
+    total: movePointsFor(game, unit.owner),
+    extra: game.buildPoints,
+    unlimited: squad.minFree >= UNLIMITED_STEPS,
+  };
+}
+
 // Wszystkie kratki wszystkich jednostek oddziału
 function getSquadCells(game, squad) {
   const cells = [];

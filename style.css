@@ -884,6 +884,9 @@ kbd {
 .stat svg { color: var(--ink-soft); }
 .stat b { display: block; font: 400 1.1rem var(--font-display); }
 .stat small { font: 700 0.62rem var(--font-ui); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+/* Licznik ruchu "3/5 (+8)": nawias z punktami budowy mniejszy, w tej samej linii */
+.stat b { white-space: nowrap; }
+.stat-extra { margin-left: 2px; font: 700 0.7rem var(--font-ui); color: var(--ink-soft); }
 
 .section-title { margin: 2px 0 -4px; font: 800 0.75rem var(--font-ui); text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-soft); }
 .muted { margin: 0; font: 500 0.88rem/1.35 var(--font-ui); color: var(--ink-soft); }

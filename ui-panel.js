@@ -340,6 +340,15 @@ function buildingMenuHtml(building, color) {
       listItemHtml(item, color, 'data-act="menu-item" data-index="' + index + '"')).join("") + "</div>";
 }
 
+// Licznik ruchu, np. "3/5 (+8)": zostały 3 darmowe kroki z 5, a 8 punktów budowy
+// można jeszcze dołożyć do ruchu (nawias mniejszym drukiem). Żaba: ∞, nowa jednostka: -
+function moveCounterHtml(counter) {
+  if (!counter) return "-";
+  if (counter.unlimited) return "∞";
+  return counter.left + "/" + counter.total +
+    '<span class="stat-extra" title="punkty budowy, które można dołożyć do ruchu">(+' + counter.extra + ")</span>";
+}
+
 // Karta wybranej jednostki: obrazek, życie, stan ataku i 4 statystyki
 function unitCardHtml(unit) {
   const type = UNIT_TYPES[unit.type];
@@ -364,7 +373,7 @@ function unitCardHtml(unit) {
 
   // Zasięg 999 (kot z AK-47) i ruch 999 (żaba) to "nieskończoność" - pokazujemy ∞
   const range = type.range >= 999 ? "∞" : type.range;
-  const move = !squad ? "-" : (squad.points >= UNLIMITED_STEPS ? "∞" : squad.points);
+  const move = moveCounterHtml(getMoveCounter(game, unit));   // rules.js
   const squadSize = squad ? squad.unitIds.length : 1;
   html += '<div class="stats">' +
     statHtml("sword", type.attack, "Atak") +
