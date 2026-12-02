@@ -1,10 +1,10 @@
 ---
 change_id: nowy-wyglad-ui
 title: Nowy wygląd – menu, panel gry, telefon i ilustracje jednostek
-status: implemented
+status: archived
 created: 2026-11-22
 updated: 2026-12-02
-archived_at: null
+archived_at: 2026-12-02T20:45:16Z
 ---
 
 ## Notes
