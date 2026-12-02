@@ -65,6 +65,9 @@ po ruchu nadal można budować i robić jednostki.
 Wszystkie liczby są już w `zasady-gry.md` → „Kolory (kraje)”.
 
 ## 8. Drobne poprawki interfejsu (od TATY, 2026-12-02)
+✅ Zrobione 2026-12-02 (zmiana `poprawki-interfejsu`, archiwum `context/archive/2026-12-02-poprawki-interfejsu/`):
+licznik ruchu „3/5 (+8)”, dymki po stuknięciu, rozjaśnienie pod myszką (jednostki i budynki) + karta wroga
+po kliknięciu, ekran końca gry po animacji ostatniego ciosu (też online).
 Zgłoszone przy testach animacji ataku – do zrobienia po zmianie `animacje-i-dzwieki`.
 1. **Podpowiedzi na telefonie:** kliknięcie (stuknięcie) w elementy paska u góry – punkty budowy,
    bonus +1, era, gracze itp. – ma pokazać tę samą informację, która na komputerze jest w dymku
