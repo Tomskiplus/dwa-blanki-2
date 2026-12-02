@@ -18,6 +18,7 @@ loadGameFile("rules.js");
 loadGameFile("bot.js");
 loadGameFile("chat-filter.js");
 loadGameFile("drawings.js");   // tylko po to, żeby sprawdzić, że każda jednostka ma rysunek
+loadGameFile("animations.js"); // style animacji ataku (bez rysowania - tylko dane)
 
 // --- Mini-tester ---
 let passed = 0;
@@ -1422,6 +1423,27 @@ function botStepWithInfo(game) {
   endTurn(game);   // znowu gracz 0 - dług spłacony
   check("Dług: po spłacie w następnej turze znowu można na dług", !hasDebt(game, 0) &&
     (() => { game.buildPoints = 2; return canPlaceUnit(game, "slonTrykacz", castle, elephantB).ok; })());
+}
+
+// =====================================================
+//  ANIMACJE WALKI (animations.js)
+// =====================================================
+
+{
+  // Każdy, kto może atakować, musi mieć swoją animację (inaczej nowa jednostka "biłaby" mieczem)
+  const knownStyles = Object.keys(ATTACK_STYLE_GROUPS);
+  const fighters = Object.keys(UNIT_TYPES).filter(key => UNIT_TYPES[key].attack > 0)
+    .concat(Object.keys(BUILDING_TYPES).filter(key => BUILDING_TYPES[key].attack > 0));
+  const missing = fighters.filter(key => !ATTACK_STYLES[key]);
+  check("Animacje: każda walcząca jednostka i budynek ma styl ataku" + (missing.length ? " (brak: " + missing.join(", ") + ")" : ""),
+    missing.length === 0);
+  const unknownKeys = Object.keys(ATTACK_STYLES).filter(key => !UNIT_TYPES[key] && !BUILDING_TYPES[key]);
+  check("Animacje: w stylach nie ma literówek w nazwach jednostek" + (unknownKeys.length ? " (" + unknownKeys.join(", ") + ")" : ""),
+    unknownKeys.length === 0);
+  check("Animacje: każdy styl ma czas trafienia > 0",
+    knownStyles.every(style => styleTiming(style, 3).impact > 0 && styleTiming(style, 3).end >= styleTiming(style, 3).impact - 1));
+  check("Animacje: wieża strzela strzałą, piechur macha mieczem, żaba liże językiem",
+    ATTACK_STYLES.wiezaDrewniana === "arrow" && ATTACK_STYLES.piechur === "sword" && ATTACK_STYLES.zaba === "tongue");
 }
 
 // =====================================================

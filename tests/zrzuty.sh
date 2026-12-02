@@ -62,6 +62,8 @@ shot komputer-stawianie 1280,800 "ekran=gra&zaznacz=stawianie"
 shot komputer-zwyciestwo 1280,800 "ekran=zwyciestwo"
 shot komputer-przyblizona 1280,800 "ekran=gra-bot&plansza=duza&przybliz=2"
 shot komputer-komunikat 1280,800 "ekran=gra&zaznacz=ratusz&komunikat=Za mało punktów budowy (masz 2, potrzeba 4)."
+shot komputer-walka-lot 1280,800 "ekran=gra&walka=0.55"
+shot komputer-walka-cel 1280,800 "ekran=gra&walka=0.97"
 shot komputer-obraz     1280,800 "ekran=gra&obraz=piechur"
 shot komputer-obraz-kot 1280,800 "ekran=gra&obraz=kotAk"
 

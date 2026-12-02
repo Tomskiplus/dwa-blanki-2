@@ -145,6 +145,7 @@ function goToScreen(screenName) {
   if (screenName !== "multiMenu") hideCaptcha();   // okienko captchy tylko w MULTIPLAYER
   if (screenName !== "game") {
     clearChat();          // czat jest tylko w grze (chat.js)
+    clearAttackEffects(); // stare animacje walki nie mogą "wskoczyć" do następnej gry (animations.js)
     boardDesign = null;   // tło z kodu trwa do końca gry (designs.js)
   }
   showHtmlScreen(screenName);   // ui-menu.js: pokaż stronę HTML albo canvas
@@ -483,6 +484,12 @@ function botStepDelay() {
 // Wołane co klatkę: gdy minął czas - bot robi JEDEN krok
 function runBotStep() {
   if (!isBotTurnNow()) return;
+  // Trwa animacja ataku? Czekamy, aż się skończy - a potem jeszcze zwykłą przerwę między krokami
+  // (inaczej szybki bot robiłby kilka ataków naraz i nie dałoby się nadążyć)
+  if (isAttackAnimating()) {
+    botLastStepAt = Date.now();
+    return;
+  }
   if (Date.now() - botLastStepAt < botStepDelay()) return;
   botLastStepAt = Date.now();
   botStepsThisTurn++;
@@ -499,10 +506,10 @@ function runBotStep() {
   // Co bot zrobił? Ramka na planszy + napis w panelu (bot.js)
   botLastObjectId = getBotStepObjectId(game, step);
   botStepInfo = describeBotStep(game, step, result, target);
-  // Żaba bota też wali językiem (tak jak twoja w attackTarget)
+  // Atak bota ma tę samą animację co twój (animations.js)
   if (step.type === "attack" && result.ok) {
     const attacker = findObjectById(game, step.attackerId);
-    if (attacker.kind === "unit" && UNIT_TYPES[attacker.type].tongueAttack) startTongueAttack(attacker, target, result.destroyed);
+    if (attacker) startAttackEffect(attacker, target, result.destroyed, result.damage);
   }
 
   // Bot wygrał? Od razu ekran końca. (Nie kończymy tury - po wygranej
@@ -682,8 +689,8 @@ function attackTarget(unit, target) {
     return;
   }
 
-  // Żaba wali językiem! (sama animacja - obrażenia już się policzyły)
-  if (unit.kind === "unit" && UNIT_TYPES[unit.type].tongueAttack) startTongueAttack(unit, target, result.destroyed);
+  // Animacja ataku: miecz, strzała, język żaby... (animations.js - sam obrazek, obrażenia już się policzyły)
+  startAttackEffect(unit, target, result.destroyed, result.damage);
 
   const targetName = target.kind === "unit" ? UNIT_TYPES[target.type].name : BUILDING_TYPES[target.type].name;
   setAttackInfo("Trafienie! " + targetName + ": -" + result.damage + " życia.");
@@ -1407,94 +1414,12 @@ function drawVictoryScreen() {
   getButtons().forEach(drawButton);
 }
 
-// =====================================================
-//  ANIMACJA: JĘZYK ŻABY
-//  Język wyciąga się do celu, wali go ("PLASK!") i wraca.
-//  To tylko obrazek - obrażenia liczy attack() z rules.js od razu.
-// =====================================================
-
-const TONGUE_MS = 600;          // ile trwa cała animacja (w milisekundach)
-const TONGUE_COLOR = "#ec6f8e"; // różowy język
-let tongueAttacks = [];         // trwające animacje: { from, to, ghost, startedAt } (from/to = środek w kratkach)
-
-// Zaczyna animację języka od atakującego do celu.
-// destroyed = cel już zniknął z planszy - rysujemy go jeszcze jako "ducha",
-// aż język w niego trafi (inaczej żaba waliłaby w puste miejsce)
-function startTongueAttack(attacker, target, destroyed) {
-  tongueAttacks.push({
-    from: cellsCenter(attacker.cells),   // cellsCenter jest w rules.js
-    to: cellsCenter(target.cells),
-    ghost: destroyed ? target : null,
-    startedAt: Date.now(),
-  });
-}
-
-// Środek (w kratkach, np. x: 3.5) -> piksele na canvasie
-function centerToPixel(center) {
-  return {
-    x: board.offsetX + (center.x + 0.5) * board.cell,
-    y: board.offsetY + (center.y + 0.5) * board.cell,
-  };
-}
-
-// Rysuje wszystkie trwające animacje języka (co klatkę, z drawGameScreen)
-function drawTongueAttacks() {
-  const now = Date.now();
-  tongueAttacks = tongueAttacks.filter(t => now - t.startedAt < TONGUE_MS);   // skończone wyrzucamy
-
-  for (const tongue of tongueAttacks) {
-    const progress = (now - tongue.startedAt) / TONGUE_MS;   // od 0 (start) do 1 (koniec)
-    // Pierwsza połowa: język się wyciąga (0 -> 1), druga: wraca (1 -> 0)
-    const reach = progress < 0.5 ? progress * 2 : (1 - progress) * 2;
-
-    // Zniszczony cel stoi jeszcze, dopóki język go nie trafi (połowa animacji)
-    if (tongue.ghost && progress < 0.5) {
-      if (tongue.ghost.kind === "unit") drawUnit(tongue.ghost);
-      else drawBuilding(tongue.ghost);
-    }
-
-    const from = centerToPixel(tongue.from);
-    const to = centerToPixel(tongue.to);
-    const length = Math.hypot(to.x - from.x, to.y - from.y);
-    // Język wychodzi z brzegu żaby (a nie z jej środka)
-    const startX = from.x + (to.x - from.x) / length * board.cell * 0.7;
-    const startY = from.y + (to.y - from.y) / length * board.cell * 0.7;
-    const tipX = startX + (to.x - startX) * reach;
-    const tipY = startY + (to.y - startY) * reach;
-
-    // Język: gruba czarna kreska, a na niej trochę cieńsza różowa (czyli różowy z obwódką)
-    ctx.lineCap = "round";
-    for (const [color, width] of [["#1a1a1a", 0.26], [TONGUE_COLOR, 0.16]]) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = board.cell * width;
-      ctx.beginPath();
-      ctx.moveTo(startX, startY);
-      ctx.lineTo(tipX, tipY);
-      ctx.stroke();
-    }
-    // Kulka na końcu języka
-    ctx.fillStyle = TONGUE_COLOR;
-    ctx.strokeStyle = "#1a1a1a";
-    ctx.lineWidth = Math.max(1.5, board.cell * 0.06);
-    ctx.beginPath();
-    ctx.arc(tipX, tipY, board.cell * 0.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.lineCap = "butt";
-
-    // Trafienie (środek animacji): napis "PLASK!" nad celem
-    if (progress > 0.4 && progress < 0.85) {
-      drawText("PLASK!", to.x, to.y - board.cell * 0.8, Math.max(14, board.cell * 0.55), "#c0392b");
-    }
-  }
-}
-
 function drawGameScreen() {
   if (boardSize.width === 0) return;   // ekran gry jeszcze się nie ułożył - nie ma gdzie rysować
   drawPaper();
   drawBoardGrid();
   drawObjects();
-  drawTongueAttacks();               // język żaby (nad jednostkami)
+  drawAttackEffects();               // animacje walki nad jednostkami (animations.js)
   drawGhost();
   drawFrame();
   if (online) drawOnlineOverlay();   // czerwony pasek "przeciwnik się rozłączył" (online.js)
@@ -1658,6 +1583,9 @@ function openScreenFromAddress() {
       setMessage(toastText);
       toastShownAt = Infinity;   // nie znika (zrzut robi się dopiero po ~5 s)
     }
+    // Pokaz animacji walki zatrzymany w jednej chwili (do zrzutów), np. &walka=0.5 (animations.js)
+    const fightProgress = params.get("walka");
+    if (fightProgress !== null) startFightDemo(Number(fightProgress));
     // Powiększony obrazek (ui-panel.js)
     const art = params.get("obraz");
     if (art && (UNIT_TYPES[art] || BUILDING_TYPES[art])) {

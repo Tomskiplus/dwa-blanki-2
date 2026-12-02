@@ -64,6 +64,18 @@ po ruchu nadal można budować i robić jednostki.
 4. Czego kraj nie ma (X na stronie z kolorami) – trzeba przeczytać kraj po kraju.
 Wszystkie liczby są już w `zasady-gry.md` → „Kolory (kraje)”.
 
+## 8. Drobne poprawki interfejsu (od TATY, 2026-12-02)
+Zgłoszone przy testach animacji ataku – do zrobienia po zmianie `animacje-i-dzwieki`.
+1. **Podpowiedzi na telefonie:** kliknięcie (stuknięcie) w elementy paska u góry – punkty budowy,
+   bonus +1, era, gracze itp. – ma pokazać tę samą informację, która na komputerze jest w dymku
+   po najechaniu myszką (atrybut `title` w `index.html` / `ui-panel.js`). Na telefonie `title` nie działa,
+   więc potrzebny mały popup / dymek po stuknięciu.
+2. **Ruch „ile z ilu”:** licznik ruchu ma pokazywać np. **4/13** (zostało / razem), a nie samą liczbę.
+3. **Najechanie na jednostkę (komputer):** jednostka pod myszką delikatnie się wyróżnia
+   (np. lekka przezroczystość albo coś lepszego – Claude zaproponuje, np. jasna obwódka / lekkie uniesienie).
+4. (Pomysł Claude, czeka na decyzję) Ostatni cios, który kończy grę, od razu przełącza na ekran
+   zwycięstwa – animacji tego ciosu nie widać. Można opóźnić ekran zwycięstwa o ok. 1 s.
+
 ## Później (po MVP)
 - ✅ Gra z botem (1 vs bot) – zrobiona 2026-11-14 (`bot.js`, ekran SINGLEPLAYER → 1 VS BOT,
   tryby ofensywny i defensywny). Pomysły na później:

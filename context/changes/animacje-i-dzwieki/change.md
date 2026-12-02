@@ -1,7 +1,7 @@
 ---
 change_id: animacje-i-dzwieki
 title: Animacje ataku, ruch ilustracji, dźwięki i muzyka
-status: planned
+status: implementing
 created: 2026-12-02
 updated: 2026-12-02
 archived_at: null
