@@ -1,6 +1,8 @@
 // =====================================================
 //  DWA BLANKI II - menu w HTML
-//  Ekrany: tytułowy, SINGLEPLAYER, 1 VS BOT, EDYTOR (HTML jest w index.html, wygląd w style.css).
+//  Ekrany: tytułowy, SINGLEPLAYER, 1 VS BOT, EDYTOR, zwycięstwo, a w grze przez internet
+//  MULTIPLAYER, szukanie i wynik (HTML jest w index.html, wygląd w style.css).
+//  Napisy na ekranach gry przez internet wpisuje online.js (renderOnlineScreen).
 //  Wzór wyglądu: context/design/propozycja-ui.html.
 //
 //  Ustawienia trzymamy w tych samych "skrzyniach" co wcześniej (game.js):
@@ -9,8 +11,6 @@
 //  Gra startuje tymi samymi funkcjami: startGame() i startBotGame().
 // =====================================================
 
-// Ekrany, które są stroną HTML (pozostałe rysuje canvas)
-const HTML_SCREENS = ["loading", "title", "singleMenu", "editorSetup", "botSetup", "credits"];
 
 const DECOR_COLOR_KEEP = 0.75;  // ile koloru gracza mają ozdoby na tytule (1 = pełny kolor)
 const DECOR_PADDING = 4;        // margines wokół rysunku ozdoby (żeby gruba kreska nie była ucięta)
@@ -71,21 +71,25 @@ function fillIcons(root) {
 //  POKAZYWANIE EKRANÓW
 // =====================================================
 
-// Woła ją goToScreen (game.js) przy każdej zmianie ekranu. Pokazuje JEDNO z trzech miejsc:
-//  - menu w HTML (ekrany z HTML_SCREENS),
+// Woła ją goToScreen (game.js) przy każdej zmianie ekranu. Pokazuje JEDNO z dwóch miejsc:
 //  - ekran gry: plansza + pasek + panel (ui-panel.js),
-//  - starą kartkę 800×600 (cardCanvas): zwycięstwo i MULTIPLAYER.
+//  - menu w HTML (wszystkie pozostałe ekrany - każdy to jedna sekcja w #menu).
 function showHtmlScreen(screenName) {
-  const isMenu = HTML_SCREENS.includes(screenName);
   const isGame = screenName === "game";
-  menu.hidden = !isMenu;
+  menu.hidden = isGame;
   gameScreen.hidden = !isGame;
-  cardCanvas.hidden = isMenu || isGame;
   gameWrap.classList.toggle("is-game", isGame);   // ekran gry jest większy niż menu
   menu.querySelectorAll(".screen").forEach(section => {
     section.classList.toggle("active", section.dataset.screen === screenName);
   });
-  if (isMenu) renderMenu();
+  if (!isGame) {
+    // Okienko pauzy nie może czekać na następną grę. (Chowamy je wprost, bo ui-panel.js
+    // wczytuje się później - przy starcie strony jego funkcji jeszcze nie ma.)
+    document.getElementById("pause").hidden = true;
+    renderMenu();
+  }
+  if (screenName === "victory") renderVictory();
+  if (ONLINE_SCREENS.includes(screenName)) renderOnlineScreen();   // online.js: od razu, bez czekania na klatkę
   // Ekran gry właśnie się pokazał - mierzymy planszę od razu (game.js), żeby kratki
   // miały dobry rozmiar już w pierwszej klatce
   if (isGame) resizeBoardCanvas();
@@ -135,6 +139,10 @@ function buildMenu() {
       countryPickerHtml("bot", index) + countryDotsHtml("bot", index);
   });
 
+  // MULTIPLAYER: te same klocki wyboru kraju (tylko twój kraj)
+  menu.querySelector("[data-online-card]").innerHTML = '<div class="who">Twój kraj</div>' +
+    countryPickerHtml("online", 0) + countryDotsHtml("online", 0);
+
   // EDYTOR: wiersz dla każdego z MAX_PLAYERS graczy (nadmiarowe chowa renderMenu)
   let rows = "";
   for (let i = 0; i < MAX_PLAYERS; i++) {
@@ -167,6 +175,14 @@ function settingsFor(list) {
   return list === "bot" ? botSetup : setup;
 }
 
+// Lista krajów (numery w COUNTRIES) dla wyboru "list".
+// "online" = MULTIPLAYER: tam jest tylko twój kraj (onlineCountry z online.js) - dajemy go jako listę
+// z jednym elementem, żeby ◀ ▶ i kropki działały tak samo jak w 1 VS BOT i EDYTORZE.
+function countriesFor(list) {
+  if (list === "online") return [onlineCountry];
+  return settingsFor(list).countries;
+}
+
 function setPressed(button, pressed) {
   button.setAttribute("aria-pressed", String(pressed));
 }
@@ -174,7 +190,7 @@ function setPressed(button, pressed) {
 function renderMenu() {
   // Wybór kraju: kolorowy kwadracik i nazwa
   menu.querySelectorAll(".picker").forEach(picker => {
-    const countries = settingsFor(picker.dataset.list).countries;
+    const countries = countriesFor(picker.dataset.list);
     const country = COUNTRIES[countries[Number(picker.dataset.index)]];
     picker.querySelector(".swatch").style.setProperty("--c", country.color);
     const label = picker.querySelector(".picker-label");
@@ -184,7 +200,7 @@ function renderMenu() {
 
   // Kropki kolorów: wciśnięta ta, która jest teraz wybrana
   menu.querySelectorAll(".dot").forEach(dot => {
-    const countries = settingsFor(dot.dataset.list).countries;
+    const countries = countriesFor(dot.dataset.list);
     setPressed(dot, countries[Number(dot.dataset.index)] === Number(dot.dataset.set));
   });
 
@@ -201,6 +217,31 @@ function renderMenu() {
   menu.querySelector('[data-step="1"]').disabled = setup.playerCount >= MAX_PLAYERS;
 
   drawDecor();   // ozdoby na tytule mają kolory z ekranu 1 VS BOT
+}
+
+// =====================================================
+//  EKRAN ZWYCIĘSTWA (EDYTOR i 1 VS BOT)
+// =====================================================
+
+// Wpisuje zwycięzcę: w EDYTORZE "Wygrywa gracz X", z botem - "WYGRAŁEŚ!" albo "BOT WYGRAŁ"
+function renderVictory() {
+  if (!game || game.winner === null) return;
+  const winner = game.players[game.winner];
+  let title = "Zwycięstwo!";
+  let subtitle = "Wygrywa gracz";
+  if (isBotGame()) {
+    const humanWon = game.winner === vsBot.humanSlot;
+    title = humanWon ? "Wygrałeś!" : "Bot wygrał";
+    subtitle = humanWon ? "Pokonałeś bota!" : "Wygrywa bot";
+  }
+  document.getElementById("victory-title").textContent = title;
+  document.getElementById("victory-sub").textContent = subtitle;
+  document.getElementById("victory-name").textContent = winner.colorName;
+  document.getElementById("victory-turn").textContent = "w turze " + game.turn;
+  // Okienko w kolorze zwycięzcy; napis biały albo czarny (na żółtym biały byłby nieczytelny - ui-panel.js)
+  const card = document.getElementById("victory-card");
+  card.style.setProperty("--c", winner.color);
+  card.style.setProperty("--c-text", textOn(winner.color));
 }
 
 // =====================================================
@@ -261,11 +302,21 @@ menu.addEventListener("click", function (event) {
   if (data.action === "multiplayer") return openMultiplayer();   // online.js
   if (data.action === "start-bot") return startBotGame();
   if (data.action === "start-editor") return startGame();
+  if (data.action === "new-game") return goToScreen(isBotGame() ? "botSetup" : "editorSetup");   // po zwycięstwie
+  // Gra przez internet (online.js)
+  if (data.action === "search") return startSearch();
+  if (data.action === "stop-search") return stopSearch();
+  if (data.action === "leave-online") {
+    leaveOnlineGame();
+    return goToScreen("title");
+  }
 
   // Zmiana ustawień
   const settings = settingsFor(data.list);
-  if (data.dir) changeCountry(settings.countries, Number(data.index), Number(data.dir));   // ◀ ▶
-  if (data.set) settings.countries[Number(data.index)] = Number(data.set);                // kropka
+  const countries = countriesFor(data.list);
+  if (data.dir) changeCountry(countries, Number(data.index), Number(data.dir));   // ◀ ▶
+  if (data.set) countries[Number(data.index)] = Number(data.set);                // kropka
+  if (data.list === "online") setOnlineCountry(countries[0]);   // online.js: zapamięta wybór na następny raz
   if (data.sizeKey) settings.sizeKey = data.sizeKey;
   if (data.mode) botSetup.mode = data.mode;
   if (data.step) {

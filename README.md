@@ -29,11 +29,40 @@ Gracze grają po kolei przy jednym komputerze.
 - Bot atakuje najsłabszy cel w zasięgu (najmniej życia).
 - Uczciwa gra: tajne kody jednostek działają tylko w EDYTORZE.
 
+## Gra przez internet
+
+**MULTIPLAYER** → wybierz swój kraj → **WYSZUKAJ GRĘ**. Gra 1 na 1 na małej planszy, 5 minut na turę.
+
+- Najpierw szukamy przeciwnika z podobnym rankingiem (± 5), po 30 sekundach – każdego.
+- Za pierwszym razem gra sprawdza, czy jesteś człowiekiem (okienko Cloudflare).
+- Przycisk **PODDAJ SIĘ** (zamiast MENU) – drugie kliknięcie w ciągu 4 sekund naprawdę kończy grę.
+- Gdy przeciwnik się rozłączy, nad planszą pojawia się czerwony pasek z zegarem; po 2 minutach – walkower.
+- Czat: **Enter** (na telefonie przycisk 💬 w pasku u góry).
+
 ## Sterowanie
 
+Na komputerze:
+
 - **Myszka**: kliknij przycisk w panelu, budynek albo jednostkę na planszy.
+  Kliknięta jednostka wroga pokazuje swoją kartę w panelu.
+- **Przeciągnij myszką** po swoich jednostkach – ramka zrobi z nich oddział.
 - **R**: obróć stawiany budynek lub jednostkę.
 - **Esc** albo **prawy przycisk myszy**: anuluj stawianie.
+- **Strzałki ← ↑ → ↓**: przesuwanie planszy. **Kółko myszy** albo przyciski **+ −**: przybliżanie,
+  przycisk z ramką: cała plansza.
+- Najechanie na punkty, erę czy statystyki w panelu pokazuje dymek z wyjaśnieniem.
+
+Na telefonie:
+
+- **Stuknięcie** = kliknięcie. **Przeciągnięcie palcem** przesuwa planszę, **szczypanie** przybliża.
+- Gdy plansza jest przybliżona, w rogu jest **minimapa**.
+- **Ramka** (przycisk przy planszy): włączona = przeciągnięcie palcem robi oddział.
+- **⟳ Obróć** i **Anuluj** są w panelu podczas stawiania.
+- **Większa plansza** (przycisk ↕): plansza zabiera miejsce panelu.
+- Stuknięcie w punkty, erę czy statystyki pokazuje dymek z wyjaśnieniem.
+
+**MENU** w trakcie gry otwiera **pauzę**: Wróć do gry / Jak grać? (ściąga ze sterowania) / Wyjdź do menu.
+W pauzie bot czeka na ciebie.
 
 ## Uruchomienie na komputerze
 
@@ -42,7 +71,8 @@ Gracze grają po kolei przy jednym komputerze.
 3. Albo otwórz `index.html` w przeglądarce.
 
 Testy zasad: `node tests/run-tests.js`
-Zrzuty ekranu (wygląd): `bash tests/zrzuty.sh`
+Zrzuty ekranu (wygląd): `bash tests/zrzuty.sh` – adres `index.html?ekran=...` otwiera od razu wybrany ekran
+(lista w `openScreenFromAddress` w `game.js`; ekrany gry przez internet są wtedy udawane, bez łączenia).
 
 ## Animacje ilustracji
 

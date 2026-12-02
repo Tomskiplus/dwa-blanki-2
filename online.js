@@ -1,8 +1,9 @@
 // =====================================================
 //  DWA BLANKI II - GRA PRZEZ INTERNET (ekrany i zegary)
-//  Ekrany: "multiMenu" (ranking + wybór kraju) i "searching" (szukanie gry).
+//  Ekrany: "multiMenu" (ranking + wybór kraju), "searching" (szukanie gry) i "onlineEnd" (wynik).
 //  Z bazą rozmawiamy tylko przez funkcje z network.js.
-//  Rysujemy funkcjami z game.js (drawPaper, drawButton, drawText...).
+//  Ekrany to strona HTML (index.html, sekcje w #menu) - tu tylko wpisujemy do nich napisy
+//  (renderOnlineScreen), a kliknięcia obsługuje ui-menu.js.
 // =====================================================
 
 // --- Ustawienia (zmieniaj śmiało!) ---
@@ -59,10 +60,9 @@ function saveCountry() {
   }
 }
 
-// Zmienia mój kraj o krok w lewo (-1) albo w prawo (+1)
-function changeOnlineCountry(step) {
-  const count = COUNTRIES.length;
-  onlineCountry = (onlineCountry + step + count) % count;
+// Ustawia mój kraj (numer w COUNTRIES) i zapamiętuje go na następny raz (woła ui-menu.js)
+function setOnlineCountry(countryIndex) {
+  onlineCountry = countryIndex;
   saveCountry();
 }
 
@@ -131,8 +131,8 @@ async function finishConnecting(captchaToken) {
 
 // =====================================================
 //  CAPTCHA (Cloudflare Turnstile) - "czy jesteś człowiekiem?"
-//  Okienko to prawdziwy element strony (nie rysunek na canvasie),
-//  dlatego leży w "pudełku" #captcha-box nad grą.
+//  Okienko to element strony z Cloudflare - leży w "pudełku" #captcha-box
+//  na ekranie MULTIPLAYER (index.html), pod napisem "Sprawdzam, czy jesteś człowiekiem".
 // =====================================================
 
 let captchaWidgetId = null;   // numer okienka captchy (od Cloudflare) albo null
@@ -548,18 +548,17 @@ async function giveUp() {
   else setMessage(result.error);
 }
 
-// Czerwony pasek na planszy, gdy przeciwnik się rozłączył (woła go drawGameScreen z game.js)
-function drawOnlineOverlay() {
+// Napis na czerwony pasek nad planszą, gdy przeciwnik się rozłączył - albo "" (pasek schowany).
+// Pokazuje go ui-panel.js (renderAlert).
+function getDisconnectNotice() {
+  if (!online || online.ended) return "";
   const silent = rivalSilentSeconds();
-  if (silent < DISCONNECT_NOTICE_SECONDS) return;
+  if (silent < DISCONNECT_NOTICE_SECONDS) return "";
 
   const left = WALKOVER_SECONDS - silent;
-  ctx.fillStyle = "rgba(192, 57, 43, 0.92)";
-  ctx.fillRect(0, 0, viewWidth, 46);   // pasek przez całą szerokość planszy
-  const text = left > 0
-    ? "Przeciwnik się rozłączył - czekamy " + formatClock(left)
-    : "Przeciwnik nie wrócił - walkower...";
-  drawText(text, viewWidth / 2, 23, 18, "#ffffff");
+  return left > 0
+    ? "Przeciwnik się rozłączył – czekamy " + formatClock(left)
+    : "Przeciwnik nie wrócił – walkower...";
 }
 
 // Gdy wracamy do karty z grą (była schowana) - od razu mówimy "jestem"
@@ -643,146 +642,130 @@ function endReasonText(result) {
   return result.iWon ? "Ratusz przeciwnika zniszczony!" : "Twój ratusz został zniszczony";
 }
 
-function getOnlineEndButtons() {
-  return [
-    { label: "SZUKAJ ZNOWU", x: 260, y: 420, w: 280, h: 60, fontSize: 24,
-      onClick: startSearch },
-    { label: "MENU", x: 260, y: 500, w: 280, h: 60,
-      onClick: () => goToScreen("title") },
-  ];
+
+// =====================================================
+//  EKRANY W HTML: MULTIPLAYER, szukanie, wynik
+//  HTML jest w index.html (sekcje data-screen="multiMenu", "searching", "onlineEnd").
+//  Tu tylko wpisujemy napisy i chowamy/pokazujemy kawałki - jak podmiana tabliczek na ścianie.
+//  Kliknięcia (WYSZUKAJ GRĘ, ANULUJ, kraj ◀ ▶...) obsługuje ui-menu.js.
+// =====================================================
+
+// Ekrany gry przez internet - pętla gry (game.js) odświeża je co klatkę,
+// bo ranking, zegar szukania i wynik przychodzą z bazy w trakcie
+const ONLINE_SCREENS = ["multiMenu", "searching", "onlineEnd"];
+const SEARCH_DOTS_MS = 500;   // co ile milisekund przybywa kropka w "Szukam przeciwnika..."
+
+function onlineElement(id) {
+  return document.getElementById(id);
 }
 
-function drawOnlineEndScreen() {
-  drawPaper();
-  drawBigTitle(onlineResult.iWon ? "ZWYCIĘSTWO!" : "PRZEGRANA", 90, 60);
+// Pokazuje (visible = true) albo chowa element - ale dotyka strony tylko, gdy coś się zmienia
+function showElement(element, visible) {
+  if (element.hidden === visible) element.hidden = !visible;
+}
 
-  // Okienko w kolorze zwycięzcy
-  ctx.fillStyle = onlineResult.winnerColor;
-  ctx.fillRect(170, 160, 460, 150);
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = LINE_WIDTH;
-  ctx.strokeRect(170, 160, 460, 150);
-  if (onlineResult.winnerName !== "") {
-    drawText("Wygrywa: " + onlineResult.winnerName, 400, 205, 30, "#ffffff");
+// Czerwony napis błędu (message z game.js) pod spodem ekranu
+function renderOnlineError(id) {
+  const box = onlineElement(id);
+  showElement(box, message !== "");
+  setText(box, message);   // setText jest w ui-panel.js
+}
+
+function renderMultiMenu() {
+  const ready = onlineStatus === "ready";
+  const status = onlineElement("multi-status");
+  let statusText = "";
+  if (onlineStatus === "connecting") statusText = "Łączę z serwerem gry…";
+  if (onlineStatus === "captcha") statusText = "Sprawdzam, czy jesteś człowiekiem (tylko za pierwszym razem)";
+  showElement(status, statusText !== "");
+  setText(status, statusText);
+
+  showElement(onlineElement("multi-ready"), ready);
+  showElement(onlineElement("multi-retry"), onlineStatus === "error");
+  if (ready) {
+    setText(onlineElement("multi-rating"), String(onlineProfile.rating));
+    setText(onlineElement("multi-record"), "Wygrane: " + onlineProfile.wins + " · Przegrane: " + onlineProfile.losses);
   }
-  drawText(endReasonText(onlineResult), 400, 262, 20, "#ffffff");
+  renderOnlineError("multi-error");
+}
+
+function renderSearching() {
+  const found = foundRoomCode !== null;
+  // Kropki po "Szukam przeciwnika" mrugają: . .. ...
+  const dots = ".".repeat(1 + Math.floor(Date.now() / SEARCH_DOTS_MS) % 3);
+  setText(onlineElement("search-title"), found ? (resumingGame ? "Wracam do gry" : "Mamy przeciwnika!") : "Szukam przeciwnika");
+  setText(onlineElement("search-dots"), found ? "" : dots);
+
+  const seconds = (Date.now() - searchStartedAt) / 1000;
+  setText(onlineElement("search-clock"), found ? "Kod gry: " + foundRoomCode : formatClock(seconds));
+
+  // Kogo szukamy (zasada: najpierw ± 5, po 30 s każdego)
+  let who = "Każdy przeciwnik";
+  if (found) who = "Przygotowuję planszę…";
+  else if (seconds < ANYONE_AFTER_SECONDS && onlineProfile) {
+    const low = Math.max(0, onlineProfile.rating - RATING_RANGE);
+    const high = onlineProfile.rating + RATING_RANGE;
+    who = "Ranking od " + low + " do " + high;
+  }
+  setText(onlineElement("search-who"), who);
+
+  // Szukamy = ANULUJ. Gra znaleziona = MENU (gdyby plansza się nie wczytała)
+  showElement(onlineElement("search-cancel"), !found);
+  showElement(onlineElement("search-menu"), found);
+  renderOnlineError("search-error");
+}
+
+function renderOnlineEnd() {
+  if (!onlineResult) return;
+  setText(onlineElement("online-end-title"), onlineResult.iWon ? "Zwycięstwo!" : "Przegrana");
+
+  // Okienko w kolorze zwycięzcy (napis biały albo czarny - textOn z ui-panel.js)
+  const card = onlineElement("online-end-card");
+  card.style.setProperty("--c", onlineResult.winnerColor);
+  card.style.setProperty("--c-text", textOn(onlineResult.winnerColor));
+  // "Wygrywa" i nazwa zwycięzcy (gdy jej nie znamy - np. powrót do skończonej gry - obu nie ma)
+  const hasName = onlineResult.winnerName !== "";
+  showElement(onlineElement("online-end-sub"), hasName);
+  showElement(onlineElement("online-end-winner"), hasName);
+  setText(onlineElement("online-end-winner"), onlineResult.winnerName);
+  setText(onlineElement("online-end-reason"), endReasonText(onlineResult));
 
   // Ranking: 10 → 12 (+2)
-  let ratingText = "Ranking: liczę...";
+  let ratingText = "Ranking: liczę…";
   if (onlineResult.ratingAfter !== null) {
     const change = onlineResult.ratingAfter - onlineResult.ratingBefore;
     ratingText = "Ranking: " + onlineResult.ratingBefore + " → " + onlineResult.ratingAfter +
       " (" + (change >= 0 ? "+" : "") + change + ")";
   }
-  drawText(ratingText, 400, 365, 26, "#000000");
-
-  getButtons().forEach(drawButton);
+  setText(onlineElement("online-end-rating"), ratingText);
 }
 
-// =====================================================
-//  PRZYCISKI
-// =====================================================
-
-function getMultiMenuButtons() {
-  const buttons = [
-    { label: "WSTECZ", x: 20, y: 530, w: 160, h: 50, fontSize: 22,
-      onClick: () => goToScreen("title") },
-  ];
-
-  if (onlineStatus === "ready") {
-    buttons.push({ label: "◀", x: 230, y: 283, w: 34, h: 34, fontSize: 16,
-      onClick: () => changeOnlineCountry(-1) });
-    buttons.push({ label: "▶", x: 536, y: 283, w: 34, h: 34, fontSize: 16,
-      onClick: () => changeOnlineCountry(1) });
-    buttons.push({ label: "WYSZUKAJ GRĘ", x: 260, y: 380, w: 280, h: 60,
-      onClick: startSearch });
-  }
-  if (onlineStatus === "error") {
-    buttons.push({ label: "SPRÓBUJ ZNOWU", x: 260, y: 380, w: 280, h: 60, fontSize: 24,
-      onClick: openMultiplayer });
-  }
-  return buttons;
+// Woła ją pętla gry (game.js) na ekranach z ONLINE_SCREENS
+function renderOnlineScreen() {
+  if (currentScreen === "multiMenu") renderMultiMenu();
+  if (currentScreen === "searching") renderSearching();
+  if (currentScreen === "onlineEnd") renderOnlineEnd();
 }
 
-function getSearchingButtons() {
-  if (foundRoomCode) {
-    return [
-      { label: "MENU", x: 260, y: 450, w: 280, h: 60,
-        onClick: () => { leaveOnlineGame(); goToScreen("title"); } },
-    ];
+// Tylko do zrzutów ekranu (adres ?ekran=multi / szukanie / koniec-online / przegrana-online):
+// udajemy dane z bazy i NIGDZIE się nie łączymy
+function showFakeOnlineScreen(screen) {
+  onlineStatus = "ready";
+  onlineProfile = { rating: 12, wins: 3, losses: 2 };
+  if (screen === "multi") goToScreen("multiMenu");
+  if (screen === "szukanie") {
+    foundRoomCode = null;
+    searchStartedAt = Date.now() - 12000;   // "szukam od 12 sekund"
+    goToScreen("searching");
   }
-  return [
-    { label: "ANULUJ", x: 260, y: 450, w: 280, h: 60,
-      onClick: stopSearch },
-  ];
-}
-
-// =====================================================
-//  RYSOWANIE EKRANÓW
-// =====================================================
-
-function drawMultiMenuScreen() {
-  drawPaper();
-  drawBigTitle("MULTIPLAYER", 80, 56);
-
-  if (onlineStatus === "connecting") {
-    drawText("Łączę z serwerem gry...", canvas.width / 2, 220, 24, "#000000");
+  if (screen === "koniec-online" || screen === "przegrana-online") {
+    const won = screen === "koniec-online";
+    onlineResult = {
+      iWon: won, reason: won ? "win" : "surrender",
+      winnerName: won ? COUNTRIES[onlineCountry].name : "Niebieski",
+      winnerColor: won ? COUNTRIES[onlineCountry].color : "#3d7bfd",
+      ratingBefore: 12, ratingAfter: won ? 14 : 11,
+    };
+    goToScreen("onlineEnd");
   }
-
-  if (onlineStatus === "captcha") {
-    // Pod napisem leży okienko captchy z Cloudflare (#captcha-box)
-    drawText("Sprawdzam, czy jesteś człowiekiem", canvas.width / 2, 200, 26, "#000000");
-    drawText("(tylko za pierwszym razem)", canvas.width / 2, 234, 16, "#555555");
-  }
-
-  if (onlineStatus === "ready") {
-    // Ranking
-    drawText("Twój ranking: " + onlineProfile.rating, canvas.width / 2, 170, 32, "#000000");
-    drawText("Wygrane: " + onlineProfile.wins + "    Przegrane: " + onlineProfile.losses,
-      canvas.width / 2, 210, 18, "#555555");
-
-    // Wybór kraju: ◀ [kwadracik w kolorze] nazwa ▶
-    drawText("Twój kraj:", canvas.width / 2, 260, 20, "#000000");
-    const country = COUNTRIES[onlineCountry];
-    ctx.fillStyle = country.color;
-    ctx.fillRect(280, 288, 24, 24);
-    ctx.strokeStyle = "#000000";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(280, 288, 24, 24);
-    drawText(country.name, 420, 300, 20, "#000000");
-
-    drawText("Gra 1 na 1 - plansza MAŁA", canvas.width / 2, 470, 16, "#555555");
-  }
-
-  getButtons().forEach(drawButton);
-  drawMessage(350);
-}
-
-function drawSearchingScreen() {
-  drawPaper();
-
-  if (foundRoomCode) {
-    drawBigTitle(resumingGame ? "WRACAM DO GRY" : "MAMY PRZECIWNIKA!", 150, 44);
-    drawText("Kod gry: " + foundRoomCode, canvas.width / 2, 250, 28, "#000000");
-    drawText("Przygotowuję planszę...", canvas.width / 2, 300, 18, "#555555");
-  } else {
-    // Kropki po "Szukam przeciwnika" mrugają: . .. ...
-    const dots = ".".repeat(1 + Math.floor(time / 30) % 3);
-    drawBigTitle("Szukam przeciwnika" + dots, 150, 40);
-
-    const seconds = (Date.now() - searchStartedAt) / 1000;
-    drawText(formatClock(seconds), canvas.width / 2, 240, 48, "#000000");
-
-    // Kogo szukamy (zasada: najpierw ± 5, po 30 s każdego)
-    let who = "Każdy przeciwnik";
-    if (seconds < ANYONE_AFTER_SECONDS) {
-      const low = Math.max(0, onlineProfile.rating - RATING_RANGE);
-      const high = onlineProfile.rating + RATING_RANGE;
-      who = "Ranking od " + low + " do " + high;
-    }
-    drawText(who, canvas.width / 2, 300, 20, "#555555");
-  }
-
-  getButtons().forEach(drawButton);
-  drawMessage(390);
 }

@@ -60,6 +60,11 @@ shot komputer-ratusz   1280,800 "ekran=gra&zaznacz=ratusz"
 shot komputer-jednostka 1280,800 "ekran=gra&zaznacz=jednostka"
 shot komputer-stawianie 1280,800 "ekran=gra&zaznacz=stawianie"
 shot komputer-zwyciestwo 1280,800 "ekran=zwyciestwo"
+shot komputer-pauza     1280,800 "ekran=gra-bot&pauza=pomoc"
+shot komputer-multi     1280,800 "ekran=multi"
+shot komputer-szukanie  1280,800 "ekran=szukanie"
+shot komputer-koniec-online 1280,800 "ekran=koniec-online"
+shot komputer-przegrana-online 1280,800 "ekran=przegrana-online"
 shot komputer-przyblizona 1280,800 "ekran=gra-bot&plansza=duza&przybliz=2"
 shot komputer-komunikat 1280,800 "ekran=gra&zaznacz=ratusz&komunikat=Za mało punktów budowy (masz 2, potrzeba 4)."
 shot komputer-walka-lot 1280,800 "ekran=gra&walka=0.55"
@@ -78,6 +83,11 @@ shot telefon-ratusz    390,844  "ekran=gra&zaznacz=ratusz" tests/telefon.html
 shot telefon-gra-duza  390,844  "ekran=gra-bot&plansza=duza&dotyk=1" tests/telefon.html
 shot telefon-wieksza   390,844  "ekran=gra&zaznacz=ratusz&wieksza=1&dotyk=1" tests/telefon.html
 shot telefon-stawianie 390,844  "ekran=gra&zaznacz=stawianie&dotyk=1" tests/telefon.html
+shot telefon-zwyciestwo 390,844 "ekran=zwyciestwo"       tests/telefon.html
+shot telefon-pauza     390,844  "ekran=gra&pauza=pomoc"  tests/telefon.html
+shot telefon-multi     390,844  "ekran=multi"            tests/telefon.html
+shot telefon-szukanie  390,844  "ekran=szukanie"         tests/telefon.html
+shot telefon-koniec-online 390,844 "ekran=koniec-online" tests/telefon.html
 shot telefon-komunikat 390,844  "ekran=gra&zaznacz=ratusz&dotyk=1&komunikat=Za mało punktów budowy (masz 2, potrzeba 4)." tests/telefon.html
 
 echo "Gotowe: $OUT"

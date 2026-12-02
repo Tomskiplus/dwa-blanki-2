@@ -6,15 +6,7 @@
 // --- Ustawienia (skrzynie z wartościami - zmieniaj śmiało!) ---
 
 const GRID = 20;            // rozmiar jednej kratki na kartce (w pikselach)
-const LINE_WIDTH = 4;       // grubość czarnych linii
 const HOVER_COLOR = "#ffe066";        // kolor ramki wybranej jednostki na planszy
-const SELECTED_COLOR = "#dcebff";     // kolor wybranego przycisku (np. zakładka BUDYNKI)
-
-// Nowy wygląd (kolory jak w makiecie context/design/propozycja-ui.html)
-const INK_COLOR = "#17171c";          // czarny "długopis" - ramki i napisy
-const ACCENT_COLOR = "#ffd23f";       // żółty: przycisk pod myszką i ważne przyciski (KONIEC TURY)
-const ACCENT_HOVER_COLOR = "#ffc21a"; // ważny przycisk pod myszką - trochę ciemniejszy żółty
-const TITLE_SHADOW_COLOR = "#a9c1dc"; // niebieski cień pod wielkimi napisami
 
 // Czcionki (pliki są w assets/fonts/, podpięte w style.css).
 // Na końcu każdej listy jest czcionka "zapasowa", gdyby plik się nie wczytał.
@@ -31,47 +23,33 @@ const BOT_FAST_STEP_MS = 150;   // ...i robi krok co tyle milisekund
 
 const BOARD_PADDING = 14;   // odstęp planszy od brzegu jej canvasu (żeby gruba ramka się mieściła)
 
-// --- Przygotowanie canvasów: mamy DWIE "kartki" ---
-//  boardCanvas = plansza w trakcie gry (jej rozmiar dopasowuje się do okna)
-//  cardCanvas  = stara kartka 800×600 dla ekranów, które jeszcze są na canvasie:
-//                zwycięstwo i gra przez internet (MULTIPLAYER) - przeniesiemy je w fazie 6
+// --- Canvas = plansza w trakcie gry (jej rozmiar dopasowuje się do okna) ---
+// Wszystko inne (menu, panel, ekrany końca gry) to zwykła strona HTML.
 const boardCanvas = document.getElementById("board");
-const cardCanvas = document.getElementById("game");
 
-// canvas i ctx = kartka i "pędzel", którymi rysujemy TERAZ. Cały kod rysujący używa właśnie ich,
-// a pętla gry przed rysowaniem "bierze do ręki" właściwą kartkę (useCanvas).
-let canvas = cardCanvas;
-let ctx = cardCanvas.getContext("2d");
-let viewWidth = cardCanvas.width;    // szerokość kartki w jednostkach, w których rysujemy
-let viewHeight = cardCanvas.height;  // wysokość (na planszy = piksele CSS, na starej kartce = 800×600)
+// ctx = "pędzel" planszy. Cały kod rysujący (plansza, animacje, czat) używa właśnie jego.
+const ctx = boardCanvas.getContext("2d");
+let viewWidth = 0;    // szerokość planszy na ekranie (w pikselach CSS)
+let viewHeight = 0;   // wysokość
 
 // Rozmiar planszy na ekranie (ustawia resizeBoardCanvas): piksele CSS i gęstość ekranu
 const boardSize = { width: 0, height: 0, ratio: 1 };
 
-// Bierze do ręki kartkę "which" (boardCanvas albo cardCanvas)
-function useCanvas(which) {
-  canvas = which;
-  ctx = which.getContext("2d");
-  if (which === boardCanvas) {
-    viewWidth = boardSize.width;
-    viewHeight = boardSize.height;
-    // Ekran "retina": canvas ma więcej pikseli niż CSS - rysujemy w pikselach CSS, a skalę dokłada setTransform
-    ctx.setTransform(boardSize.ratio, 0, 0, boardSize.ratio, 0, 0);
-  } else {
-    viewWidth = which.width;
-    viewHeight = which.height;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-  }
+// Przygotowuje pędzel przed narysowaniem klatki: aktualny rozmiar planszy i skala ekranu.
+// Ekran "retina": canvas ma więcej pikseli niż CSS - rysujemy w pikselach CSS, a skalę dokłada setTransform
+function prepareBoardCanvas() {
+  viewWidth = boardSize.width;
+  viewHeight = boardSize.height;
+  ctx.setTransform(boardSize.ratio, 0, 0, boardSize.ratio, 0, 0);
 }
 
 // --- Stan programu (to, co zmienia się w czasie) ---
 const mouse = { x: -1, y: -1 };  // gdzie jest myszka
 let message = "";                // napis pokazywany po kliknięciu
-let time = 0;                    // licznik czasu do animacji
 
 // Na którym ekranie jesteśmy: "loading", "title", "singleMenu", "editorSetup", "botSetup", "credits", "game", "victory",
 // a w grze przez internet (online.js) także "multiMenu", "searching" i "onlineEnd".
-// Ekrany menu to strona HTML (ui-menu.js: HTML_SCREENS), reszta jest rysowana na canvasie.
+// Wszystkie ekrany poza "game" to strony HTML w #menu (ui-menu.js). Na "game" canvas rysuje planszę.
 // Na start: ekran ładowania (preload.js) - chyba że adres testowy "?ekran=..." mówi, gdzie iść.
 let currentScreen = new URLSearchParams(window.location.search).get("ekran") ? "title" : "loading";
 
@@ -155,7 +133,7 @@ function goToScreen(screenName) {
     clearAttackEffects(); // stare animacje walki nie mogą "wskoczyć" do następnej gry (animations.js)
     boardDesign = null;   // tło z kodu trwa do końca gry (designs.js)
   }
-  showHtmlScreen(screenName);   // ui-menu.js: pokaż stronę HTML albo canvas
+  showHtmlScreen(screenName);   // ui-menu.js: pokaż ekran menu albo ekran gry
 }
 
 // =====================================================
@@ -188,7 +166,7 @@ function drawPaper() {
 }
 
 // =====================================================
-//  NAPISY I PRZYCISKI (wspólne dla wszystkich ekranów)
+//  NAPISY NA PLANSZY
 // =====================================================
 
 // Składa opis czcionki dla canvasu, np. "700 20px Rubik, ..."
@@ -197,32 +175,6 @@ function fontFor(size, kind) {
   if (kind === "title") return "400 " + size + "px " + FONTS.title;  // Bungee ma tylko jedną grubość
   if (kind === "hand") return "700 " + size + "px " + FONTS.hand;
   return "700 " + size + "px " + FONTS.ui;
-}
-
-// Ustawia czcionkę tak, żeby napis zmieścił się w szerokości maxWidth.
-// Zaczyna od rozmiaru size i zmniejsza o 1, aż się zmieści (ale nie mniej niż minSize).
-// Zwraca rozmiar, który wyszedł.
-function fitFont(text, size, kind, maxWidth, minSize) {
-  ctx.font = fontFor(size, kind);
-  while (size > minSize && ctx.measureText(text).width > maxWidth) {
-    size--;
-    ctx.font = fontFor(size, kind);
-  }
-  return size;
-}
-
-// Wielki napis na środku u góry ekranu (z niebieskim cieniem)
-function drawBigTitle(text, y, size) {
-  size = fitFont(text, size, "title", canvas.width - 60, 20);  // długi napis zmniejszamy
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  // Najpierw "cień" przesunięty trochę w bok, potem właściwy napis
-  const shadow = Math.round(size * 0.06);
-  ctx.fillStyle = TITLE_SHADOW_COLOR;
-  ctx.fillText(text, canvas.width / 2 + shadow, y + shadow);
-  ctx.fillStyle = INK_COLOR;
-  ctx.fillText(text, canvas.width / 2, y);
 }
 
 // Zwykły napis (align = "left", "center" albo "right")
@@ -234,74 +186,8 @@ function drawText(text, x, y, size, color, align) {
   ctx.fillText(text, x, y);
 }
 
-// Rysuje ścieżkę prostokąta z zaokrąglonymi rogami (r = promień rogu).
-// Sama ścieżka - kolor i ramkę dodaje ten, kto ją wywołuje (fill / stroke).
-function roundedRectPath(x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);  // róg nie może być większy niż połowa boku
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);  // prawy górny róg
-  ctx.arcTo(x + w, y + h, x, y + h, r);  // prawy dolny
-  ctx.arcTo(x, y + h, x, y, r);          // lewy dolny
-  ctx.arcTo(x, y, x + w, y, r);          // lewy górny
-  ctx.closePath();
-}
-
-// "Gruby" prostokąt jak w makiecie: zaokrąglone rogi, czarna ramka i twardy cień pod spodem
-// (cień = ten sam kształt przesunięty o "depth" pikseli w dół - wygląda jak wypukły klocek)
-function drawChunkyBox(x, y, w, h, radius, depth, fillColor) {
-  ctx.fillStyle = INK_COLOR;
-  roundedRectPath(x, y + depth, w, h, radius);
-  ctx.fill();
-
-  ctx.fillStyle = fillColor;
-  roundedRectPath(x, y, w, h, radius);
-  ctx.fill();
-  ctx.strokeStyle = INK_COLOR;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-}
-
-// Sprawdza, czy punkt (px, py) jest w środku prostokąta (np. przycisku)
-function isInside(px, py, btn) {
-  return px >= btn.x && px <= btn.x + btn.w &&
-         py >= btn.y && py <= btn.y + btn.h;
-}
-
-// Rysuje jeden przycisk - zaokrąglony, z twardym cieniem jak w makiecie.
-// Biały; niebieskawy, gdy jest wybrany (btn.selected); żółty, gdy myszka jest nad nim.
-// btn.primary = ważny przycisk (START, KONIEC TURY) - żółty zawsze.
-// Pod myszką przycisk "podskakuje" o 1 piksel do góry, a cień robi się głębszy.
-function drawButton(btn) {
-  const hovered = isInside(mouse.x, mouse.y, btn);
-
-  let fill = "#ffffff";
-  if (btn.selected) fill = SELECTED_COLOR;
-  if (btn.primary) fill = ACCENT_COLOR;
-  if (hovered) fill = btn.primary ? ACCENT_HOVER_COLOR : ACCENT_COLOR;
-
-  // Mały przycisk = mniejszy cień i mniejsze rogi (żeby nie wchodził na sąsiada)
-  const depth = (btn.h >= 40 ? 4 : 3) + (hovered ? 1 : 0);
-  const radius = Math.min(14, btn.h / 3);
-  const lift = hovered ? -1 : 0;
-  drawChunkyBox(btn.x, btn.y + lift, btn.w, btn.h, radius, depth, fill);
-
-  // Za długi napis? Zmniejszamy czcionkę, aż się zmieści w przycisku (ale nie mniej niż 9)
-  const size = fitFont(btn.label, btn.fontSize || 26, "ui", btn.w - 12, 9);
-  drawText(btn.label, btn.x + btn.w / 2, btn.y + lift + btn.h / 2 + 1, size, INK_COLOR);
-}
-
-// Napis, który pojawia się po kliknięciu (np. "wkrótce!")
-function drawMessage(y) {
-  if (message === "") return; // nic nie kliknięto - nic nie rysujemy
-  drawText(message, canvas.width / 2, y, 20, "#c0392b");
-}
-
 // =====================================================
-//  PRZYCISKI EKRANÓW NA CANVASIE (zwycięstwo, online)
-//  Każdy przycisk: napis, pozycja (x, y), rozmiar (w, h)
-//  i onClick - co się dzieje po kliknięciu.
-//  Przyciski menu i gry są w HTML - patrz ui-menu.js i ui-panel.js.
+//  LISTY DO PANELU (pokazuje je ui-panel.js)
 // =====================================================
 
 // Lista rzeczy do kupienia w panelu wybranego budynku (pokazuje ją ui-panel.js):
@@ -364,26 +250,6 @@ function getBuildableKeys() {
     const type = BUILDING_TYPES[key];
     return type.canBuild && type.era <= era && type.group === buildTab;
   });
-}
-
-function getVictoryButtons() {
-  // Po grze z botem NOWA GRA wraca do ustawień 1 VS BOT, a po EDYTORZE - do EDYTORA
-  const newGameScreen = isBotGame() ? "botSetup" : "editorSetup";
-  return [
-    { label: "NOWA GRA", x: 260, y: 400, w: 280, h: 60,
-      onClick: () => goToScreen(newGameScreen) },
-    { label: "MENU", x: 260, y: 480, w: 280, h: 60,
-      onClick: () => goToScreen("title") },
-  ];
-}
-
-// Zwraca przyciski ekranu, na którym teraz jesteśmy
-function getButtons() {
-  if (currentScreen === "victory") return getVictoryButtons();
-  if (currentScreen === "multiMenu") return getMultiMenuButtons();   // online.js
-  if (currentScreen === "searching") return getSearchingButtons();   // online.js
-  if (currentScreen === "onlineEnd") return getOnlineEndButtons();   // online.js
-  return [];
 }
 
 // Krótki opis, jak gra bot w danym trybie (pokazuje go ekran 1 VS BOT w ui-menu.js)
@@ -477,10 +343,11 @@ function resetBotClock() {
   botStepInfo = "";
 }
 
-// Czy bot ma teraz grać? Tylko na ekranie gry, w jego turze, gdy nikt nie wygrał i nie ma banera
+// Czy bot ma teraz grać? Tylko na ekranie gry, w jego turze, gdy nikt nie wygrał,
+// nie ma banera i nie jest otwarta pauza (ui-panel.js)
 function isBotTurnNow() {
   return currentScreen === "game" && isBotGame() && game.winner === null &&
-    game.current === vsBot.botSlot && !showTurnBanner;
+    game.current === vsBot.botSlot && !showTurnBanner && !isPauseOpen();
 }
 
 // Ile czekać przed następnym krokiem: na początku tury powoli, przy długiej turze szybciej
@@ -1508,35 +1375,6 @@ function getBoardToast() {
   return null;
 }
 
-// Ekran zwycięstwa: duży napis i okienko w kolorze zwycięzcy
-function drawVictoryScreen() {
-  const winner = game.players[game.winner];
-
-  // Napisy: w EDYTORZE "Wygrywa gracz X", z botem - "WYGRAŁEŚ!" albo "BOT WYGRAŁ"
-  let title = "ZWYCIĘSTWO!";
-  let subtitle = "Wygrywa gracz";
-  if (isBotGame()) {
-    const humanWon = game.winner === vsBot.humanSlot;
-    title = humanWon ? "WYGRAŁEŚ!" : "BOT WYGRAŁ";
-    subtitle = humanWon ? "Pokonałeś bota!" : "Wygrywa bot";
-  }
-
-  drawPaper();
-  drawBigTitle(title, 100, 64);
-
-  ctx.fillStyle = winner.color;
-  ctx.fillRect(200, 180, 400, 170);
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = LINE_WIDTH;
-  ctx.strokeRect(200, 180, 400, 170);
-
-  drawText(subtitle, 400, 220, 22, "#ffffff");
-  drawText(winner.colorName, 400, 270, 46, "#ffffff");
-  drawText("w turze " + game.turn, 400, 318, 20, "#ffffff");
-
-  getButtons().forEach(drawButton);
-}
-
 function drawGameScreen() {
   if (boardSize.width === 0) return;   // ekran gry jeszcze się nie ułożył - nie ma gdzie rysować
   drawPaper();
@@ -1545,7 +1383,6 @@ function drawGameScreen() {
   drawAttackEffects();               // animacje walki nad jednostkami (animations.js)
   drawGhost();
   drawFrame();
-  if (online) drawOnlineOverlay();   // czerwony pasek "przeciwnik się rozłączył" (online.js)
   drawChat();                        // wiadomości czatu w lewym dolnym rogu (chat.js)
 }
 
@@ -1553,52 +1390,28 @@ function drawGameScreen() {
 //  MYSZKA
 // =====================================================
 
-// Zamienia pozycję myszki na ekranie na pozycję na kartce "target".
-//  - plansza (boardCanvas): piksele CSS, bo właśnie w nich na niej rysujemy,
-//  - stara kartka (cardCanvas): jednostki 800×600 (na małym ekranie kartka jest zmniejszona).
+// Zamienia pozycję myszki na ekranie na pozycję na planszy (w pikselach CSS, bo w nich rysujemy).
 // clientLeft/clientTop = grubość ramki z CSS - pomijamy ją, żeby kliknięcie trafiało dokładnie pod kursor.
+// Myszka, palec i rysik na planszy (kliknięcie, ramka oddziału, przesuwanie, przybliżanie)
+// są w board-view.js - tam jest "kamera" planszy.
 function getMousePos(event, target) {
   const rect = target.getBoundingClientRect();
-  const x = event.clientX - rect.left - target.clientLeft;
-  const y = event.clientY - rect.top - target.clientTop;
-  if (target === boardCanvas) return { x: x, y: y };
   return {
-    x: x * (target.width / target.clientWidth),
-    y: y * (target.height / target.clientHeight),
+    x: event.clientX - rect.left - target.clientLeft,
+    y: event.clientY - rect.top - target.clientTop,
   };
 }
 
-// --- PLANSZA (boardCanvas) ---
-// Myszka, palec i rysik na planszy (kliknięcie, ramka oddziału, przesuwanie, przybliżanie)
-// są w board-view.js - tam jest "kamera" planszy.
-
-// --- STARA KARTKA (cardCanvas): przyciski ekranu zwycięstwa i MULTIPLAYER ---
-
-// Ruch myszki: zapamiętujemy, gdzie jest, i zmieniamy kursor na "rączkę" nad przyciskiem
-cardCanvas.addEventListener("mousemove", function (event) {
-  const pos = getMousePos(event, cardCanvas);
-  mouse.x = pos.x;
-  mouse.y = pos.y;
-  const overButton = getButtons().some(btn => isInside(mouse.x, mouse.y, btn));
-  cardCanvas.style.cursor = overButton ? "pointer" : "default";
-});
-
-// Kliknięcie: sprawdzamy, który przycisk na TYM ekranie został kliknięty
-cardCanvas.addEventListener("click", function (event) {
-  const pos = getMousePos(event, cardCanvas);
-  for (const btn of getButtons()) {
-    if (isInside(pos.x, pos.y, btn)) {
-      btn.onClick();
-      return; // klikamy tylko jeden przycisk naraz
-    }
-  }
-});
-
-// Klawiatura: R = obróć kształt, Esc = anuluj.
+// Klawiatura: R = obróć kształt, Esc = anuluj (albo zamknij okienko pauzy).
 // (Enter = czat - to obsługuje chat.js)
 document.addEventListener("keydown", function (event) {
   if (isTypingInChat()) return;   // piszę na czacie - litera "r" to litera, a nie obrót!
-  if (currentScreen !== "game" || !action) return;
+  if (currentScreen !== "game") return;
+  if (isPauseOpen()) {            // ui-panel.js: okienko pauzy jest na wierzchu
+    if (event.key === "Escape") closePause();
+    return;                       // w pauzie nic na planszy się nie dzieje
+  }
+  if (!action) return;
 
   if (event.key === "r" || event.key === "R") {
     action.rotation = (action.rotation + 1) % 4;  // 0, 1, 2, 3, i znowu 0
@@ -1611,9 +1424,6 @@ document.addEventListener("keydown", function (event) {
 // =====================================================
 //  PĘTLA GRY - rysuje wszystko od nowa ok. 60 razy na sekundę
 // =====================================================
-
-// Ekrany, które wciąż są na starej kartce 800×600
-const CARD_SCREENS = ["victory", "multiMenu", "searching", "onlineEnd"];
 
 // Jaki utwór ma teraz grać (sound.js): menu, era gracza, którego widok pokazujemy, albo cisza
 // (na ekranie zwycięstwa - żeby było słychać fanfarę)
@@ -1628,27 +1438,22 @@ function currentMusicTheme() {
 }
 
 function gameLoop() {
-  time++;
   setMusicTheme(currentMusicTheme());   // jeśli to ten sam utwór - nic się nie dzieje (sound.js)
   // Gra wygrana? Ekran końca, gdy skończy się animacja ostatniego ciosu (animations.js).
   // Przed rysowaniem - jeśli ekran się zmieni, ta klatka narysuje już ekran końca.
   updatePendingEnd();
 
-  // Rysujemy ekran, na którym teraz jesteśmy.
-  // Ekranów menu (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) nie rysujemy - to strona HTML (ui-menu.js).
+  // Rysujemy ekran, na którym teraz jesteśmy. Canvas rysuje tylko planszę -
+  // reszta to strona HTML, którą tylko odświeżamy (napisy, które zmieniają się z czasem).
   if (currentScreen === "game") {
     runBotStep();      // w turze bota: co pół sekundy jeden krok bota
     updateView();      // board-view.js: kamera pokazuje nowego gracza / ruch bota
-    useCanvas(boardCanvas);
+    prepareBoardCanvas();
     drawGameScreen();
     drawMinimap();     // board-view.js: mała mapa w rogu (tylko gdy plansza jest przybliżona)
     renderGameUi();    // ui-panel.js: pasek, panel i przyciski (strona zmienia się tylko, gdy coś się zmieniło)
-  } else if (CARD_SCREENS.includes(currentScreen)) {
-    useCanvas(cardCanvas);
-    if (currentScreen === "victory") drawVictoryScreen();
-    else if (currentScreen === "multiMenu") drawMultiMenuScreen();   // online.js
-    else if (currentScreen === "searching") drawSearchingScreen();   // online.js
-    else if (currentScreen === "onlineEnd") drawOnlineEndScreen();   // online.js
+  } else if (ONLINE_SCREENS.includes(currentScreen)) {
+    renderOnlineScreen();   // online.js: ranking, zegar szukania, wynik (przychodzą z bazy w trakcie)
   }
 
   requestAnimationFrame(gameLoop); // poproś przeglądarkę o następną klatkę
@@ -1671,12 +1476,14 @@ function loadFonts() {
 
 // Zrzuty ekranu: adres z "?ekran=..." od razu otwiera wybrany ekran (używa tego tests/zrzuty.sh).
 // Zwykła gra (adres bez "?") działa jak zawsze. Przykład: index.html?ekran=gra-bot&plansza=duza
-//   ekran = single, edytor, bot, gra (EDYTOR, 2 graczy), gra-bot (1 VS BOT), zwyciestwo
+//   ekran = single, edytor, bot, gra (EDYTOR, 2 graczy), gra-bot (1 VS BOT), zwyciestwo,
+//           multi, szukanie, koniec-online, przegrana-online (ekrany gry przez internet - udawane, bez łączenia)
 //   plansza = mala, srednia, duza;  gracze = 2-8 (EDYTOR);  baner=1 = zostaw baner "Tura gracza"
 //   zaznacz = ratusz, jednostka albo stawianie (co ma być wybrane w panelu)
 //   przybliz = ile razy kliknąć "+" (plansza przybliżona + minimapa);  wieksza=1 = większa plansza (telefon)
 //   dotyk=1 = udajemy ekran dotykowy (przycisk Ramka, podpowiedzi dla palca)
 //   obraz = klucz jednostki albo budynku - od razu otwiera powiększony obrazek (np. obraz=piechur)
+//   pauza = 1 (okienko pauzy) albo pomoc (pauza z rozwiniętą ściągą "Jak grać?")
 function openScreenFromAddress() {
   const params = new URLSearchParams(window.location.search);
   const screen = params.get("ekran");
@@ -1698,6 +1505,9 @@ function openScreenFromAddress() {
     startGame();
     game.winner = 0;   // udajemy, że wygrał gracz 1
     goToScreen("victory");
+  }
+  else if (["multi", "szukanie", "koniec-online", "przegrana-online"].includes(screen)) {
+    showFakeOnlineScreen(screen);   // online.js
   }
 
   if (currentScreen === "game") {
@@ -1725,6 +1535,12 @@ function openScreenFromAddress() {
     // Pokaz animacji walki zatrzymany w jednej chwili (do zrzutów), np. &walka=0.5 (animations.js)
     const fightProgress = params.get("walka");
     if (fightProgress !== null) startFightDemo(Number(fightProgress));
+    // Okienko pauzy (ui-panel.js): pauza=1, a pauza=pomoc = od razu z rozwiniętą ściągą
+    const pause = params.get("pauza");
+    if (pause) {
+      openPause();
+      if (pause === "pomoc") setPauseHelp(true);
+    }
     // Powiększony obrazek (ui-panel.js)
     const art = params.get("obraz");
     if (art && (UNIT_TYPES[art] || BUILDING_TYPES[art])) {

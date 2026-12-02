@@ -40,6 +40,8 @@ const eraButton = document.getElementById("btn-era");
 const endTurnButton = document.getElementById("btn-end");
 const banner = document.getElementById("banner");
 const artView = document.getElementById("artview");
+const pauseView = document.getElementById("pause");
+const boardAlert = document.getElementById("board-alert");
 
 // =====================================================
 //  POMOCNICY
@@ -621,14 +623,48 @@ function renderBanner() {
   setText(document.getElementById("banner-hint"), hint);
 }
 
+// Czerwony pasek nad planszą: "Przeciwnik się rozłączył - czekamy 1:30" (online.js).
+// Gdy wisi, dymek z komunikatem zjeżdża niżej (klasa has-alert w style.css), żeby się nie nakładały.
+function renderAlert() {
+  const text = online ? getDisconnectNotice() : "";
+  boardAlert.hidden = text === "";
+  setText(boardAlert, text);
+  boardAlert.parentElement.classList.toggle("has-alert", text !== "");
+}
+
 // Woła ją pętla gry (game.js) co klatkę na ekranie gry
 function renderGameUi() {
   if (!game) return;
   renderHud();
   renderPanel();
   renderToast();
+  renderAlert();
   renderActions();
   renderBanner();
+}
+
+// =====================================================
+//  PAUZA (przycisk MENU w EDYTORZE i z botem)
+//  Wróć do gry / Jak grać? / Wyjdź do menu. W pauzie bot czeka (isBotTurnNow w game.js).
+// =====================================================
+
+function isPauseOpen() {
+  return !pauseView.hidden;
+}
+
+function openPause() {
+  pauseView.hidden = false;
+  setPauseHelp(false);   // ściąga zwinięta - okienko jest małe i od razu widać "Wróć do gry"
+}
+
+function closePause() {
+  pauseView.hidden = true;
+}
+
+// Rozwija (open = true) albo zwija ściągę ze sterowania
+function setPauseHelp(open) {
+  document.getElementById("pause-help").hidden = !open;
+  document.getElementById("pause-help-btn").setAttribute("aria-expanded", String(open));
 }
 
 // =====================================================
@@ -682,9 +718,13 @@ gameScreen.addEventListener("click", function (event) {
     showTurnBanner = false;
     return;
   }
-  // Kliknięcie w ciemne tło wokół powiększonego obrazka - zamykamy
+  // Kliknięcie w ciemne tło wokół powiększonego obrazka albo pauzy - zamykamy
   if (event.target === artView) {
     artView.hidden = true;
+    return;
+  }
+  if (event.target === pauseView) {
+    closePause();
     return;
   }
   // Stuknięcie w element paska z podpowiedzią (punkty, era, tura...) - dymek z jej tekstem.
@@ -703,10 +743,14 @@ gameScreen.addEventListener("click", function (event) {
 
   switch (data.act) {
     case "menu":
-      if (!online) goToScreen("title");
+      if (!online) openPause();
       else if (!online.ended) getSurrenderButton().onClick();   // online.js: "PODDAJ SIĘ" -> "NA PEWNO?"
       // online.ended: gra już skończona, za chwilę ekran końca - poddawać się nie ma czego
       break;
+    // Okienko pauzy
+    case "resume": closePause(); break;
+    case "help": setPauseHelp(document.getElementById("pause-help").hidden); break;
+    case "quit": goToScreen("title"); break;   // showHtmlScreen (ui-menu.js) chowa też pauzę
     case "mute": {
       const chatButton = getChatButtons()[0];   // chat.js
       if (chatButton) chatButton.onClick();

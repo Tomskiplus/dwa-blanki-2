@@ -101,7 +101,7 @@ body {
     var(--desk);
 }
 
-/* "Pudełko" z grą - pole czatu ustawiamy względem niego.
+/* "Pudełko" z grą - w środku menu albo ekran gry.
    Szerokość: 808 px (kartka 800 + ramka 2×4), ale nigdy szerzej niż ekran minus margines.
    Bez tego na telefonie kartka wychodziła poza prawą krawędź ekranu. */
 #game-wrap {
@@ -112,24 +112,12 @@ body {
   container: wrap / inline-size;
 }
 
-/* hidden = schowane (canvas, gdy widać menu, i menu, gdy widać canvas).
+/* hidden = schowane (menu, gdy widać ekran gry, i schowane kawałki ekranów).
    Potrzebne, bo "display" niżej wygrałoby z atrybutem hidden. */
-#game[hidden],
 #menu[hidden],
+#menu [hidden],
 .prow[hidden] {
-  display: none;
-}
-
-/* Ramka wokół canvasu - kartka położona na biurku, z twardym cieniem jak przyciski */
-#game {
-  display: block;    /* bez dziwnej szparki pod canvasem */
-  width: 100%;       /* tyle, ile pudełko - na małym ekranie kartka się zmniejszy */
-  height: auto;      /* wysokość sama się dopasuje (proporcje 800×600) */
-  box-sizing: border-box;
-  border: 4px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35), 0 20px 40px rgba(0, 0, 0, 0.45);
+  display: none !important;
 }
 
 /* Pole czatu - lewy dolny róg planszy. Pozycja w procentach,
@@ -148,21 +136,20 @@ body {
   outline: none;
 }
 
-/* Okienko captchy - na środku ekranu, czyli na środku "kartki" z grą */
+/* Okienko captchy - na ekranie MULTIPLAYER, na środku pod napisem "Sprawdzam, czy jesteś człowiekiem" */
 #captcha-box {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
+  display: flex;
+  justify-content: center;
+  margin: 18px 0;
+  min-height: 65px;   /* tyle ma okienko Cloudflare - ekran nie "skacze", gdy się pojawi */
 }
 
 /* =====================================================
-   MENU W HTML (ekran tytułowy, SINGLEPLAYER, 1 VS BOT, EDYTOR) - obsługa w ui-menu.js.
+   MENU W HTML (tytuł, SINGLEPLAYER, 1 VS BOT, EDYTOR, zwycięstwo, MULTIPLAYER) - obsługa w ui-menu.js.
    Wzór: context/design/propozycja-ui.html (część "1 · Menu").
    ===================================================== */
 
-/* Pudełko menu ma ten sam rozmiar i ramkę co kartka z grą (canvas 800×600 + ramka) */
+/* Pudełko menu: kartka 800×600 z ramką, położona na biurku, z twardym cieniem jak przyciski */
 #menu {
   display: flex;
   flex-direction: column;
@@ -182,7 +169,7 @@ body {
 .screen { display: none; flex: 1; flex-direction: column; }
 .screen.active { display: flex; animation: screenIn 0.25s ease; }
 
-/* Kartka w kratkę - tło wszystkich ekranów menu (kratka 20 px, jak na canvasie) */
+/* Kartka w kratkę - tło wszystkich ekranów menu (kratka 20 px, jak na planszy) */
 .paper {
   position: relative;
   flex: 1;
@@ -550,6 +537,66 @@ body {
 .prow-label { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
 .prow .picker-name { font-size: 0.88rem; font-weight: 600; }
 
+/* --- Ekrany końca gry i szukania: wszystko na środku kartki --- */
+.end-screen .paper { display: grid; place-items: center; }
+.end-box { display: grid; justify-items: center; gap: 18px; width: min(600px, 100%); text-align: center; }
+/* Wielki tytuł z niebieskim cieniem (jak logo) */
+.end-title {
+  margin: 0;
+  font: 400 clamp(2rem, 9cqi, 3.6rem)/1.05 var(--font-display);
+  color: var(--ink);
+  text-shadow: 4px 4px 0 var(--title-shadow);
+  text-transform: uppercase;
+}
+/* Okienko w kolorze zwycięzcy (kolor w --c, kolor napisu w --c-text - ustawia JS) */
+.winner-card {
+  display: grid;
+  gap: 4px;
+  width: min(460px, 100%);
+  padding: 20px 24px;
+  background: var(--c, #888888);
+  color: var(--c-text, #ffffff);
+  border: 4px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 6px 0 var(--line);
+  animation: popIn 0.32s cubic-bezier(0.2, 1.4, 0.5, 1);
+}
+.winner-card small { font: 700 1rem var(--font-ui); opacity: 0.9; }
+.winner-card b { font: 400 clamp(1.6rem, 6cqi, 2.4rem)/1.1 var(--font-display); text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.22); }
+.winner-card span { font: 600 1rem var(--font-ui); }
+.end-buttons { display: grid; gap: 12px; width: min(320px, 100%); }
+.end-buttons .btn-start { width: 100%; margin: 0; }
+/* Zwykły biały przycisk obok żółtego (MENU, ANULUJ) - nie pulsuje i jest trochę mniejszy */
+.btn-start.btn-plain { background: var(--btn-bg); animation: none; font-size: clamp(1.1rem, 4cqi, 1.5rem); }
+.btn-start.btn-plain:hover { background: var(--accent); }
+.end-rating { margin: 0; font: 800 1.4rem var(--font-ui); }
+
+/* Szukanie przeciwnika: kropki mają stałe miejsce (tytuł nie skacze, gdy ich przybywa) */
+.search-title { font-size: clamp(1.4rem, 4.2cqi, 2rem); }
+.search-dots { display: inline-block; width: 1.6em; text-align: left; }
+.search-clock { font: 400 3rem var(--font-display); font-variant-numeric: tabular-nums; }
+#search-who { margin: 0; }
+
+/* MULTIPLAYER: ranking obok wyboru kraju */
+.online-cards { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+.rating-card { display: grid; justify-items: center; align-content: center; gap: 2px; text-align: center; }
+.rating-card b { font: 400 2.6rem/1.1 var(--font-display); }
+.rating-card span { font: 600 0.9rem var(--font-ui); color: var(--ink-soft); }
+.online-status { margin: 30px 0 0; text-align: center; font-size: 1.6rem; }
+.online-note { margin: 16px 0 0; text-align: center; }
+/* Czerwony napis błędu (np. brak internetu) */
+.menu-error {
+  margin: 16px auto 0;
+  max-width: 520px;
+  padding: 10px 14px;
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  background: #ffd2d2;
+  color: #7a1418;
+  font: 700 0.95rem/1.35 var(--font-ui);
+  text-align: center;
+}
+
 /* --- Animacje --- */
 @keyframes screenIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes float { from { translate: 0 -5px; } to { translate: 0 5px; } }
@@ -576,6 +623,7 @@ body {
   .mode-card b { font-size: 1.2rem; }
 
   .versus { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .online-cards { gap: 12px; }
   .vs-badge { justify-self: center; margin: -8px 0; position: relative; z-index: 1; width: 46px; height: 46px; font-size: 0.95rem; }
 }
 
@@ -790,6 +838,28 @@ kbd {
   transition: opacity 0.4s;
 }
 .board-toast[hidden] { display: none; }
+/* Gdy wisi czerwony pasek "przeciwnik się rozłączył" - dymek zjeżdża pod niego */
+.board-wrap.has-alert .board-toast { top: 72px; }
+
+/* Czerwony pasek u góry planszy: przeciwnik się rozłączył (ui-panel.js, renderAlert) */
+.board-alert {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 4;
+  margin: 0;
+  padding: 10px 14px;
+  border: 3px solid var(--line);
+  border-radius: 12px;
+  background: #c0392b;
+  color: #ffffff;
+  font: 700 1rem var(--font-ui);
+  font-variant-numeric: tabular-nums;   /* cyfry zegara mają równą szerokość - napis nie drga */
+  text-align: center;
+  pointer-events: none;
+}
+.board-alert[hidden] { display: none; }
 .board-toast.out { opacity: 0; }
 .toast-bad { background: #ffd2d2; color: #7a1418; }
 .toast-info { background: #d6e4ff; color: #173a80; }
@@ -1101,6 +1171,22 @@ kbd {
 }
 .art-modal h2 { margin: 4px 0 0; font: 400 1.5rem var(--font-display); }
 .art-big { position: relative; width: 100%; aspect-ratio: 1; border: 3px solid var(--line); border-radius: 16px; overflow: hidden; background: #efe2c4; }
+/* Pauza: kolumna przycisków, pod nimi ściąga ze sterowania */
+.pause-modal { width: min(400px, 100%); max-height: 100%; overflow-y: auto; }
+.pause-modal h2 { margin: 0; font: 400 1.7rem var(--font-display); }
+.pause-help {
+  margin: 0;
+  padding: 12px 14px 12px 30px;
+  text-align: left;
+  background: var(--surface-2);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font: 500 0.9rem/1.4 var(--font-ui);
+}
+.pause-help[hidden] { display: none; }
+.pause-help li + li { margin-top: 6px; }
+.pause-note { margin: -4px 0 0; font-size: 1.05rem; }
+#pause:not([hidden]) { display: flex; align-items: center; justify-content: center; }
 .art-spec { margin: 0; font: 500 0.85rem/1.4 var(--font-ui); color: var(--ink-soft); }
 
 @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }

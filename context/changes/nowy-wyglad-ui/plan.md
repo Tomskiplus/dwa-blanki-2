@@ -408,10 +408,10 @@ Jak zrobiliśmy (2026-11-25):
 
 #### Automated
 
-- [ ] 6.1 Testy przechodzą: `node tests/run-tests.js`
-- [ ] 6.2 W `game.js` nie ma już stałych `PANEL_X` / `BOARD_AREA`
+- [x] 6.1 Testy przechodzą: `node tests/run-tests.js`
+- [x] 6.2 W `game.js` nie ma już stałych `PANEL_X` / `BOARD_AREA`
 
 #### Manual
 
-- [ ] 6.3 Pełna gra online (2 przeglądarki) od MULTIPLAYER do końca gry w nowym wyglądzie
-- [ ] 6.4 README opisuje nowe sterowanie
+- [x] 6.3 Pełna gra online (2 przeglądarki) od MULTIPLAYER do końca gry w nowym wyglądzie
+- [x] 6.4 README opisuje nowe sterowanie

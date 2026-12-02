@@ -8,13 +8,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- "Pudełko" na grę: canvas i pole czatu leżą w nim razem,
-       więc pole zawsze jest na rogu planszy (nawet gdy kartka się zmniejszy) -->
+  <!-- "Pudełko" na grę: w środku albo menu (#menu), albo ekran gry (#game-screen) -->
   <div id="game-wrap">
-    <!-- Canvas = nasza "kartka w kratkę", na której rysujemy grę.
-         Schowany (hidden), gdy widać menu w HTML - pokazuje go ui-menu.js -->
-    <canvas id="game" width="800" height="600" hidden></canvas>
-
     <!-- ===== MENU W HTML (obsługa: ui-menu.js, wygląd: style.css) =====
          Każda sekcja = jeden ekran. data-screen = nazwa ekranu z game.js (currentScreen).
          data-go = na jaki ekran przejść po kliknięciu, data-action = co zrobić. -->
@@ -232,6 +227,93 @@
           </div>
         </div>
       </section>
+
+      <!-- ================= ZWYCIĘSTWO (EDYTOR i 1 VS BOT) =================
+           Napisy i kolor zwycięzcy wpisuje ui-menu.js (renderVictory) -->
+      <section class="screen end-screen" data-screen="victory">
+        <div class="paper">
+          <div class="end-box">
+            <h1 class="end-title" id="victory-title">Zwycięstwo!</h1>
+            <div class="winner-card" id="victory-card">
+              <small id="victory-sub">Wygrywa gracz</small>
+              <b id="victory-name">Czerwony</b>
+              <span id="victory-turn">w turze 1</span>
+            </div>
+            <div class="end-buttons">
+              <button class="btn btn-primary btn-start" data-action="new-game">Nowa gra</button>
+              <button class="btn btn-start btn-plain" data-go="title">Menu</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MULTIPLAYER (online.js: renderMultiMenu) ================= -->
+      <section class="screen" data-screen="multiMenu">
+        <div class="paper">
+          <div class="content">
+            <header class="screen-head">
+              <button class="btn btn-back" data-go="title"><span data-icon="left" data-size="18"></span>Wstecz</button>
+              <h2>Multiplayer</h2>
+            </header>
+            <!-- "Łączę z serwerem..." albo "Sprawdzam, czy jesteś człowiekiem" -->
+            <p class="online-status hand" id="multi-status" hidden></p>
+            <!-- Okienko captchy Cloudflare (wstawia je online.js). Schowane, dopóki nie jest potrzebne -->
+            <div id="captcha-box" hidden></div>
+
+            <!-- Połączeni: ranking, wybór kraju i WYSZUKAJ GRĘ -->
+            <div class="online-ready" id="multi-ready" hidden>
+              <div class="versus online-cards">
+                <div class="card rating-card">
+                  <div class="who">Twój ranking</div>
+                  <b id="multi-rating">0</b>
+                  <span id="multi-record"></span>
+                </div>
+                <!-- Wybór kraju: środek wypełnia ui-menu.js (te same klocki co w 1 VS BOT) -->
+                <div class="card" data-online-card></div>
+              </div>
+              <p class="online-note hand">gra 1 na 1 · plansza mała · 5 minut na turę</p>
+              <button class="btn btn-primary btn-start" data-action="search">Wyszukaj grę</button>
+            </div>
+            <button class="btn btn-primary btn-start" id="multi-retry" data-action="multiplayer" hidden>Spróbuj znowu</button>
+            <p class="menu-error" id="multi-error" role="alert" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SZUKANIE PRZECIWNIKA (online.js: renderSearching) ================= -->
+      <section class="screen end-screen" data-screen="searching">
+        <div class="paper">
+          <div class="end-box">
+            <h1 class="end-title search-title"><span id="search-title">Szukam przeciwnika</span><span class="search-dots" id="search-dots"></span></h1>
+            <b class="search-clock" id="search-clock">0:00</b>
+            <p class="hand" id="search-who"></p>
+            <p class="menu-error" id="search-error" role="alert" hidden></p>
+            <div class="end-buttons">
+              <button class="btn btn-start btn-plain" id="search-cancel" data-action="stop-search">Anuluj</button>
+              <button class="btn btn-start btn-plain" id="search-menu" data-action="leave-online" hidden>Menu</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= KONIEC GRY PRZEZ INTERNET (online.js: renderOnlineEnd) ================= -->
+      <section class="screen end-screen" data-screen="onlineEnd">
+        <div class="paper">
+          <div class="end-box">
+            <h1 class="end-title" id="online-end-title">Zwycięstwo!</h1>
+            <div class="winner-card" id="online-end-card">
+              <small id="online-end-sub">Wygrywa</small>
+              <b id="online-end-winner"></b>
+              <span id="online-end-reason"></span>
+            </div>
+            <p class="end-rating" id="online-end-rating"></p>
+            <div class="end-buttons">
+              <button class="btn btn-primary btn-start" data-action="search">Szukaj znowu</button>
+              <button class="btn btn-start btn-plain" data-go="title">Menu</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- ===== EKRAN GRY (obsługa: ui-panel.js, wygląd: style.css) =====
@@ -291,6 +373,8 @@
         <!-- Dymek u góry planszy: co się przed chwilą stało albo dlaczego czegoś nie można
              (ui-panel.js, renderToast). Nad planszą, więc widać go bez przewijania -->
         <p class="board-toast" id="board-toast" role="status" aria-live="polite" hidden></p>
+        <!-- Czerwony pasek "Przeciwnik się rozłączył - czekamy 1:30" (gra przez internet, ui-panel.js) -->
+        <p class="board-alert" id="board-alert" role="alert" hidden></p>
         <!-- Jednorazowa podpowiedź dla komputera -->
         <p class="board-hint" id="board-hint" hidden>Strzałki ← ↑ → ↓ przesuwają planszę</p>
         <!-- Pole do pisania na czacie (Enter). Schowane, dopóki go nie otworzysz -->
@@ -323,6 +407,25 @@
         </div>
       </div>
 
+      <!-- Pauza: przycisk MENU w trakcie gry (EDYTOR i 1 VS BOT). Bot w pauzie czeka. -->
+      <div class="overlay" id="pause" hidden>
+        <div class="modal pause-modal" role="dialog" aria-label="Pauza">
+          <h2>Pauza</h2>
+          <button class="btn btn-primary" data-act="resume">Wróć do gry</button>
+          <button class="btn" data-act="help" aria-expanded="false" id="pause-help-btn">Jak grać?</button>
+          <!-- Ściąga ze sterowania - rozwija się po kliknięciu "Jak grać?" -->
+          <ul class="pause-help" id="pause-help" hidden>
+            <li><b>Kliknij</b> budynek albo jednostkę, potem kratkę – postawisz, ruszysz albo zaatakujesz.</li>
+            <li><b>R</b> albo <b>⟳</b> – obróć stawiany kształt. <b>Esc</b> albo prawy przycisk – anuluj.</li>
+            <li><b>Przeciągnij myszką</b> po jednostkach – ramka zrobi z nich oddział (na telefonie: przycisk Ramka).</li>
+            <li><b>Strzałki</b> albo przeciągnięcie palcem – przesuwanie planszy. <b>Kółko</b>, szczypanie albo <b>+ −</b> – przybliżanie.</li>
+            <li>Najedź albo stuknij w punkty, erę czy statystyki – pokaże się dymek z wyjaśnieniem.</li>
+          </ul>
+          <button class="btn btn-ghost" data-act="quit">Wyjdź do menu</button>
+          <p class="pause-note hand">wyjście kończy tę grę</p>
+        </div>
+      </div>
+
       <!-- Powiększony obrazek jednostki albo budynku (po kliknięciu w ramkę w panelu) -->
       <div class="overlay" id="artview" hidden>
         <div class="modal art-modal" role="dialog" aria-label="Obrazek">
@@ -337,9 +440,6 @@
       </div>
     </section>
   </div>
-
-  <!-- "Pudełko" na captchę (okienko z Cloudflare leży NA grze). Schowane, dopóki nie jest potrzebne -->
-  <div id="captcha-box" hidden></div>
 
   <!-- Podpinamy pliki gry (na końcu, żeby canvas już istniał).
        Kolejność jest ważna: najpierw dane, potem zasady, na końcu ekrany. -->
@@ -378,7 +478,7 @@
   <!-- Ekran ładowania: wczytuje z góry obrazki i głosy, potem przycisk ROZPOCZNIJ -->
   <script src="preload.js"></script>
   <script src="game.js"></script>
-  <!-- Menu w HTML (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) - po game.js, bo korzysta z jego ustawień -->
+  <!-- Menu w HTML (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT, zwycięstwo, MULTIPLAYER) - po game.js, bo korzysta z jego ustawień -->
   <script src="ui-menu.js"></script>
   <!-- Pasek, panel i przyciski w trakcie gry -->
   <script src="ui-panel.js"></script>
