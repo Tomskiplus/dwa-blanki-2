@@ -1479,6 +1479,7 @@ function loadFonts() {
 //   ekran = single, edytor, bot, gra (EDYTOR, 2 graczy), gra-bot (1 VS BOT), zwyciestwo,
 //           multi, szukanie, koniec-online, przegrana-online (ekrany gry przez internet - udawane, bez łączenia)
 //   plansza = mala, srednia, duza;  gracze = 2-8 (EDYTOR);  baner=1 = zostaw baner "Tura gracza"
+//   kraje = kolory graczy w EDYTORZE (numery z COUNTRIES), np. kraje=1,1 = dwa razy "Ciemnopomarańczowy"
 //   zaznacz = ratusz, jednostka albo stawianie (co ma być wybrane w panelu)
 //   przybliz = ile razy kliknąć "+" (plansza przybliżona + minimapa);  wieksza=1 = większa plansza (telefon)
 //   dotyk=1 = udajemy ekran dotykowy (przycisk Ramka, podpowiedzi dla palca)
@@ -1494,6 +1495,13 @@ function openScreenFromAddress() {
   }
   const players = Number(params.get("gracze"));
   if (players >= MIN_PLAYERS && players <= MAX_PLAYERS) setup.playerCount = players;
+  // kraje = numery kolorów z listy COUNTRIES po przecinku, np. kraje=1,1 (dwa razy najdłuższa nazwa)
+  const countries = params.get("kraje");
+  if (countries) {
+    countries.split(",").map(Number).forEach((country, index) => {
+      if (COUNTRIES[country]) setup.countries[index] = country;
+    });
+  }
 
   if (screen === "single") goToScreen("singleMenu");
   else if (screen === "autorzy") goToScreen("credits");

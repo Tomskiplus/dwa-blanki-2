@@ -236,7 +236,9 @@ function renderVictory() {
   }
   document.getElementById("victory-title").textContent = title;
   document.getElementById("victory-sub").textContent = subtitle;
-  document.getElementById("victory-name").textContent = winner.colorName;
+  const nameElement = document.getElementById("victory-name");
+  nameElement.textContent = winner.colorName;
+  fitText(nameElement, 18);   // ui-panel.js: długa nazwa nie wyjdzie z okienka
   document.getElementById("victory-turn").textContent = "w turze " + game.turn;
   // Okienko w kolorze zwycięzcy; napis biały albo czarny (na żółtym biały byłby nieczytelny - ui-panel.js)
   const card = document.getElementById("victory-card");

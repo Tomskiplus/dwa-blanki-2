@@ -728,6 +728,7 @@ function renderOnlineEnd() {
   showElement(onlineElement("online-end-sub"), hasName);
   showElement(onlineElement("online-end-winner"), hasName);
   setText(onlineElement("online-end-winner"), onlineResult.winnerName);
+  fitText(onlineElement("online-end-winner"), 18);   // ui-panel.js: długa nazwa nie wyjdzie z okienka
   setText(onlineElement("online-end-reason"), endReasonText(onlineResult));
 
   // Ranking: 10 → 12 (+2)

@@ -538,8 +538,9 @@ body {
 .prow .picker-name { font-size: 0.88rem; font-weight: 600; }
 
 /* --- Ekrany końca gry i szukania: wszystko na środku kartki --- */
-.end-screen .paper { display: grid; place-items: center; }
-.end-box { display: grid; justify-items: center; gap: 18px; width: min(600px, 100%); text-align: center; }
+/* minmax(0, 1fr) = kolumna nie szersza niż ekran (długa nazwa zwycięzcy nie rozepchnie karty) */
+.end-screen .paper { display: grid; place-items: center; grid-template-columns: minmax(0, 1fr); }
+.end-box { display: grid; justify-items: center; grid-template-columns: minmax(0, 1fr); gap: 18px; width: min(600px, 100%); text-align: center; }
 /* Wielki tytuł z niebieskim cieniem (jak logo) */
 .end-title {
   margin: 0;
@@ -551,6 +552,7 @@ body {
 /* Okienko w kolorze zwycięzcy (kolor w --c, kolor napisu w --c-text - ustawia JS) */
 .winner-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* nazwa nie rozpycha karty - fitText ją zmniejszy */
   gap: 4px;
   width: min(460px, 100%);
   padding: 20px 24px;
@@ -710,7 +712,10 @@ kbd {
   font: 800 0.8rem var(--font-ui);
   flex: none;
 }
-.player-chip b { display: block; font: 700 0.92rem/1.1 var(--font-ui); white-space: nowrap; }
+/* Napis może być węższy niż nazwa (min-width: 0) - wtedy fitText w ui-panel.js zmniejsza czcionkę,
+   a gdyby i to nie pomogło, nazwa kończy się "…" zamiast wyjść z pigułki */
+.player-text { min-width: 0; }
+.player-chip b { display: block; font: 700 0.92rem/1.1 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .player-chip small { display: block; font: 600 0.7rem var(--font-ui); opacity: 0.85; }
 /* Kwadraciki wszystkich graczy */
 .players { display: flex; align-items: center; gap: 6px; }
@@ -1094,6 +1099,8 @@ kbd {
   z-index: 20;
   display: grid;
   place-items: center;
+  /* Kolumna nie szersza niż ekran - inaczej długie słowo rozpycha baner poza ekran */
+  grid-template-columns: minmax(0, 1fr);
   padding: 20px;
   background: rgba(12, 14, 22, 0.55);
   animation: screenIn 0.2s ease;

@@ -60,6 +60,31 @@ function setText(element, text) {
   if (element.textContent !== text) element.textContent = text;
 }
 
+// Zmniejsza czcionkę napisu, aż zmieści się w swoim pudełku - jak klocek, który musi wejść w ramkę.
+// Po co? Długie nazwy (np. "Ciemnopomarańczowy 1") to jedno długie słowo, którego nie da się
+// przenieść do nowej linii, więc wystawało za ramkę banera i pigułki u góry.
+// Zaczyna od rozmiaru z CSS i schodzi po 1 piksel, ale nie niżej niż minPx.
+function fitText(element, minPx) {
+  if (element.clientWidth === 0) return;   // napis schowany - nie ma czego mierzyć
+  // Mierzymy tylko, gdy zmienił się tekst, okno albo wczytały się czcionki.
+  // (Mierzenie w każdej klatce spowalniałoby grę - przeglądarka musiałaby co chwilę układać stronę.)
+  const fonts = document.fonts ? document.fonts.status : "";
+  const key = element.textContent + "|" + window.innerWidth + "x" + window.innerHeight + "|" + fonts;
+  if (element.dataset.fitKey === key) return;
+  element.dataset.fitKey = key;
+
+  element.style.fontSize = "";       // wracamy do rozmiaru z CSS
+  element.style.overflowWrap = "";
+  let size = parseFloat(getComputedStyle(element).fontSize);
+  // scrollWidth = szerokość napisu, clientWidth = szerokość pudełka. Większy napis = wystaje.
+  while (element.scrollWidth > element.clientWidth && size > minPx) {
+    size -= 1;
+    element.style.fontSize = size + "px";
+  }
+  // Nawet najmniejszy się nie mieści? Lepiej złamać słowo niż wyjść za ramkę.
+  if (element.scrollWidth > element.clientWidth) element.style.overflowWrap = "anywhere";
+}
+
 // To samo dla podpowiedzi (atrybut "title" = dymek po najechaniu myszką albo po stuknięciu)
 function setTitle(element, text) {
   if (element.title !== text) element.title = text;
@@ -289,6 +314,7 @@ function renderHud() {
   hud.player.style.setProperty("--c-text", textOn(player.color));
   setText(hud.number, String(game.current + 1));
   setText(hud.name, player.colorName);
+  fitText(hud.name, 10);   // długa nazwa koloru: mniejsza czcionka, żeby nie wyszła z pigułki
   setText(hud.who, whoseTurnText());
   setTitle(hud.player, "Teraz gra: " + player.colorName + " (" + whoseTurnText() + ")");
 
@@ -612,7 +638,9 @@ function renderBanner() {
   card.style.setProperty("--c", player.color);
   card.style.setProperty("--c-text", textOn(player.color));
   setText(document.getElementById("banner-turn"), "TURA " + game.turn);
-  setText(document.getElementById("banner-title"), title);
+  const titleElement = document.getElementById("banner-title");
+  setText(titleElement, title);
+  fitText(titleElement, 18);   // "Gracz Ciemnopomarańczowy 1" - zmniejszamy, aż zmieści się w banerze
   // Pod spodem era - a gdy w tytule nie ma koloru ("Twoja tura"), to też kolor gracza
   const subtitle = title.includes(player.colorName) ? eraTitle(player.era) : player.colorName + " · " + eraTitle(player.era);
   setText(document.getElementById("banner-era"), subtitle);

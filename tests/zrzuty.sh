@@ -71,6 +71,10 @@ shot komputer-walka-lot 1280,800 "ekran=gra&walka=0.55"
 shot komputer-walka-cel 1280,800 "ekran=gra&walka=0.97"
 shot komputer-obraz     1280,800 "ekran=gra&obraz=piechur"
 shot komputer-obraz-kot 1280,800 "ekran=gra&obraz=kotAk"
+# Najdłuższa nazwa koloru ("Ciemnopomarańczowy 1") - czy mieści się w pigułce, na banerze i na końcu?
+shot komputer-dluga-baner  900,600  "ekran=gra&kraje=1,1&baner=1"
+shot komputer-dluga-ratusz 820,600  "ekran=gra&kraje=1,1&zaznacz=ratusz"
+shot komputer-dluga-wygrana 900,600 "ekran=zwyciestwo&kraje=1,1"
 
 # Telefon (390×844 - typowy telefon trzymany pionowo)
 shot telefon-tytul     390,844  "ekran=tytul"            tests/telefon.html
@@ -88,6 +92,8 @@ shot telefon-pauza     390,844  "ekran=gra&pauza=pomoc"  tests/telefon.html
 shot telefon-multi     390,844  "ekran=multi"            tests/telefon.html
 shot telefon-szukanie  390,844  "ekran=szukanie"         tests/telefon.html
 shot telefon-koniec-online 390,844 "ekran=koniec-online" tests/telefon.html
+shot telefon-dluga-baner 390,844 "ekran=gra&kraje=1,1&baner=1" tests/telefon.html
+shot telefon-dluga-wygrana 390,844 "ekran=zwyciestwo&kraje=1,1" tests/telefon.html
 shot telefon-komunikat 390,844  "ekran=gra&zaznacz=ratusz&dotyk=1&komunikat=Za mało punktów budowy (masz 2, potrzeba 4)." tests/telefon.html
 
 echo "Gotowe: $OUT"
