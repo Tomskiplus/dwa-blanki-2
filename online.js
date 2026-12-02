@@ -77,7 +77,7 @@ function formatClock(seconds) {
 // Pokazuje błąd tylko, gdy gracz dalej jest w multiplayerze
 // (mógł w międzyczasie kliknąć WSTECZ - wtedy nie straszymy go napisem na ekranie tytułowym)
 function showOnlineError(text) {
-  if (currentScreen === "multiMenu" || currentScreen === "searching") message = text;
+  if (currentScreen === "multiMenu" || currentScreen === "searching") setMessage(text);
 }
 
 // =====================================================
@@ -190,7 +190,7 @@ function captchaErrorText(code) {
 // Kliknięcie WYSZUKAJ GRĘ
 function startSearch() {
   if (onlineStatus !== "ready") {
-    message = "Najpierw musimy połączyć się z serwerem gry.";
+    setMessage("Najpierw musimy połączyć się z serwerem gry.");
     return;
   }
   resumingGame = false;
@@ -210,12 +210,12 @@ async function askForMatch() {
   if (!isSearching) return;   // w międzyczasie ktoś kliknął ANULUJ
 
   if (!result.ok) {
-    message = result.error;   // np. brak internetu - ale szukamy dalej
+    setMessage(result.error);   // np. brak internetu - ale szukamy dalej
   } else if (result.data) {
     matchFound(result.data);
     return;
   } else {
-    message = "";
+    setMessage("");
   }
   setTimeout(askForMatch, SEARCH_POLL_MS);
 }
@@ -335,11 +335,11 @@ async function sendMyState() {
   if (result.code === "network") {
     // Brak internetu: spróbujemy wysłać jeszcze raz (cały stan, więc nic nie zginie)
     online.unsent = true;
-    message = result.error;
+    setMessage(result.error);
     return;
   }
   // Inny błąd (np. ktoś zapisał coś w międzyczasie) - bierzemy stan z bazy
-  message = result.error;
+  setMessage(result.error);
   syncFromServer(true);
 }
 
@@ -437,7 +437,7 @@ function onlineTick() {
       online.autoEndedAt = online.turnStartedAt;
       action = null;
       finishTurn();
-      message = "Czas minął - tura skończyła się sama.";
+      setMessage("Czas minął - tura skończyła się sama.");
     }
 
     // Tura przeciwnika i minęło 5:00 (+ zapas) - kończymy ją za niego (co 5 sekund próbujemy)
@@ -475,7 +475,7 @@ async function claimOpponentTimeout() {
     online.version = result.data;
     online.turnStartedAt = Date.now();
     applyRemoteState(copy);
-    message = "Przeciwnikowi minął czas - twoja tura!";
+    setMessage("Przeciwnikowi minął czas - twoja tura!");
   } else if (result.code !== "too_early") {
     syncFromServer(true);   // nasz stan był nieaktualny - bierzemy z bazy
   }
@@ -538,7 +538,7 @@ async function giveUp() {
   const result = await surrender(code);
   if (!online || online.code !== code) return;
   if (result.ok) syncFromServer(true);   // pokaże ekran końca
-  else message = result.error;
+  else setMessage(result.error);
 }
 
 // Czerwony pasek na planszy, gdy przeciwnik się rozłączył (woła go drawGameScreen z game.js)

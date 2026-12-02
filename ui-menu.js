@@ -10,7 +10,7 @@
 // =====================================================
 
 // Ekrany, które są stroną HTML (pozostałe rysuje canvas)
-const HTML_SCREENS = ["title", "singleMenu", "editorSetup", "botSetup"];
+const HTML_SCREENS = ["title", "singleMenu", "editorSetup", "botSetup", "credits"];
 
 const DECOR_COLOR_KEEP = 0.75;  // ile koloru gracza mają ozdoby na tytule (1 = pełny kolor)
 const DECOR_PADDING = 4;        // margines wokół rysunku ozdoby (żeby gruba kreska nie była ucięta)

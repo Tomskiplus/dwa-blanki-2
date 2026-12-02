@@ -69,7 +69,7 @@ const mouse = { x: -1, y: -1 };  // gdzie jest myszka
 let message = "";                // napis pokazywany po kliknięciu
 let time = 0;                    // licznik czasu do animacji
 
-// Na którym ekranie jesteśmy: "title", "singleMenu", "editorSetup", "botSetup", "game", "victory",
+// Na którym ekranie jesteśmy: "title", "singleMenu", "editorSetup", "botSetup", "credits", "game", "victory",
 // a w grze przez internet (online.js) także "multiMenu", "searching" i "onlineEnd".
 // Pierwsze cztery to strona HTML (ui-menu.js), reszta jest rysowana na canvasie.
 let currentScreen = "title";
@@ -112,6 +112,21 @@ let selectedAnchor = null;      // kratka jednostki, którą kliknęliśmy - "uc
 let reachableMoves = new Map(); // dokąd może dojść oddział: "dx,dy" -> koszt
 let attackTargets = [];         // wrogowie, których wybrana jednostka może teraz zaatakować
 let attackInfo = "";            // napis po ataku, np. "Trafienie! -2 życia"
+let toastShownAt = 0;           // kiedy ostatnio ustawiono message albo attackInfo (dymek nad planszą)
+
+// Komunikat "dlaczego nie można" (czerwony). Zawsze przez tę funkcję, a nie "message = ...",
+// bo dymek nad planszą (ui-panel.js) musi wiedzieć, KIEDY go ustawiono - nawet gdy tekst
+// jest taki sam jak poprzednio (np. drugi raz ten sam błąd).
+function setMessage(text) {
+  message = text;
+  if (text !== "") toastShownAt = performance.now();
+}
+
+// Wynik akcji, np. "Trafienie! -2 życia" (niebieski). Też pokazuje dymek.
+function setAttackInfo(text) {
+  attackInfo = text;
+  if (text !== "") toastShownAt = performance.now();
+}
 let showTurnBanner = false;     // czy pokazać duży napis "Tura gracza X"
 let turnBannerNote = "";        // dodatkowa linijka na banerze, np. "Czerwony wchodzi w erę feudalną!"
 let buildTab = "budynki";       // która zakładka budowania jest otwarta: "budynki" albo "obrona"
@@ -124,7 +139,7 @@ const DRAG_MIN_PIXELS = 6;      // o ile trzeba przesunąć myszkę, żeby to by
 // Zmienia ekran i czyści stary komunikat
 function goToScreen(screenName) {
   currentScreen = screenName;
-  message = "";
+  setMessage("");
   mouse.x = -1;   // na nowym ekranie myszka jeszcze "nigdzie nie jest"
   mouse.y = -1;
   if (screenName !== "multiMenu") hideCaptcha();   // okienko captchy tylko w MULTIPLAYER
@@ -325,11 +340,11 @@ function getBuildingMenu(building) {
 // Po kliknięciu ulepszenia/badania: pokazujemy wynik w panelu
 function buyFromMenu(result, successText) {
   if (!result.ok) {
-    message = result.reason;
+    setMessage(result.reason);
     return;
   }
-  message = "";
-  attackInfo = successText;   // niebieski napis w panelu
+  setMessage("");
+  setAttackInfo(successText);   // niebieski napis w panelu
   refreshReachable();
   afterAction();
 }
@@ -501,7 +516,7 @@ function runBotStep() {
     botStepsThisTurn = 0;
     botLastObjectId = null;
     clearSelection();
-    message = "";
+    setMessage("");
     // Nowa era bota? Napis na twoim banerze (tak jak przy erze gracza w goToNextEra)
     turnBannerNote = step.type === "advanceEra" && result.ok
       ? botName + " przechodzi do " + ERA_GENITIVE[result.era] + "!"
@@ -543,7 +558,7 @@ function applyRemoteState(newGame) {
   if (!previous || previous.current !== game.current) {
     // Zmieniła się tura
     clearSelection();
-    message = "";
+    setMessage("");
     if (isMyTurn()) showTurnBanner = true;   // "TWOJA TURA"
   } else {
     // Ta sama tura: zaznaczenie zostaje, jeśli obiekt dalej istnieje
@@ -581,7 +596,7 @@ function clearSelection() {
   selectedAnchor = null;
   reachableMoves = new Map();
   attackTargets = [];
-  attackInfo = "";
+  setAttackInfo("");
 }
 
 // Wybiera jednostkę i liczy, dokąd może dojść jej oddział
@@ -590,7 +605,7 @@ function selectUnit(unit, cell) {
   selectedUnitId = unit.id;
   selectedAnchor = cell;
   refreshReachable();
-  if (unit.isNew) message = "Nowa jednostka - ruszy się w następnej turze.";
+  if (unit.isNew) setMessage("Nowa jednostka - ruszy się w następnej turze.");
 }
 
 // Liczy od nowa pola, na które może dojść oddział wybranej jednostki, i cele do ataku.
@@ -629,12 +644,12 @@ function finishFrame(from, to) {
   );
 
   clearSelection();
-  message = "";
+  setMessage("");
   if (picked.length === 0) return;
 
   const groups = formSquads(game, picked.map(unit => unit.id));
   if (groups.length === 0) {
-    message = "Nowe jednostki ruszą się w następnej turze.";
+    setMessage("Nowe jednostki ruszą się w następnej turze.");
     return;
   }
   // Najpierw wybieramy największą grupę
@@ -642,7 +657,7 @@ function finishFrame(from, to) {
   const first = game.objects.find(obj => obj.id === groups[0][0]);
   selectUnit(first, first.cells[0]);
   const squadCount = groups.filter(group => group.length >= 2).length;
-  if (squadCount > 0) attackInfo = "Oddziały z ramki: " + squadCount + " (do końca tury).";
+  if (squadCount > 0) setAttackInfo("Oddziały z ramki: " + squadCount + " (do końca tury).");
 }
 
 // Rysuje przerywaną ramkę, gdy gracz ciągnie myszką po planszy
@@ -663,7 +678,7 @@ function drawFrame() {
 function attackTarget(unit, target) {
   const result = attack(game, unit, target);
   if (!result.ok) {
-    message = result.reason;
+    setMessage(result.reason);
     return;
   }
 
@@ -671,8 +686,8 @@ function attackTarget(unit, target) {
   if (unit.kind === "unit" && UNIT_TYPES[unit.type].tongueAttack) startTongueAttack(unit, target, result.destroyed);
 
   const targetName = target.kind === "unit" ? UNIT_TYPES[target.type].name : BUILDING_TYPES[target.type].name;
-  attackInfo = "Trafienie! " + targetName + ": -" + result.damage + " życia.";
-  if (result.destroyed) attackInfo = "Trafienie! Zniszczono: " + targetName + "!";
+  setAttackInfo("Trafienie! " + targetName + ": -" + result.damage + " życia.");
+  if (result.destroyed) setAttackInfo("Trafienie! Zniszczono: " + targetName + "!");
 
   refreshReachable();  // zniszczony wróg mógł zwolnić drogę
   afterAction();
@@ -686,14 +701,14 @@ function startPlacing(kind, key) {
   clearSelection();
   selectedBuildingId = building;  // budynek zostaje wybrany (jeśli robimy w nim jednostkę)
   action = { kind: kind, key: key, rotation: 0 };
-  message = "";
+  setMessage("");
 }
 
 // Kończy turę i pokazuje baner następnego gracza
 function finishTurn() {
   endTurn(game);
   clearSelection();
-  message = "";
+  setMessage("");
   turnBannerNote = "";
   // Przez internet i z botem baneru nie ma - teraz po prostu patrzymy na turę przeciwnika
   showTurnBanner = !online && !isBotGame();
@@ -706,11 +721,11 @@ function goToNextEra() {
   const player = game.players[game.current];  // zapamiętujemy, bo advanceEra zmieni gracza
   const result = advanceEra(game);
   if (!result.ok) {
-    message = result.reason;
+    setMessage(result.reason);
     return;
   }
   clearSelection();
-  message = "";
+  setMessage("");
   turnBannerNote = player.colorName + " przechodzi do " + ERA_GENITIVE[result.era] + "!";
   showTurnBanner = !online && !isBotGame();   // przez internet: przeciwnik zobaczy to na swoim banerze
   if (isBotGame()) resetBotClock();           // z botem: od razu gra bot
@@ -786,16 +801,16 @@ function clickBoard(pos) {
       // Palisada i mur: tryb stawiania zostaje, żeby klikać pole za polem
       const isWall = action.kind === "building" && BUILDING_TYPES[action.key].wall;
       if (!isWall) action = null;
-      message = "";
+      setMessage("");
       afterAction();
     } else {
-      message = result.reason;
+      setMessage(result.reason);
     }
     return;
   }
 
-  message = "";
-  attackInfo = "";
+  setMessage("");
+  setAttackInfo("");
   const unit = getSelectedUnit();
   const clicked = getObjectAt(game, cell.x, cell.y);
 
@@ -817,7 +832,7 @@ function clickBoard(pos) {
       refreshReachable();
       afterAction();
     } else {
-      message = result.reason;
+      setMessage(result.reason);
     }
     return;
   }
@@ -1325,29 +1340,42 @@ function getPanelHint() {
     }
   }
 
-  // Wynik ostatniego ataku (albo ulepszenia)
-  if (attackInfo !== "") {
-    text = attackInfo;
-    tone = "info";
-  }
-
   if (action) {
     text = usingTouch
       ? "Stuknij pole, żeby zobaczyć, jak stanie. Stuknij jeszcze raz = postaw."
       : "Kliknij na planszy, żeby postawić. R = obróć, Esc = anuluj.";
     tone = "plain";
-    // Jeśli duch stoi w złym miejscu - pokazujemy dlaczego
-    const ghost = getGhostCells(mouseToCell(mouse));
-    if (ghost) {
-      const check = checkGhost(ghost);
-      if (!check.ok) { text = check.reason; tone = "bad"; }
-    }
+    // (Dlaczego duch stoi w złym miejscu - pokazuje dymek nad planszą, getBoardToast)
   }
   // Myszka nad przyciskiem ulepszenia/badania - pokazujemy, co ono daje
   if (panelHoverHint !== "") { text = panelHoverHint; tone = "info"; }
 
-  if (message !== "") { text = message; tone = "bad"; }
+  // (message i attackInfo pokazuje dymek nad planszą - getBoardToast niżej)
   return { text: text, tone: tone };
+}
+
+// Dymek u góry planszy: to, co się PRZED CHWILĄ stało ("Trafienie! -2 życia") albo dlaczego
+// czegoś nie można ("Za mało punktów"). Jest nad planszą, więc widać go bez przewijania,
+// także na telefonie. Zwraca { text, tone } albo null (= dymek schowany).
+const TOAST_MS = 3500;   // ile milisekund dymek wisi po kliknięciu
+const TOAST_FADE_MS = 400;   // ostatnie milisekundy - dymek blednie
+
+function getBoardToast() {
+  // Stawiamy budynek/jednostkę, a duch stoi w złym miejscu - dymek wisi, dopóki tak jest
+  if (action) {
+    const ghost = getGhostCells(mouseToCell(mouse));
+    if (ghost) {
+      const check = checkGhost(ghost);
+      if (!check.ok) return { text: check.reason, tone: "bad" };
+    }
+  }
+  // Komunikat po kliknięciu - tylko przez chwilę (potem znika sam)
+  const age = performance.now() - toastShownAt;
+  if (age > TOAST_MS) return null;
+  const fading = age > TOAST_MS - TOAST_FADE_MS;
+  if (message !== "") return { text: message, tone: "bad", fading: fading };
+  if (attackInfo !== "") return { text: attackInfo, tone: "info", fading: fading };
+  return null;
 }
 
 // Ekran zwycięstwa: duży napis i okienko w kolorze zwycięzcy
@@ -1597,6 +1625,7 @@ function openScreenFromAddress() {
   if (players >= MIN_PLAYERS && players <= MAX_PLAYERS) setup.playerCount = players;
 
   if (screen === "single") goToScreen("singleMenu");
+  else if (screen === "autorzy") goToScreen("credits");
   else if (screen === "edytor") goToScreen("editorSetup");
   else if (screen === "bot") goToScreen("botSetup");
   else if (screen === "gra") startGame();
@@ -1623,6 +1652,12 @@ function openScreenFromAddress() {
     if (params.get("wieksza") === "1") toggleBigBoard();
     const zoomSteps = Number(params.get("przybliz")) || 0;
     for (let i = 0; i < zoomSteps; i++) zoomStep(ZOOM_BUTTON_STEP);
+    // Dymek nad planszą (do zrzutów), np. &komunikat=Za mało punktów
+    const toastText = params.get("komunikat");
+    if (toastText) {
+      setMessage(toastText);
+      toastShownAt = Infinity;   // nie znika (zrzut robi się dopiero po ~5 s)
+    }
     // Powiększony obrazek (ui-panel.js)
     const art = params.get("obraz");
     if (art && (UNIT_TYPES[art] || BUILDING_TYPES[art])) {

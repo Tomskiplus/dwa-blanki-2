@@ -326,6 +326,29 @@ body {
 }
 .btn-back { display: flex; align-items: center; gap: 6px; padding: 0.5em 0.9em 0.5em 0.6em; font-size: 0.95rem; }
 
+/* Link "Autorzy" na dole ekranu tytułowego - mały, ale wyraźny */
+.credits-link {
+  position: relative;
+  z-index: 1;
+  margin-top: 6px;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: 600 0.9rem var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.credits-link:hover { color: var(--ink); }
+
+/* AUTORZY: lista "kto co zrobił" */
+.credits { margin: 0; display: grid; gap: 4px; font: 400 1rem/1.45 var(--font-ui); }
+.credits dt { margin-top: 14px; font-weight: 800; }
+.credits dt:first-child { margin-top: 0; }
+.credits dd { margin: 0; color: var(--ink-soft); }
+.credits dd b { color: var(--ink); }
+
 /* SINGLEPLAYER: dwie duże karty */
 .mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 40px; }
 .mode-card { display: grid; gap: 10px; text-align: left; padding: 20px; align-content: start; }
@@ -691,6 +714,36 @@ kbd {
 }
 .board-hint[hidden] { display: none; }
 
+/* Dymek u góry planszy: co się przed chwilą stało / dlaczego nie można (ui-panel.js, renderToast).
+   Zostawia miejsce na narzędzia planszy z prawej (i symetrycznie z lewej). */
+.board-toast {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: calc(100% - 140px);
+  width: max-content;
+  margin: 0;
+  padding: 8px 16px;
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--line);
+  font: 700 0.95rem/1.3 var(--font-ui);
+  text-align: center;
+  pointer-events: none;   /* nie zasłania kliknięć w planszę */
+  animation: toast-in 0.18s ease-out;
+  transition: opacity 0.4s;
+}
+.board-toast[hidden] { display: none; }
+.board-toast.out { opacity: 0; }
+.toast-bad { background: #ffd2d2; color: #7a1418; }
+.toast-info { background: #d6e4ff; color: #173a80; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
 /* Przycisk czatu w pasku (ikonka) */
 .hud .btn[hidden] { display: none; }
 
@@ -822,7 +875,7 @@ kbd {
 }
 .li:hover .cost { background: var(--on-accent); color: var(--accent); }
 
-/* Podpowiedź na dole panelu: szara, niebieska, zielona albo czerwona */
+/* Podpowiedź: szara, niebieska, zielona albo czerwona */
 .hint {
   margin: 0;
   padding: 9px 12px;
@@ -831,6 +884,15 @@ kbd {
   font: 600 0.88rem/1.35 var(--font-ui);
 }
 .hint[hidden] { display: none; }
+/* Podpowiedź na górze panelu jest "przyklejona" - przy przewijaniu listy zostaje na wierzchu.
+   Biały cień zakrywa to, co przewija się pod nią (panel ma 14 px marginesu). */
+#panel-hint {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 8px var(--surface), 0 -14px 0 8px var(--surface);
+}
 .hint-plain { background: var(--surface-2); color: var(--ink-soft); border-color: rgba(23, 23, 28, 0.18); }
 .hint-info { background: #d6e4ff; color: #173a80; }
 .hint-ok { background: #c9f0d6; color: #0f4d29; }
@@ -929,6 +991,7 @@ kbd {
   .board-tools .btn-xs { width: 30px; height: 30px; border-radius: 9px; }
   .only-phone { display: grid !important; }
   .minimap { right: 16px; bottom: 20px; }
+  .board-toast { top: 16px; max-width: calc(100% - 100px); font-size: 0.88rem; padding: 6px 12px; }
 
   /* "Większa plansza": plansza zabiera miejsce panelu, w panelu zostaje tylko karta tego,
      co wybrane, i podpowiedź (listy wracają po ponownym kliknięciu przycisku) */

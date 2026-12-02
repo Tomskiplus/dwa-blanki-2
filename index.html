@@ -69,6 +69,34 @@
           </nav>
 
           <p class="title-foot hand">R = obróć · Esc = anuluj</p>
+          <!-- Link do ekranu Autorzy. Regulamin OpenAI: trzeba wyraźnie powiedzieć, że ilustracje
+               zrobiło AI - dlatego napis jest od razu na ekranie tytułowym, a szczegóły w Autorach -->
+          <button class="credits-link" data-go="credits">Autorzy · ilustracje wygenerowane przez AI</button>
+        </div>
+      </section>
+
+      <!-- ================= AUTORZY ================= -->
+      <section class="screen" data-screen="credits">
+        <div class="paper">
+          <div class="content">
+            <header class="screen-head">
+              <button class="btn btn-back" data-go="title"><span data-icon="left" data-size="18"></span>Wstecz</button>
+              <h2>Autorzy</h2>
+            </header>
+            <dl class="credits">
+              <dt>Pomysł, zasady i jednostki</dt>
+              <dd>Autor gry – wszystko zaczęło się od rysunków w zeszycie w kratkę.</dd>
+              <dt>Kod</dt>
+              <dd>Napisany razem z Claude (Anthropic) – czysty HTML, CSS i JavaScript.</dd>
+              <dt>Ilustracje jednostek i budynków</dt>
+              <dd><b>Wygenerowane przez AI</b> w ChatGPT (OpenAI) według naszych opisów,
+                  w stylu renesansowego obrazu olejnego. Każdy obrazek przejrzeliśmy przed dodaniem do gry.</dd>
+              <dt>Czcionki</dt>
+              <dd>Bungee, Rubik i Caveat – licencja SIL Open Font License 1.1.</dd>
+              <dt>Gra przez internet</dt>
+              <dd>Supabase (baza danych) i Cloudflare Turnstile (sprawdzanie, czy gracz to człowiek).</dd>
+            </dl>
+          </div>
         </div>
       </section>
 
@@ -218,6 +246,9 @@
         </div>
         <!-- Minimapa: cała plansza w małym (widać ją tylko, gdy plansza jest przybliżona) -->
         <canvas id="minimap" class="minimap" aria-label="Minimapa" hidden></canvas>
+        <!-- Dymek u góry planszy: co się przed chwilą stało albo dlaczego czegoś nie można
+             (ui-panel.js, renderToast). Nad planszą, więc widać go bez przewijania -->
+        <p class="board-toast" id="board-toast" role="status" aria-live="polite" hidden></p>
         <!-- Jednorazowa podpowiedź dla komputera -->
         <p class="board-hint" id="board-hint" hidden>Strzałki ← ↑ → ↓ przesuwają planszę</p>
         <!-- Pole do pisania na czacie (Enter). Schowane, dopóki go nie otworzysz -->
@@ -227,8 +258,10 @@
 
       <!-- Panel: jego treść zależy od tego, co klikniesz na planszy (buduje ją ui-panel.js) -->
       <aside class="panel" aria-label="Panel gracza">
-        <div id="panel-main"></div>
+        <!-- Podpowiedź "co teraz zrobić / co się stanie" - NA GÓRZE panelu i przyklejona,
+             więc widać ją bez przewijania (także na telefonie) -->
         <p class="hint" id="panel-hint"></p>
+        <div id="panel-main"></div>
       </aside>
 
       <!-- Przyciski tury -->
@@ -253,7 +286,8 @@
         <div class="modal art-modal" role="dialog" aria-label="Obrazek">
           <div class="art-big" id="artview-art"></div>
           <h2 id="artview-name">Piechur</h2>
-          <p class="art-spec" id="artview-spec"></p>
+          <!-- Tylko dla jednostek bez obrazka ("na razie rysunek z planszy"). Informacja o AI jest w Autorach -->
+          <p class="art-spec" id="artview-spec" hidden></p>
           <button class="btn btn-primary" data-act="close-art">Zamknij</button>
         </div>
       </div>

@@ -32,6 +32,7 @@ const hud = {
 };
 const panelMain = document.getElementById("panel-main");
 const panelHint = document.getElementById("panel-hint");
+const boardToast = document.getElementById("board-toast");
 const eraButton = document.getElementById("btn-era");
 const endTurnButton = document.getElementById("btn-end");
 const banner = document.getElementById("banner");
@@ -451,13 +452,24 @@ function panelHtml() {
 function renderPanel() {
   if (setHtml(panelMain, panelHtml())) fillPictures(panelMain);
 
-  // Podpowiedź na dole panelu (game.js). W turze przeciwnika - tylko czerwony komunikat.
-  let hint = { text: message, tone: "bad" };
+  // Podpowiedź na górze panelu (game.js). W turze przeciwnika jej nie ma
+  // (komunikaty, np. "Przeciwnikowi minął czas", pokazuje wtedy dymek nad planszą).
+  let hint = { text: "", tone: "plain" };
   if (isMyTurn()) hint = getPanelHint();
   panelHint.hidden = hint.text === "";
   setText(panelHint, hint.text);
   const hintClass = "hint hint-" + hint.tone;
   if (panelHint.className !== hintClass) panelHint.className = hintClass;
+}
+
+// Dymek u góry planszy (getBoardToast w game.js). Pod koniec blednie (klasa "out").
+function renderToast() {
+  const toast = getBoardToast();
+  boardToast.hidden = !toast;
+  if (!toast) return;
+  setText(boardToast, toast.text);
+  const toastClass = "board-toast toast-" + toast.tone + (toast.fading ? " out" : "");
+  if (boardToast.className !== toastClass) boardToast.className = toastClass;
 }
 
 // =====================================================
@@ -509,6 +521,7 @@ function renderGameUi() {
   if (!game) return;
   renderHud();
   renderPanel();
+  renderToast();
   renderActions();
   renderBanner();
 }
@@ -523,10 +536,11 @@ function openArt(kind, key, color) {
   box.innerHTML = pictureTag(kind, key, color, ART_SIZE, "art");
   fillPictures(box);
   setText(document.getElementById("artview-name"), typeByKind(kind, key).name);
-  // Podpis pod obrazkiem. Regulamin OpenAI: trzeba wyraźnie napisać, że obrazek zrobiło AI.
-  setText(document.getElementById("artview-spec"), hasPaintedArt(kind, key)
-    ? "Ilustracja: wygenerowana w ChatGPT (OpenAI)."
-    : "Na razie rysunek z planszy. Namalowany obraz dojdzie później.");
+  // Podpis tylko pod rysunkiem z planszy. (Że ilustracje zrobiło AI, mówi ekran Autorzy
+  // i napis na ekranie tytułowym - regulamin OpenAI.)
+  const spec = document.getElementById("artview-spec");
+  spec.hidden = hasPaintedArt(kind, key);
+  setText(spec, "Na razie rysunek z planszy. Namalowany obraz dojdzie później.");
   artView.hidden = false;
 }
 
