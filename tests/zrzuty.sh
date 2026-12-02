@@ -75,6 +75,9 @@ shot komputer-obraz-kot 1280,800 "ekran=gra&obraz=kotAk"
 shot komputer-dluga-baner  900,600  "ekran=gra&kraje=1,1&baner=1"
 shot komputer-dluga-ratusz 820,600  "ekran=gra&kraje=1,1&zaznacz=ratusz"
 shot komputer-dluga-wygrana 900,600 "ekran=zwyciestwo&kraje=1,1"
+# Koszary w 3. erze: przyciski z długimi nazwami ("Wojownik orłów") i ulepszeniami
+shot komputer-koszary       1280,800 "ekran=gra&zaznacz=koszary&era=3"
+shot komputer-koszary-waska 900,600  "ekran=gra&zaznacz=koszary&era=3"
 
 # Telefon (390×844 - typowy telefon trzymany pionowo)
 shot telefon-tytul     390,844  "ekran=tytul"            tests/telefon.html
@@ -94,6 +97,7 @@ shot telefon-szukanie  390,844  "ekran=szukanie"         tests/telefon.html
 shot telefon-koniec-online 390,844 "ekran=koniec-online" tests/telefon.html
 shot telefon-dluga-baner 390,844 "ekran=gra&kraje=1,1&baner=1" tests/telefon.html
 shot telefon-dluga-wygrana 390,844 "ekran=zwyciestwo&kraje=1,1" tests/telefon.html
+shot telefon-koszary 390,844 "ekran=gra&zaznacz=koszary&era=3" tests/telefon.html
 shot telefon-komunikat 390,844  "ekran=gra&zaznacz=ratusz&dotyk=1&komunikat=Za mało punktów budowy (masz 2, potrzeba 4)." tests/telefon.html
 
 echo "Gotowe: $OUT"

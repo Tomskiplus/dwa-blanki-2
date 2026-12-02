@@ -1036,7 +1036,9 @@ kbd {
 .li.selected { background: var(--selected); }
 .li .thumb { width: 38px; height: 38px; display: block; background: var(--paper); border: 2px solid rgba(23, 23, 28, 0.18); border-radius: 8px; }
 .thumb-icon { display: grid !important; place-items: center; color: var(--ink-soft); }
-.li-name { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+/* Nazwa może się złamać między słowami, ale nie w połowie słowa -
+   za długie słowo zmniejsza fitText (ui-panel.js) */
+.li-name { min-width: 0; }
 .cost {
   display: grid;
   place-items: center;
@@ -1067,10 +1069,18 @@ kbd {
   z-index: 2;
   flex-shrink: 0;
   box-shadow: 0 0 0 8px var(--surface), 0 -14px 0 8px var(--surface);
-  /* Zawsze miejsce na 2 linijki (2 × wysokość linii 1.35) - gdy tekst zmienia się z jednej
-     linijki na dwie, reszta panelu nie "skacze" w dół i w górę */
-  min-height: 2.7em;
+  /* ZAWSZE ta sama wysokość: 3 linijki (na telefonie 2 - niżej w @container).
+     Po co? Gdy ramka rosła i malała, przyciski pod nią skakały, myszka trafiała na inny
+     przycisk, tekst się zmieniał i ramka znów skakała - w kółko (miganie).
+     Liczymy w rem, nie w em: fitText (ui-panel.js) zmniejsza czcionkę za długiego tekstu,
+     a wysokość ramki ma zostać ta sama. 0.88rem × 1.35 = jedna linijka, 22px = odstęp + ramka. */
+  --hint-lines: 3;
+  height: calc(var(--hint-lines) * 0.88rem * 1.35 + 22px);
+  display: flex;          /* krótki tekst stoi na środku ramki (w pionie) */
+  align-items: center;
+  overflow: hidden;
 }
+#panel-hint[hidden] { display: none; }
 .hint-plain { background: var(--surface-2); color: var(--ink-soft); border-color: rgba(23, 23, 28, 0.18); }
 .hint-info { background: #d6e4ff; color: #173a80; }
 .hint-ok { background: #c9f0d6; color: #0f4d29; }
@@ -1217,6 +1227,7 @@ kbd {
   .chip { padding: 3px 9px; }
   #board { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }
   .panel { border-left: 0; border-top: 3px solid var(--line); padding: 12px; }
+  #panel-hint { --hint-lines: 2; }   /* na telefonie mniej miejsca - podpowiedź na 2 linijki */
   .portrait { width: 88px; height: 88px; }
   .actions { border-left: 0; border-top: 3px solid var(--line); padding: 10px 12px 12px; }
   .place-actions kbd { display: none; }

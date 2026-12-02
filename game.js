@@ -215,7 +215,7 @@ function getBuildingMenu(building) {
       kind: "unit", key: up.to,
       name: "↑ " + toName,
       cost: UPGRADE_COST,
-      hint: "Ulepszenie: wszyscy " + fromName + " staną się: " + toName + ".",
+      hint: "Ulepszenie: " + fromName + " → " + toName + " (wszyscy twoi).",
       onClick: () => buyFromMenu(buyUpgrade(game, building, up.from), "Ulepszono: " + fromName + " → " + toName + "!"),
     });
   }
@@ -1480,7 +1480,7 @@ function loadFonts() {
 //           multi, szukanie, koniec-online, przegrana-online (ekrany gry przez internet - udawane, bez łączenia)
 //   plansza = mala, srednia, duza;  gracze = 2-8 (EDYTOR);  baner=1 = zostaw baner "Tura gracza"
 //   kraje = kolory graczy w EDYTORZE (numery z COUNTRIES), np. kraje=1,1 = dwa razy "Ciemnopomarańczowy"
-//   zaznacz = ratusz, jednostka albo stawianie (co ma być wybrane w panelu)
+//   zaznacz = ratusz, jednostka, stawianie albo koszary (co ma być wybrane w panelu);  era = 1-4 (od razu ta era)
 //   przybliz = ile razy kliknąć "+" (plansza przybliżona + minimapa);  wieksza=1 = większa plansza (telefon)
 //   dotyk=1 = udajemy ekran dotykowy (przycisk Ramka, podpowiedzi dla palca)
 //   obraz = klucz jednostki albo budynku - od razu otwiera powiększony obrazek (np. obraz=piechur)
@@ -1529,6 +1529,21 @@ function openScreenFromAddress() {
       selectUnit(unit, unit.cells[0]);
     }
     if (pick === "stawianie") startPlacing("building", "koszary");
+    // era = od razu późniejsza era (np. era=2 - w koszarach widać ulepszenia)
+    const era = Number(params.get("era"));
+    if (era >= 1 && era <= MAX_ERA) game.players[game.current].era = era;
+    // zaznacz=koszary: stawiamy koszary w pierwszym wolnym miejscu (bez płacenia) i je wybieramy
+    if (pick === "koszary") {
+      const shape = BUILDING_TYPES.koszary.shape;
+      let cells = null;
+      for (let y = 0; y < game.rows && !cells; y++) {
+        for (let x = 0; x < game.cols && !cells; x++) {
+          const tryCells = shapeCells(shape, x, y, 0);
+          if (checkCellsFree(game, tryCells).ok) cells = tryCells;
+        }
+      }
+      selectedBuildingId = addBuilding(game, "koszary", game.current, cells, 0).id;
+    }
     // Kamera (board-view.js)
     if (params.get("dotyk") === "1") setTouchMode(true);
     if (params.get("wieksza") === "1") toggleBigBoard();

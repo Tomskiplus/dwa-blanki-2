@@ -63,26 +63,36 @@ function setText(element, text) {
 // Zmniejsza czcionkę napisu, aż zmieści się w swoim pudełku - jak klocek, który musi wejść w ramkę.
 // Po co? Długie nazwy (np. "Ciemnopomarańczowy 1") to jedno długie słowo, którego nie da się
 // przenieść do nowej linii, więc wystawało za ramkę banera i pigułki u góry.
+// Zawsze pilnuje szerokości. checkHeight = true: pilnuje też wysokości - tylko dla pudełek
+// o stałej wysokości (podpowiedź w panelu, patrz style.css). Zwykłym napisom nie sprawdzamy
+// wysokości, bo duże litery z ogonkami (Ń) potrafią lekko wystawać ponad linijkę i napis
+// zmniejszałby się bez potrzeby.
 // Zaczyna od rozmiaru z CSS i schodzi po 1 piksel, ale nie niżej niż minPx.
-function fitText(element, minPx) {
-  if (element.clientWidth === 0) return;   // napis schowany - nie ma czego mierzyć
+function fitText(element, minPx, checkHeight) {
   // Mierzymy tylko, gdy zmienił się tekst, okno albo wczytały się czcionki.
   // (Mierzenie w każdej klatce spowalniałoby grę - przeglądarka musiałaby co chwilę układać stronę.)
   const fonts = document.fonts ? document.fonts.status : "";
   const key = element.textContent + "|" + window.innerWidth + "x" + window.innerHeight + "|" + fonts;
   if (element.dataset.fitKey === key) return;
+  if (element.clientWidth === 0) return;   // napis schowany - zmierzymy, gdy się pokaże
   element.dataset.fitKey = key;
 
   element.style.fontSize = "";       // wracamy do rozmiaru z CSS
   element.style.overflowWrap = "";
   let size = parseFloat(getComputedStyle(element).fontSize);
-  // scrollWidth = szerokość napisu, clientWidth = szerokość pudełka. Większy napis = wystaje.
-  while (element.scrollWidth > element.clientWidth && size > minPx) {
+  while (textOverflows(element, checkHeight) && size > minPx) {
     size -= 1;
     element.style.fontSize = size + "px";
   }
   // Nawet najmniejszy się nie mieści? Lepiej złamać słowo niż wyjść za ramkę.
-  if (element.scrollWidth > element.clientWidth) element.style.overflowWrap = "anywhere";
+  if (textOverflows(element, checkHeight)) element.style.overflowWrap = "anywhere";
+}
+
+// Czy napis wystaje z pudełka? scroll... = rozmiar napisu, client... = rozmiar pudełka.
+function textOverflows(element, checkHeight) {
+  const tooWide = element.scrollWidth > element.clientWidth;
+  const tooTall = checkHeight === true && element.scrollHeight > element.clientHeight;
+  return tooWide || tooTall;
 }
 
 // To samo dla podpowiedzi (atrybut "title" = dymek po najechaniu myszką albo po stuknięciu)
@@ -583,13 +593,19 @@ function panelHtml() {
 
 function renderPanel() {
   if (setHtml(panelMain, panelHtml())) fillPictures(panelMain);
+  // Długie nazwy w przyciskach ("Wojownik orłów"): mniejsza czcionka zamiast łamania słowa w połowie
+  panelMain.querySelectorAll(".li-name").forEach(name => fitText(name, 9));
 
   // Podpowiedź na górze panelu (game.js). W turze przeciwnika jej nie ma
   // (komunikaty, np. "Przeciwnikowi minął czas", pokazuje wtedy dymek nad planszą).
   let hint = { text: "", tone: "plain" };
   if (isMyTurn()) hint = getPanelHint();
-  panelHint.hidden = hint.text === "";
+  panelHint.hidden = !isMyTurn();
+  // Pusta podpowiedź w twojej turze: ramka niewidoczna, ale dalej zajmuje miejsce -
+  // dzięki temu przyciski pod nią nigdy nie skaczą
+  panelHint.style.visibility = hint.text === "" ? "hidden" : "";
   setText(panelHint, hint.text);
+  fitText(panelHint, 11, true);   // za długi tekst = mniejsza czcionka (ramka ma stałą wysokość)
   const hintClass = "hint hint-" + hint.tone;
   if (panelHint.className !== hintClass) panelHint.className = hintClass;
 }
