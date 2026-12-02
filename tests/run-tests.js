@@ -1446,6 +1446,99 @@ function botStepWithInfo(game) {
     ATTACK_STYLES.wiezaDrewniana === "arrow" && ATTACK_STYLES.piechur === "sword" && ATTACK_STYLES.zaba === "tongue");
 }
 
+{
+  // Ataki przeciwnika przez internet: wykrywanie z porównania stanu PRZED i PO (detectRemoteAttacks)
+  // "Zdjęcie" stanu gry - tak jak przychodzi z bazy (osobna kopia, nie te same obiekty)
+  const snapshot = game => JSON.parse(JSON.stringify(game));
+
+  // (a) jeden atak bez zniszczenia
+  {
+    const game = createGame(2, "mala");
+    const archer = unitAt(game, "lucznik", 8, 2);
+    const enemy = unitAt(game, "piechur", 10, 2, 0, 1);
+    const before = snapshot(game);
+    attack(game, archer, enemy);
+    const hits = detectRemoteAttacks(before, snapshot(game));
+    check("Online: wykryto 1 atak łucznika (bez zniszczenia, -1 życia)",
+      hits.length === 1 && hits[0].attacker.id === archer.id && hits[0].target.id === enemy.id &&
+      !hits[0].destroyed && hits[0].damage === 1);
+  }
+  // (b) atak ze zniszczeniem
+  {
+    const game = createGame(2, "mala");
+    const soldier = unitAt(game, "piechur", 8, 2);
+    const enemy = unitAt(game, "chlop", 9, 2, 0, 1);   // chłop ma 1 życie
+    const before = snapshot(game);
+    attack(game, soldier, enemy);
+    const hits = detectRemoteAttacks(before, snapshot(game));
+    check("Online: wykryto zniszczenie (cel zniknął z planszy)",
+      hits.length === 1 && hits[0].destroyed && hits[0].attacker.id === soldier.id && hits[0].target.type === "chlop");
+  }
+  // (c) dwa ataki dwóch różnych atakujących w jednym stanie
+  {
+    const game = createGame(2, "mala");
+    const archerA = unitAt(game, "lucznik", 8, 2);
+    const archerB = unitAt(game, "lucznik", 8, 9);
+    const enemyA = unitAt(game, "piechur", 10, 2, 0, 1);
+    const enemyB = unitAt(game, "piechur", 10, 9, 0, 1);
+    const before = snapshot(game);
+    attack(game, archerA, enemyA);
+    attack(game, archerB, enemyB);
+    const hits = detectRemoteAttacks(before, snapshot(game));
+    const pair = target => hits.find(h => h.target.id === target.id);
+    check("Online: dwa ataki naraz - każdy cel ma swojego łucznika",
+      hits.length === 2 && pair(enemyA).attacker.id === archerA.id && pair(enemyB).attacker.id === archerB.id);
+  }
+  // (d) ruch bez ataku
+  {
+    const game = createGame(2, "mala");
+    const soldier = unitAt(game, "piechur", 8, 2);
+    const before = snapshot(game);
+    moveSquad(game, soldier, 1, 0);
+    check("Online: sam ruch to nie atak", detectRemoteAttacks(before, snapshot(game)).length === 0);
+  }
+  // (e) atak i koniec tury w jednym stanie - atakujący dalej rozpoznany
+  //     (endTurn zeruje attacksUsed dopiero na początku JEGO następnej tury)
+  {
+    const game = createGame(2, "mala");
+    const archer = unitAt(game, "lucznik", 8, 2);
+    const enemy = unitAt(game, "piechur", 10, 2, 0, 1);
+    const before = snapshot(game);
+    attack(game, archer, enemy);
+    endTurn(game);
+    const hits = detectRemoteAttacks(before, snapshot(game));
+    check("Online: atak + koniec tury w jednym stanie - atakujący dalej rozpoznany",
+      hits.length === 1 && hits[0].attacker && hits[0].attacker.id === archer.id);
+  }
+  // (f) przegapiona cała runda: licznik ataków wyzerował się i znów wzrósł - nie wiadomo, kto strzelał
+  {
+    const game = createGame(2, "mala");
+    const archer = unitAt(game, "lucznik", 8, 2);
+    const enemy = unitAt(game, "piechur", 10, 2, 0, 1);
+    enemy.hp = 10;   // żeby przeżył dwa strzały
+    attack(game, archer, enemy);
+    const before = snapshot(game);   // łucznik ma już attacksUsed = 1
+    endTurn(game);
+    endTurn(game);                   // znowu tura łucznika - licznik wyzerowany
+    attack(game, archer, enemy);     // i znowu 1
+    const hits = detectRemoteAttacks(before, snapshot(game));
+    check("Online: przegapiona runda - samo trafienie (attacker = null)",
+      hits.length === 1 && hits[0].attacker === null && hits[0].target.id === enemy.id && hits[0].damage === 1);
+  }
+  // (g) łucznik strzelił i odszedł poza zasięg - liczymy od miejsca, gdzie stał
+  {
+    const game = createGame(2, "mala");
+    const archer = unitAt(game, "lucznik", 8, 2);
+    const enemy = unitAt(game, "piechur", 11, 2, 0, 1);
+    const before = snapshot(game);
+    attack(game, archer, enemy);
+    archer.cells = [{ x: 3, y: 9 }];  // "odszedł" daleko (na skróty, bez zasad ruchu)
+    const hits = detectRemoteAttacks(before, snapshot(game));
+    check("Online: atakujący, który odszedł, dalej rozpoznany",
+      hits.length === 1 && hits[0].attacker && hits[0].attacker.id === archer.id);
+  }
+}
+
 // =====================================================
 //  WYNIK
 // =====================================================

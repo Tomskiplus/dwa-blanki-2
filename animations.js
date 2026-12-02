@@ -173,6 +173,61 @@ function clearAttackEffects() {
 }
 
 // =====================================================
+//  ATAKI PRZECIWNIKA PRZEZ INTERNET
+//  Z bazy przychodzi cały nowy stan gry, a nie "kto kogo zaatakował".
+//  Dlatego porównujemy stan PRZED i PO (jak dwa zdjęcia planszy) i zgadujemy ataki:
+//   - cel = obiekt, któremu spadło życie albo który zniknął (tylko attack() w rules.js
+//     zabiera życie i usuwa obiekty - ulepszenia i nowa tura życie tylko dodają),
+//   - atakujący = wróg celu, któremu wzrosło attacksUsed i który ma cel w zasięgu.
+// =====================================================
+
+// Zwraca listę [{ attacker, target, destroyed, damage }]. attacker = null, gdy nie wiadomo,
+// kto strzelał (np. atak i koniec tury przyszły razem - wtedy attacksUsed jest już wyzerowane).
+function detectRemoteAttacks(previousGame, nextGame) {
+  if (!previousGame || !nextGame) return [];
+  const before = new Map(previousGame.objects.map(obj => [obj.id, obj]));
+  const after = new Map(nextGame.objects.map(obj => [obj.id, obj]));
+
+  // Kto ile razy zaatakował (attacker = obiekt z nowego stanu - tam teraz stoi;
+  // oldCells = gdzie stał przedtem, bo po strzale mógł jeszcze odejść)
+  const shots = [];
+  for (const obj of nextGame.objects) {
+    const old = before.get(obj.id);
+    const used = (obj.attacksUsed || 0) - (old ? old.attacksUsed || 0 : 0);
+    if (used > 0) shots.push({ attacker: obj, oldCells: old ? old.cells : obj.cells, left: used });
+  }
+
+  const hits = [];
+  for (const old of previousGame.objects) {
+    const now = after.get(old.id);
+    const destroyed = !now;
+    if (!destroyed && now.hp >= old.hp) continue;   // nic mu się nie stało
+    const damage = destroyed ? old.hp : old.hp - now.hp;
+
+    // Najbliższy wróg, który jeszcze "ma strzał" i sięga celu
+    let best = null;
+    for (const shot of shots) {
+      if (shot.left <= 0 || shot.attacker.owner === old.owner) continue;
+      // distance jest w rules.js; liczymy od nowego albo starego miejsca atakującego (bliższego)
+      const reach = Math.min(distance(shot.attacker.cells, old.cells), distance(shot.oldCells, old.cells));
+      if (reach > typeOf(shot.attacker).range) continue;
+      if (!best || reach < best.reach) best = { shot: shot, reach: reach };
+    }
+    if (best) best.shot.left--;
+    hits.push({ attacker: best ? best.shot.attacker : null, target: old, destroyed: destroyed, damage: damage });
+  }
+  return hits;
+}
+
+// Pokazuje wykryte ataki (woła applyRemoteState w game.js)
+function showRemoteAttacks(previousGame, nextGame) {
+  for (const hit of detectRemoteAttacks(previousGame, nextGame)) {
+    if (hit.attacker) startAttackEffect(hit.attacker, hit.target, hit.destroyed, hit.damage);
+    else startHitEffect(hit.target, hit.destroyed, hit.damage);
+  }
+}
+
+// =====================================================
 //  RYSOWANIE (woła drawGameScreen w game.js, co klatkę)
 // =====================================================
 

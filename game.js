@@ -562,6 +562,9 @@ function applyRemoteState(newGame) {
     }
   });
 
+  // Ataki przeciwnika: porównujemy stan przed i po - i pokazujemy te same animacje co u siebie
+  showRemoteAttacks(previous, game);   // animations.js
+
   if (!previous || previous.current !== game.current) {
     // Zmieniła się tura
     clearSelection();

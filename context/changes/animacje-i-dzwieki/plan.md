@@ -449,21 +449,21 @@ się w 512×512, `fixed` ma dozwoloną wartość.
 
 #### Automated
 
-- [x] 1.1 Testy przechodzą: `node tests/run-tests.js` (w tym nowy test pokrycia stylów)
-- [x] 1.2 Zrzut `bash tests/zrzuty.sh` nie pokazuje zmian w wyglądzie planszy bez ataku
+- [x] 1.1 Testy przechodzą: `node tests/run-tests.js` (w tym nowy test pokrycia stylów) — 3243d56
+- [x] 1.2 Zrzut `bash tests/zrzuty.sh` nie pokazuje zmian w wyglądzie planszy bez ataku — 3243d56
 
 #### Manual
 
-- [x] 1.3 EDYTOR: miecz, włócznia, łucznik, oszczepnik, armatka, słoń z taranem, wieża – każdy atak ma swoją animację, trafiony mruga, pokonany blednie
-- [x] 1.4 Żaba dalej wali językiem; jeż i kot z kodów mają swoje efekty
-- [x] 1.5 1 VS BOT: ataki bota widać jeden po drugim, bot nie przyspiesza „przez” animacje
-- [x] 1.6 Szybkie klikanie kilku ataków pod rząd nic nie blokuje i nie psuje rysowania
+- [x] 1.3 EDYTOR: miecz, włócznia, łucznik, oszczepnik, armatka, słoń z taranem, wieża – każdy atak ma swoją animację, trafiony mruga, pokonany blednie — 3243d56
+- [x] 1.4 Żaba dalej wali językiem; jeż i kot z kodów mają swoje efekty — 3243d56
+- [x] 1.5 1 VS BOT: ataki bota widać jeden po drugim, bot nie przyspiesza „przez” animacje — 3243d56
+- [x] 1.6 Szybkie klikanie kilku ataków pod rząd nic nie blokuje i nie psuje rysowania — 3243d56
 
 ### Phase 2: Animacje ataków przeciwnika online
 
 #### Automated
 
-- [ ] 2.1 Testy przechodzą: `node tests/run-tests.js` (5 nowych przypadków `detectRemoteAttacks`)
+- [x] 2.1 Testy przechodzą: `node tests/run-tests.js` (5 nowych przypadków `detectRemoteAttacks`)
 
 #### Manual
 
