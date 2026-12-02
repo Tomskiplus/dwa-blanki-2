@@ -1,0 +1,15 @@
+---
+change_id: animacje-i-dzwieki
+title: Animacje ataku, ruch ilustracji, dźwięki i muzyka
+status: planned
+created: 2026-12-02
+updated: 2026-12-02
+archived_at: null
+---
+
+## Notes
+
+animacje ataku (miecz/strzała/kula, mruganie trafionego, powolne znikanie pokonanego), delikatny ruch ilustracji w powiększeniu (oddech, wiatr na flagach) w kodzie, dźwięki generowane w Web Audio (zaznaczenie specyficzne dla jednostki, atak, zmiana tury) i muzyka z wyciszaniem
+
+Decyzje TATY (2026-12-02): ruch obrazków robimy w kodzie (bez wideo z Sory), dźwięki i muzykę
+generujemy w kodzie przez Web Audio (bez plików i bez nowych serwisów). Claude robi to sam.
