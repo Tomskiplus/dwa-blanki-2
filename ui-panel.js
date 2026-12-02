@@ -474,22 +474,28 @@ function placingCardHtml() {
   });
 }
 
+// Karta podglądanego obiektu (wróg w mojej turze albo cokolwiek w turze przeciwnika):
+// "Jednostka gracza Niebieski", obrazek, życie, atak i zasięg
+function inspectedCardHtml(obj) {
+  const type = typeByKind(obj.kind, obj.type);
+  const owner = game.players[obj.owner];
+  const what = obj.kind === "unit" ? "Jednostka" : "Budynek";
+  const range = type.range >= 999 ? "∞" : type.range;
+  return selCardHtml({
+    kind: obj.kind, key: obj.type, color: owner.color,
+    eyebrow: what + " gracza " + owner.colorName,
+    hp: obj.hp, maxHp: obj.maxHp,
+    extra: type.attack ? '<p class="perk">Atak: ' + type.attack + " · Zasięg: " + range + "</p>" : "",
+  });
+}
+
 // Tura bota albo przeciwnika (przez internet): patrzymy i możemy klikać, żeby zobaczyć statystyki
 function opponentPanelHtml() {
   let html = '<h4 class="section-title">' + (isBotGame() ? "Tura bota" : "Tura przeciwnika") + "</h4>" +
     '<p class="muted">Patrz, co robi. Kliknij budynek albo jednostkę, żeby zobaczyć statystyki.</p>';
 
   const obj = getInspectedObject();   // online.js
-  if (obj) {
-    const type = typeByKind(obj.kind, obj.type);
-    const owner = game.players[obj.owner];
-    html += selCardHtml({
-      kind: obj.kind, key: obj.type, color: owner.color,
-      eyebrow: "Gracz: " + owner.colorName,
-      hp: obj.hp, maxHp: obj.maxHp,
-      extra: type.attack ? '<p class="perk">Atak: ' + type.attack + " · Zasięg: " + (type.range >= 999 ? "∞" : type.range) + "</p>" : "",
-    });
-  }
+  if (obj) html += inspectedCardHtml(obj);
   // Gra z botem: co bot zrobił przed chwilą, np. "Bot stawia: Koszary"
   if (isBotGame() && botStepInfo !== "") html += '<p class="hint hint-info">' + escapeHtml(botStepInfo) + "</p>";
   return html;
@@ -509,6 +515,12 @@ function panelHtml() {
   }
   if (unit) return unitCardHtml(unit);
   if (building) return buildingCardHtml(building) + buildingMenuHtml(building, color);
+  // Kliknięty wróg: jego karta i przycisk Zamknij (wracamy do listy budowy)
+  const enemy = getInspectedObject();   // online.js
+  if (enemy) {
+    return inspectedCardHtml(enemy) +
+      '<button class="btn btn-sm btn-ghost btn-wide" data-act="close">' + icon("close", 16) + " Zamknij</button>";
+  }
   return buildListHtml(color);
 }
 

@@ -84,7 +84,7 @@ Poprawki są od siebie niezależne. Każda faza to osobny zapis gry (commit).
 - Nie zmieniamy samego ekranu zwycięstwa ani ekranu końca online (wygląd, przyciski).
   To robota fazy 6 `nowy-wyglad-ui`.
 - Nie dodajemy dymków dla przycisków (`data-act`) ani narzędzi planszy, bo stuknięcie w nie wykonuje akcję.
-- Nie unosimy budynków (decyzja: tylko jednostki).
+- Nie unosimy jednostek (pierwsza wersja fazy 3 – TATA wybrał rozjaśnienie).
 - Nie zmieniamy kursora myszy nad jednostką.
 - Nie zmieniamy zasad ruchu. Punkty liczą się tak jak dziś, zmienia się tylko napis w karcie.
 - Bonus koszarowy (+1) nie wchodzi do licznika ruchu, bo i tak nie da się go wydać na ruch.
@@ -244,44 +244,59 @@ więc `closest` znajdzie najbliższy, czyli bonus.
 
 ---
 
-## Phase 3: Jednostka pod myszką się unosi
+## Phase 3: Rozjaśnienie pod myszką i karta wroga
+
+> **Zmiana po testach (TATA, 2026-12-02):** pierwsza wersja (jednostka unosiła się z cieniem) się nie spodobała.
+> Zamiast niej: (1) lekkie rozjaśnienie obiektu pod myszką, także budynków; (2) kliknięcie wroga w swojej
+> turze pokazuje w panelu jego kartę („Jednostka gracza Niebieski”) – wcześniej kliknięcie wroga nic nie robiło.
 
 ### Overview
 
-Na komputerze jednostka pod kursorem (moja albo wroga) unosi się lekko, jak klocek podniesiony z planszy,
-a na jej miejscu widać cień.
+Na komputerze obiekt pod kursorem (jednostka albo budynek, mój albo wroga) robi się jaśniejszy.
+Kliknięcie wroga pokazuje jego statystyki w panelu i żółtą ramkę wokół niego.
 
 ### Changes Required:
 
-#### 1. Która jednostka jest pod myszką
+#### 1. Co jest pod myszką
 
 **File**: `game.js` (obok `drawObjects`)
 
-**Intent**: Mała funkcja zwraca jednostkę pod myszką albo `null`.
+**Intent**: Mała funkcja zwraca obiekt pod myszką albo `null`.
 
-**Contract**: `getHoveredUnit()` zwraca `null`, gdy:
+**Contract**: `getHoveredObject()` zwraca `null`, gdy:
 - `usingTouch` jest włączone,
-- myszki nie ma na planszy (`mouseToCell(mouse)` = `null`),
-- trwa stawianie (`action`),
-- ciągniemy ramkę (`isDragging`),
-- widać baner tury (`showTurnBanner`),
-- gra jest skończona (`game.winner !== null`).
+- myszki nie ma na planszy,
+- trwa stawianie (`action`) albo ciągniemy ramkę (`isDragging`),
+- widać baner tury,
+- gra jest skończona.
 
-W pozostałych przypadkach zwraca obiekt `kind === "unit"` z tej kratki.
+W pozostałych przypadkach zwraca obiekt z kratki pod myszką.
 
-#### 2. Rysowanie uniesionej jednostki
+#### 2. Rozjaśnienie
 
-**File**: `game.js` (`drawObjects`, `drawUnit`, `drawOwnerNumber`, `drawHpBar`)
+**File**: `game.js` (`drawObjects`, `drawUnit`, `drawBuilding`)
 
-**Intent**: Jednostkę pod myszką rysujemy na końcu, nad wszystkimi innymi jednostkami, numerami i paskami.
-- Najpierw cień: półprzezroczysta ciemna plama na jej prawdziwych kratkach.
-- Potem rysunek, numer gracza i pasek życia przesunięte w górę o `lift`.
-- Ramki (wybór, cel ataku, bot) zostają na prawdziwych kratkach.
+**Intent**: `drawUnit(unit, lighten)` i `drawBuilding(building, lighten)` przy `lighten` mieszają kolor gracza
+mocniej z białym (`lightColor`). Czarne linie zostają, więc kształt dalej widać.
+
+**Contract**: Stałe w game.js:
+- `UNIT_COLOR_KEEP` = 0.45 (jak dotąd),
+- `UNIT_HOVER_COLOR_KEEP` = 0.25,
+- `BUILDING_HOVER_COLOR_KEEP` = 0.6.
+
+Wywołania bez drugiego argumentu (animacje) rysują normalnie.
+
+#### 3. Kliknięcie wroga = podgląd
+
+**File**: `game.js` (`clickBoard`, `clearSelection`, `drawObjects`), `ui-panel.js` (`panelHtml`, `opponentPanelHtml`)
+
+**Intent**: W swojej turze kliknięcie wroga (poza atakiem w zasięgu) ustawia `inspectedId` (online.js),
+tak jak w turze przeciwnika. Panel pokazuje kartę i przycisk Zamknij. Na planszy obiekt ma żółtą ramkę.
 
 **Contract**:
-- `lift = Math.max(2, board.cell * 0.08)` (stała współczynnika `HOVER_LIFT`).
-- Przesunięcie przez `ctx.save(); ctx.translate(0, -lift); … ctx.restore()`.
-- Pozostałe jednostki rysują się dokładnie jak dziś.
+- Wspólna funkcja `inspectedCardHtml(obj)` dla mojej tury i tury przeciwnika.
+- Nadtytuł karty: „Jednostka gracza <kolor>” / „Budynek gracza <kolor>”.
+- `clearSelection` czyści `inspectedId`.
 
 ### Success Criteria:
 
@@ -291,12 +306,12 @@ W pozostałych przypadkach zwraca obiekt `kind === "unit"` z tej kratki.
 
 #### Manual Verification:
 
-- Najechanie myszką na moją jednostkę i na wroga: jednostka unosi się, widać cień.
-  Po zjechaniu wraca na miejsce.
-- Działa przy różnym przybliżeniu. Ranna jednostka unosi się razem z paskiem życia.
-- Przy stawianiu budynku/jednostki i przy ciągnięciu ramki nic się nie unosi.
-- Na telefonie (albo z `?dotyk=1`) stuknięcie w jednostkę jej nie unosi.
-- Wybrana jednostka i cele ataku dalej mają swoje ramki. Animacja ataku wygląda normalnie.
+- Najechanie myszką na moją jednostkę, jednostkę wroga i budynek: obiekt się rozjaśnia, po zjechaniu wraca.
+- Przy stawianiu budynku/jednostki i przy ciągnięciu ramki nic się nie rozjaśnia.
+- Na telefonie (albo z `?dotyk=1`) stuknięcie nie zostawia rozjaśnienia.
+- Kliknięcie jednostki i budynku wroga w swojej turze: karta „Jednostka/Budynek gracza X” z życiem
+  (i atakiem, jeśli walczy), żółta ramka na planszy. Zamknij wraca do listy budowy.
+- Atak wybraną jednostką na wroga w zasięgu dalej działa (karta się nie pokazuje zamiast ataku).
 
 **Implementation Note**: Po fazie zatrzymaj się na ręczne sprawdzenie, potem commit.
 
@@ -446,29 +461,29 @@ Brak – stan gry w bazie się nie zmienia (licznik liczy się z pól, które ju
 
 #### Automated
 
-- [x] 2.1 Testy przechodzą: `node tests/run-tests.js`
+- [x] 2.1 Testy przechodzą: `node tests/run-tests.js` — fbe315b
 
 #### Manual
 
-- [x] 2.2 Na telefonie stuknięcie w punkty, romby ery, turę i kółko gracza pokazuje dymek; znika po ~3 s
-- [x] 2.3 Stuknięcie w bonus +1 pokazuje tekst bonusu
-- [x] 2.4 Dymek przy prawej krawędzi nie wychodzi poza ekran
-- [x] 2.5 Na komputerze najechanie pokazuje `title`, kliknięcie pokazuje dymek
-- [x] 2.6 Przyciski paska działają jak wcześniej, bez dymku
+- [x] 2.2 Na telefonie stuknięcie w punkty, romby ery, turę i kółko gracza pokazuje dymek; znika po ~3 s — fbe315b
+- [x] 2.3 Stuknięcie w bonus +1 pokazuje tekst bonusu — fbe315b
+- [x] 2.4 Dymek przy prawej krawędzi nie wychodzi poza ekran — fbe315b
+- [x] 2.5 Na komputerze najechanie pokazuje `title`, kliknięcie pokazuje dymek — fbe315b
+- [x] 2.6 Przyciski paska działają jak wcześniej, bez dymku — fbe315b
 
-### Phase 3: Jednostka pod myszką się unosi
+### Phase 3: Rozjaśnienie pod myszką i karta wroga
 
 #### Automated
 
-- [ ] 3.1 Testy przechodzą: `node tests/run-tests.js`
+- [x] 3.1 Testy przechodzą: `node tests/run-tests.js`
 
 #### Manual
 
-- [ ] 3.2 Moja jednostka i wróg unoszą się z cieniem, po zjechaniu wracają
-- [ ] 3.3 Działa przy różnym przybliżeniu; pasek życia unosi się razem z jednostką
-- [ ] 3.4 Przy stawianiu i ciągnięciu ramki nic się nie unosi
-- [ ] 3.5 Na telefonie stuknięcie nie unosi jednostki
-- [ ] 3.6 Ramki wyboru i celów oraz animacja ataku bez zmian
+- [x] 3.2 Moja jednostka, wróg i budynek rozjaśniają się pod myszką, po zjechaniu wracają
+- [x] 3.3 Przy stawianiu i ciągnięciu ramki nic się nie rozjaśnia
+- [x] 3.4 Na telefonie stuknięcie nie zostawia rozjaśnienia
+- [x] 3.5 Klik we wroga (jednostka i budynek): karta „… gracza X”, żółta ramka, Zamknij wraca do budowy
+- [x] 3.6 Atak na wroga w zasięgu działa jak wcześniej
 
 ### Phase 4: Ekran końca gry po animacji ostatniego ciosu
 

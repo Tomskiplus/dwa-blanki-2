@@ -614,6 +614,7 @@ function clearSelection() {
   selectedAnchor = null;
   reachableMoves = new Map();
   attackTargets = [];
+  inspectedId = null;   // podglądany wróg (online.js) też przestaje być pokazany
   setAttackInfo("");
 }
 
@@ -870,6 +871,12 @@ function clickBoard(pos) {
     selectedBuildingId = obj.id;   // pokazujemy budynek w panelu (jednostki robimy tylko w fazie budowy)
     playSelectSound("building", obj.type);
     refreshReachable();            // wieża/zamek: od razu liczymy cele do strzału
+  } else if (obj) {
+    // 5. Kliknięcie wroga: nie wybieramy go (nie możemy nim grać), ale pokazujemy
+    // w panelu jego statystyki - "Jednostka gracza Niebieski" (ui-panel.js)
+    clearSelection();
+    inspectedId = obj.id;          // online.js - ten sam podgląd co w turze przeciwnika
+    playSelectSound(obj.kind, obj.type);
   } else {
     clearSelection();
   }
@@ -1006,9 +1013,11 @@ function drawRoof(roofCells, color) {
 }
 
 // Rysuje jeden budynek w kolorze właściciela
-function drawBuilding(building) {
+// lighten = true: budynek jest pod myszką - kolor gracza trochę rozjaśniony
+function drawBuilding(building, lighten) {
   const type = BUILDING_TYPES[building.type];
-  const color = game.players[building.owner].color;
+  const playerColor = game.players[building.owner].color;
+  const color = lighten ? lightColor(playerColor, BUILDING_HOVER_COLOR_KEEP) : playerColor;
 
   // Palisada/mur połączony z sąsiadami tylko po skosie - rysujemy ukośny pasek
   if (type.wall) {
@@ -1084,8 +1093,10 @@ function drawDiagonalWall(building, direction, color) {
 }
 
 // Rysuje jedną jednostkę: rysunek jak w zeszycie, w środku pokolorowany jasnym kolorem gracza
-function drawUnit(unit) {
-  const color = lightColor(game.players[unit.owner].color);
+// lighten = true: jednostka jest pod myszką - rysujemy ją jaśniejszą
+function drawUnit(unit, lighten) {
+  const keep = lighten ? UNIT_HOVER_COLOR_KEEP : UNIT_COLOR_KEEP;
+  const color = lightColor(game.players[unit.owner].color, keep);
   // shapeType = ulepszona jednostka, która jeszcze nie urosła - rysujemy ją po staremu
   drawUnitPicture(unit.shapeType || unit.type, unit.cells, unit.rotation || 0, color);
 }
@@ -1182,13 +1193,30 @@ function drawHpBar(obj) {
   ctx.strokeRect(topLeft.x + 2, topLeft.y + 2, width, height);
 }
 
+// --- Obiekt pod myszką (jednostka albo budynek, mój albo wroga) delikatnie się rozjaśnia ---
+// Kolor gracza mocniej mieszamy z białym (czarne linie zostają czarne, więc kształt dalej widać).
+const UNIT_COLOR_KEEP = 0.45;         // jednostka: zostaje 45% koloru gracza (reszta to biały)
+const UNIT_HOVER_COLOR_KEEP = 0.25;   // jednostka pod myszką: tylko 25% koloru - jaśniejsza
+const BUILDING_HOVER_COLOR_KEEP = 0.6; // budynek pod myszką: 60% koloru (normalnie ma pełny kolor)
+
+// Obiekt pod myszką - albo null, gdy nic nie powinno się rozjaśniać
+function getHoveredObject() {
+  if (usingTouch) return null;            // palec: stuknięcie też ustawia "myszkę" (board-view.js)
+  if (action || isDragging || showTurnBanner) return null;   // stawianie, ramka, baner tury
+  if (game.winner !== null) return null;  // gra skończona
+  const cell = mouseToCell(mouse);
+  if (!cell) return null;                 // myszki nie ma na planszy
+  return getObjectAt(game, cell.x, cell.y);
+}
+
 // Rysuje wszystkie obiekty: najpierw budynki, potem jednostki (żeby były "na wierzchu")
 function drawObjects() {
+  const hovered = getHoveredObject();
   for (const obj of game.objects) {
-    if (obj.kind === "building") drawBuilding(obj);
+    if (obj.kind === "building") drawBuilding(obj, obj === hovered);
   }
   for (const obj of game.objects) {
-    if (obj.kind === "unit") drawUnit(obj);
+    if (obj.kind === "unit") drawUnit(obj, obj === hovered);
   }
   // Gdy kilku graczy ma ten sam kraj - mała cyfra z numerem gracza na każdym obiekcie
   for (const obj of game.objects) {
@@ -1197,6 +1225,10 @@ function drawObjects() {
   for (const obj of game.objects) {
     drawHpBar(obj);
   }
+
+  // Kliknięty wróg (podglądamy jego statystyki w panelu) - żółta ramka, tak jak wybrany budynek
+  const inspected = getInspectedObject();   // online.js
+  if (inspected) drawShapeOutline(inspected.cells, 5, HOVER_COLOR);
 
   // Wybrany budynek dostaje grubą żółtą ramkę
   const selected = getSelectedBuilding();
