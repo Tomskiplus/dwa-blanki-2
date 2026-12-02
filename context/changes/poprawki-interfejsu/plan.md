@@ -475,27 +475,27 @@ Brak – stan gry w bazie się nie zmienia (licznik liczy się z pól, które ju
 
 #### Automated
 
-- [x] 3.1 Testy przechodzą: `node tests/run-tests.js`
+- [x] 3.1 Testy przechodzą: `node tests/run-tests.js` — 78a33ae
 
 #### Manual
 
-- [x] 3.2 Moja jednostka, wróg i budynek rozjaśniają się pod myszką, po zjechaniu wracają
-- [x] 3.3 Przy stawianiu i ciągnięciu ramki nic się nie rozjaśnia
-- [x] 3.4 Na telefonie stuknięcie nie zostawia rozjaśnienia
-- [x] 3.5 Klik we wroga (jednostka i budynek): karta „… gracza X”, żółta ramka, Zamknij wraca do budowy
-- [x] 3.6 Atak na wroga w zasięgu działa jak wcześniej
+- [x] 3.2 Moja jednostka, wróg i budynek rozjaśniają się pod myszką, po zjechaniu wracają — 78a33ae
+- [x] 3.3 Przy stawianiu i ciągnięciu ramki nic się nie rozjaśnia — 78a33ae
+- [x] 3.4 Na telefonie stuknięcie nie zostawia rozjaśnienia — 78a33ae
+- [x] 3.5 Klik we wroga (jednostka i budynek): karta „… gracza X”, żółta ramka, Zamknij wraca do budowy — 78a33ae
+- [x] 3.6 Atak na wroga w zasięgu działa jak wcześniej — 78a33ae
 
 ### Phase 4: Ekran końca gry po animacji ostatniego ciosu
 
 #### Automated
 
-- [ ] 4.1 Testy przechodzą: `node tests/run-tests.js`
-- [ ] 4.2 (Opcjonalnie) test oczekującego końca gry w Node
+- [x] 4.1 Testy przechodzą: `node tests/run-tests.js`
+- [x] 4.2 (Opcjonalnie) test oczekującego końca gry w Node
 
 #### Manual
 
-- [ ] 4.3 EDYTOR: widać cały ostatni cios, potem zwycięstwo i fanfara
-- [ ] 4.4 W pauzie plansza i KONIEC TURY nie działają; MENU wraca do menu bez ekranu zwycięstwa
-- [ ] 4.5 1 VS BOT: widać ostatni cios bota, potem ekran końca
+- [x] 4.3 EDYTOR: widać cały ostatni cios, potem zwycięstwo i fanfara
+- [x] 4.4 W pauzie plansza i KONIEC TURY nie działają; MENU wraca do menu bez ekranu zwycięstwa
+- [x] 4.5 1 VS BOT: widać ostatni cios bota, potem ekran końca
 - [ ] 4.6 Online: obaj gracze widzą ostatni cios, potem ekran końca z rankingiem
 - [ ] 4.7 Online: PODDAJ SIĘ dalej kończy grę (po krótkiej pauzie)

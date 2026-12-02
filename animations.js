@@ -176,6 +176,51 @@ function isAttackAnimating() {
   return attackEffects.some(effect => now - effect.startedAt < effect.busy);
 }
 
+// =====================================================
+//  KONIEC GRY PO ANIMACJI
+//  Ostatni cios kończy grę, ale ekran zwycięstwa pokazujemy dopiero, gdy jego animacja
+//  się skończy (i jeszcze chwilę potem) - inaczej tego ciosu w ogóle nie widać.
+//  Jak w Minecrafcie: po pokonaniu bossa najpierw widzisz, jak znika, a dopiero potem napisy końcowe.
+// =====================================================
+
+const END_PAUSE_MS = 400;      // ile czekać po końcu walki, zanim pokaże się ekran końca
+const END_MAX_WAIT_MS = 3000;  // bezpiecznik: najpóźniej po tylu ms ekran końca i tak się pokaże
+
+let pendingEnd = null;   // { show, startedAt, quietSince } albo null (nic nie czeka)
+
+// Zapamiętuje, co pokazać na koniec gry (show = funkcja, np. przejście na ekran zwycięstwa)
+function showEndAfterFight(show) {
+  pendingEnd = { show: show, startedAt: effectClock(), quietSince: null };
+}
+
+// Czy ekran końca czeka na koniec animacji?
+function hasPendingEnd() {
+  return pendingEnd !== null;
+}
+
+// Rezygnujemy z ekranu końca (np. gracz wyszedł do MENU w trakcie czekania)
+function cancelPendingEnd() {
+  pendingEnd = null;
+}
+
+// Wołane co klatkę: gdy walka ucichła na END_PAUSE_MS (albo minął bezpiecznik) - pokazujemy koniec
+function updatePendingEnd() {
+  if (!pendingEnd) return;
+  const now = effectClock();
+  if (isAttackAnimating()) {
+    pendingEnd.quietSince = null;              // dalej się bije - liczymy ciszę od nowa
+  } else if (pendingEnd.quietSince === null) {
+    pendingEnd.quietSince = now;               // właśnie zrobiło się cicho
+  }
+  const quietLongEnough = pendingEnd.quietSince !== null && now - pendingEnd.quietSince >= END_PAUSE_MS;
+  const waitedTooLong = now - pendingEnd.startedAt >= END_MAX_WAIT_MS;
+  if (!quietLongEnough && !waitedTooLong) return;
+
+  const show = pendingEnd.show;
+  pendingEnd = null;   // najpierw czyścimy - show() zmienia ekran, a to znowu by nas zawołało
+  show();
+}
+
 // Czyści wszystko (np. nowa gra)
 function clearAttackEffects() {
   attackEffects = [];

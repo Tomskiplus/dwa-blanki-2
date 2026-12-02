@@ -556,10 +556,11 @@ function renderActions() {
   const player = game.players[game.current];
   // NASTĘPNA ERA - tylko gdy nic nie jest wybrane i nie jesteśmy w ostatniej erze
   const nothingSelected = !getSelectedUnit() && !getSelectedBuilding() && !action;
-  eraButton.hidden = !(myTurn && nothingSelected && player.era < MAX_ERA);
+  const gameOver = game.winner !== null;   // ktoś wygrał - czekamy na ekran końca (animations.js)
+  eraButton.hidden = !(myTurn && nothingSelected && player.era < MAX_ERA) || gameOver;
   // Masz wszystko do następnej ery? Przycisk robi się zielony
   eraButton.classList.toggle("ready", !eraButton.hidden && canAdvanceEra(game).ok);
-  endTurnButton.disabled = !myTurn;
+  endTurnButton.disabled = !myTurn || gameOver;
 }
 
 // Duży baner "Tura gracza X - kliknij, aby zacząć"
@@ -673,8 +674,9 @@ gameScreen.addEventListener("click", function (event) {
 
   switch (data.act) {
     case "menu":
-      if (online) getSurrenderButton().onClick();   // online.js: "PODDAJ SIĘ" -> "NA PEWNO?"
-      else goToScreen("title");
+      if (!online) goToScreen("title");
+      else if (!online.ended) getSurrenderButton().onClick();   // online.js: "PODDAJ SIĘ" -> "NA PEWNO?"
+      // online.ended: gra już skończona, za chwilę ekran końca - poddawać się nie ma czego
       break;
     case "mute": {
       const chatButton = getChatButtons()[0];   // chat.js

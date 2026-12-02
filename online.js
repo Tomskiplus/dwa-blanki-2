@@ -375,6 +375,13 @@ function receiveRoom(room, force) {
   if (room.turn_started_at) online.turnStartedAt = Date.parse(room.turn_started_at);
 
   if (room.status === "finished") {
+    // Przeciwnik wygrał ciosem? Baza ma już planszę po tym ciosie - najpierw ją pokazujemy
+    // (applyRemoteState zrobi animację ciosu), a ekran końca dopiero po animacji (showOnlineEnd)
+    const rivalWonByHit = room.end_reason === "win" && room.winner_slot !== online.mySlot;
+    if (rivalWonByHit && room.state && room.version > online.version) {
+      online.version = room.version;
+      applyRemoteState(room.state);
+    }
     showOnlineEnd(room);
     return;
   }
@@ -589,7 +596,7 @@ window.addEventListener("load", resumeOnlineGameIfAny);
 // =====================================================
 
 // Baza mówi: gra skończona. Pokazujemy wynik i nowy ranking.
-async function showOnlineEnd(room) {
+function showOnlineEnd(room) {
   if (!online || online.ended) return;
   online.ended = true;
 
@@ -602,6 +609,19 @@ async function showOnlineEnd(room) {
     ratingBefore: online.myRatingBefore,
     ratingAfter: null,                       // dopiszemy, gdy baza odpowie
   };
+  // Od teraz nic nie wysyłamy i nic nie odbieramy (zegar tury, nasłuch zmian) -
+  // ale obiekt "online" zostaje do zmiany ekranu, żeby pasek i panel dalej wyglądały jak w grze online
+  stopOnlineTick();
+  unwatchRoom();
+
+  // Na ekranie gry czekamy, aż skończy się animacja ostatniego ciosu (animations.js).
+  // Gdzie indziej (np. powrót do skończonej gry po odświeżeniu strony) - od razu.
+  if (currentScreen === "game") showEndAfterFight(finishOnlineEnd);
+  else finishOnlineEnd();
+}
+
+// Druga część końca gry: wychodzimy z gry online, pokazujemy wynik i pobieramy nowy ranking
+async function finishOnlineEnd() {
   leaveOnlineGame();
   goToScreen("onlineEnd");
 

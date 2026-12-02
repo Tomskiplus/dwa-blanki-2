@@ -1706,6 +1706,54 @@ function botStepWithInfo(game) {
   check("Ładowanie: muzyki NIE wczytujemy z góry (za duża)", !urls.some(url => url.includes("assets/music/")));
 }
 
+{
+  // Koniec gry po animacji ostatniego ciosu (animations.js).
+  // Zegar animacji "zamrażamy" i przesuwamy ręcznie - jak /time set w Minecrafcie.
+  const setClock = ms => vm.runInThisContext("frozenClock = " + ms);
+  clearAttackEffects();
+  const game = createGame(2, "mala");
+  const peasant = objectsOf(game, 0, "chlop")[0];
+  const townHall = objectsOf(game, 1, "ratusz")[0];
+  let shown = 0;
+  const show = () => { shown++; };
+
+  // Cios niszczący: miecz trafia po 220 ms, potem cel blednie 800 ms -> walka trwa do 1020 ms
+  setClock(1000);
+  startAttackEffect(peasant, townHall, true, 12);
+  showEndAfterFight(show);
+  setClock(1500);
+  updatePendingEnd();
+  check("Koniec gry: w trakcie animacji ekran końca czeka", shown === 0 && hasPendingEnd());
+  setClock(2100);
+  updatePendingEnd();   // walka właśnie ucichła - zaczyna się krótka pauza
+  setClock(2300);
+  updatePendingEnd();
+  check("Koniec gry: tuż po animacji jeszcze krótka pauza", shown === 0);
+  setClock(2550);
+  updatePendingEnd();
+  check("Koniec gry: po pauzie ekran końca pokazuje się raz", shown === 1 && !hasPendingEnd());
+  updatePendingEnd();
+  check("Koniec gry: drugi raz się nie pokazuje", shown === 1);
+
+  // Wyjście do MENU w trakcie czekania kasuje ekran końca
+  showEndAfterFight(show);
+  cancelPendingEnd();
+  setClock(9000);
+  updatePendingEnd();
+  check("Koniec gry: skasowany (MENU) już się nie pokazuje", shown === 1);
+
+  // Bezpiecznik: nawet gdy walka trwa bez końca, po 3 s ekran końca i tak się pokaże
+  setClock(10000);
+  showEndAfterFight(show);
+  startAttackEffect(peasant, townHall, true, 12);
+  setClock(12900);
+  startAttackEffect(peasant, townHall, true, 12);   // kolejna animacja - dalej "się bije"
+  setClock(13000);
+  updatePendingEnd();
+  check("Koniec gry: bezpiecznik pokazuje ekran końca po 3 s", shown === 2);
+  clearAttackEffects();   // odmrażamy zegar
+}
+
 // =====================================================
 //  WYNIK
 // =====================================================

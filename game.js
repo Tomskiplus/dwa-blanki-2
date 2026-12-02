@@ -142,6 +142,9 @@ const DRAG_MIN_PIXELS = 6;      // o ile trzeba przesunąć myszkę, żeby to by
 // Zmienia ekran i czyści stary komunikat
 function goToScreen(screenName) {
   currentScreen = screenName;
+  // Każda zmiana ekranu kasuje czekający ekran końca (animations.js) - np. MENU w trakcie
+  // pauzy po ostatnim ciosie nie może potem pokazać zwycięstwa nad menu
+  cancelPendingEnd();
   if (screenName === "victory") playSound("victory");   // fanfara zwycięstwa (sound.js)
   setMessage("");
   mouse.x = -1;   // na nowym ekranie myszka jeszcze "nigdzie nie jest"
@@ -516,10 +519,11 @@ function runBotStep() {
     if (attacker) startAttackEffect(attacker, target, result.destroyed, result.damage);
   }
 
-  // Bot wygrał? Od razu ekran końca. (Nie kończymy tury - po wygranej
-  // endTurn oddałby turę z powrotem botowi, bo nie ma już innego żywego gracza)
+  // Bot wygrał? Ekran końca - gdy skończy się animacja ostatniego ciosu (animations.js).
+  // (Nie kończymy tury - po wygranej endTurn oddałby turę z powrotem botowi,
+  // bo nie ma już innego żywego gracza. Bot sam przestaje grać: isBotTurnNow sprawdza winner.)
   if (game.winner !== null) {
-    goToScreen("victory");
+    showEndAfterFight(() => goToScreen("victory"));
     return;
   }
   // Tura bota się skończyła (koniec tury albo nowa era) - teraz twoja tura
@@ -711,8 +715,9 @@ function attackTarget(unit, target) {
 
   refreshReachable();  // zniszczony wróg mógł zwolnić drogę
   afterAction();
-  // Przez internet ekran końca pokaże online.js, gdy baza potwierdzi wygraną
-  if (game.winner !== null && !online) goToScreen("victory");
+  // Wygrana? Ekran zwycięstwa dopiero po animacji tego ciosu (animations.js).
+  // Przez internet ekran końca pokaże online.js, gdy baza potwierdzi wygraną (też po animacji).
+  if (game.winner !== null && !online) showEndAfterFight(() => goToScreen("victory"));
 }
 
 // Zaczyna stawianie budynku albo jednostki - za myszką pojawi się "duch" kształtu
@@ -726,6 +731,7 @@ function startPlacing(kind, key) {
 
 // Kończy turę i pokazuje baner następnego gracza
 function finishTurn() {
+  if (game.winner !== null) return;   // gra wygrana - czekamy na ekran końca (animations.js)
   endTurn(game);
   clearSelection();
   setMessage("");
@@ -740,6 +746,7 @@ function finishTurn() {
 
 // Przycisk NASTĘPNA ERA: przejście do kolejnej ery (to od razu kończy turę)
 function goToNextEra() {
+  if (game.winner !== null) return;   // gra wygrana - nic już nie robimy
   const player = game.players[game.current];  // zapamiętujemy, bo advanceEra zmieni gracza
   const result = advanceEra(game);
   if (!result.ok) {
@@ -804,6 +811,8 @@ function checkGhost(cells) {
 
 // Kliknięcie na planszy
 function clickBoard(pos) {
+  // Gra wygrana: plansza już nie reaguje - patrzymy na ostatni cios, zaraz ekran końca
+  if (game.winner !== null) return;
   const cell = mouseToCell(pos);
   if (!cell) return;
 
@@ -1557,6 +1566,9 @@ function currentMusicTheme() {
 function gameLoop() {
   time++;
   setMusicTheme(currentMusicTheme());   // jeśli to ten sam utwór - nic się nie dzieje (sound.js)
+  // Gra wygrana? Ekran końca, gdy skończy się animacja ostatniego ciosu (animations.js).
+  // Przed rysowaniem - jeśli ekran się zmieni, ta klatka narysuje już ekran końca.
+  updatePendingEnd();
 
   // Rysujemy ekran, na którym teraz jesteśmy.
   // Ekranów menu (tytuł, SINGLEPLAYER, EDYTOR, 1 VS BOT) nie rysujemy - to strona HTML (ui-menu.js).
