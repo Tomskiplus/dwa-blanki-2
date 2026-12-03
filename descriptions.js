@@ -130,6 +130,9 @@ const UNIT_DESCRIPTIONS = {
     "Trafia z każdej odległości, ale budynki go nie interesują – poluje tylko na jednostki.",
   zaba: "Ta żaba skacze tak daleko, jak tylko zechce, i nie męczy się nigdy. " +
     "Wroga atakuje długim, lepkim językiem – lepiej nie stać jej na drodze.",
+  chickenJockey: "Według legend istniał kiedyś na świecie wirus zombie, który opanował kurczaka. " +
+    "Wirus ten opanował też ludzkie dziecko, które znalazło owego kurczaka i zaczęło na nim jeździć. " +
+    "Teraz stanowią nierozłączną parę, której boi się cały świat.",
 };
 
 const BUILDING_DESCRIPTIONS = {

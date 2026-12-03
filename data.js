@@ -266,6 +266,8 @@ const UNIT_TYPES = {
   // unlimitedMove = "nieskończony" ruch (999 darmowych kroków na turę)
   // tongueAttack = przy ataku wyciąga język (animacja w game.js)
   zaba:              { name: "Żaba",                  shape: SHAPE_SQUARE4, hp: 21, attack: 5,  range: 4,   era: 1, cheatOnly: true, unlimitedMove: true, tongueAttack: true },
+  // Zombiak na kurczaku: mnóstwo życia, ale bije słabo i tylko z bliska
+  chickenJockey:     { name: "Chicken Jockey",        shape: SHAPE_SQUARE4, hp: 100, attack: 1, range: 1,   era: 1, cheatOnly: true },
 };
 
 // --- Tajne kody (tylko w EDYTORZE, wpisywane w okienko czatu) ---
@@ -279,6 +281,7 @@ const CHEAT_CODES = {
   "IAmNotTusk": "jez",
   "AK-47_cat": "kotAk",
   "ILLfroggy": "zaba",
+  "Chickenini.Jockeyini": "chickenJockey",
 };
 
 // --- Ulepszenia jednostek ---

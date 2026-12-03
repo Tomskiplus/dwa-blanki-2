@@ -513,7 +513,8 @@ for (const group of Object.keys(VOICE_CLIPS)) {
 
 // Kto jakim "głosem" mówi przy zaznaczeniu (każda jednostka i budynek MUSI tu być - pilnuje test)
 const SELECT_SOUND_GROUPS = {
-  peasant: ["chlop", "chlopUlepszony"],
+  // chickenJockey też: zombiakowe "hmm?" i "ugh" pasują jak ulał
+  peasant: ["chlop", "chlopUlepszony", "chickenJockey"],
   foot: ["piechur", "piechurUlepszony"],
   spear: ["wlocznik", "pikinier", "halabardnik", "podwojnyHalabardnik", "ulepszonyPodwHalabardnik"],
   eagle: ["wojownikOrlow", "eWojownikOrlow", "eWojownikOrlowUl"],

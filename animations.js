@@ -16,7 +16,7 @@
 const ATTACK_STYLE_GROUPS = {
   // Machnięcie mieczem (albo pałką) nad atakującym, w stronę celu
   sword: ["piechur", "piechurUlepszony", "chlopUlepszony", "kawaleria1", "kawaleria2", "ciezkaKawaleria",
-          "paladyn", "ulepszonyPaladyn", "opancerzonyPaladyn"],
+          "paladyn", "ulepszonyPaladyn", "opancerzonyPaladyn", "chickenJockey"],
   // Pchnięcie: grot wysuwa się do celu i wraca (działa też na dalszy zasięg - długa broń)
   thrust: ["wlocznik", "pikinier", "halabardnik", "podwojnyHalabardnik", "ulepszonyPodwHalabardnik",
            "ulan", "ulanZPancerzem", "wojownikOrlow", "eWojownikOrlow", "eWojownikOrlowUl"],

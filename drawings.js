@@ -594,6 +594,53 @@ const UNIT_DRAWINGS = {
     inkDot(ctx, s, 1.2, 0.48, 0.06);
     ctx.fillStyle = playerColor;
   },
+
+  // Chicken Jockey 2×2 z boku: biały kurczak (dziobem w prawo),
+  // a na nim mały zielony zombiak w koszulce w kolorze gracza
+  chickenJockey: (ctx, s) => {
+    const playerColor = ctx.fillStyle;
+    // --- KURCZAK ---
+    // Żółte nóżki i stopy (rysujemy najpierw, żeby brzuch je przykrył od góry)
+    ctx.fillStyle = "#f2d16b";
+    colorRect(ctx, s, 0.72, 1.65, 0.08, 0.27);
+    colorRect(ctx, s, 1.02, 1.65, 0.08, 0.27);
+    colorRect(ctx, s, 0.62, 1.88, 0.28, 0.07);
+    colorRect(ctx, s, 0.92, 1.88, 0.28, 0.07);
+    // Białe ciało z ogonkiem z tyłu (po lewej)
+    ctx.fillStyle = "#f5f5f5";
+    colorPolygon(ctx, s, [[0.1, 0.8], [0.4, 1.0], [1.45, 1.0], [1.45, 1.6], [1.25, 1.72], [0.45, 1.72], [0.2, 1.45]]);
+    // Skrzydło (jaśniejsza szarość na boku)
+    ctx.fillStyle = "#d9d9d9";
+    colorPolygon(ctx, s, [[0.55, 1.2], [1.1, 1.2], [1.0, 1.5], [0.65, 1.5]]);
+    // Głowa (biały klocek z przodu)
+    ctx.fillStyle = "#f5f5f5";
+    colorRect(ctx, s, 1.3, 0.55, 0.45, 0.6);
+    // Dziób (pomarańczowy) i czerwony "korale" pod dziobem
+    ctx.fillStyle = "#e0a040";
+    colorRect(ctx, s, 1.75, 0.72, 0.2, 0.17);
+    ctx.fillStyle = "#d32f2f";
+    colorRect(ctx, s, 1.72, 0.89, 0.12, 0.16);
+    // Oko kurczaka
+    inkDot(ctx, s, 1.6, 0.7, 0.05);
+
+    // --- ZOMBIAK ---
+    // Ciemnoniebieskie spodnie: siedzi na grzbiecie, noga zwisa na boku
+    ctx.fillStyle = "#3949ab";
+    colorRect(ctx, s, 0.55, 0.78, 0.42, 0.27);
+    colorRect(ctx, s, 0.8, 1.0, 0.17, 0.32);
+    // Koszulka w KOLORZE GRACZA - po niej widać, czyja to jednostka
+    ctx.fillStyle = playerColor;
+    colorRect(ctx, s, 0.55, 0.38, 0.38, 0.42);
+    // Zielone ręce wyciągnięte do przodu (jak każdy porządny zombiak)
+    ctx.fillStyle = "#6aa84f";
+    colorRect(ctx, s, 0.85, 0.42, 0.55, 0.13);
+    // Zielona kwadratowa głowa
+    colorRect(ctx, s, 0.48, 0.03, 0.5, 0.4);
+    // Czarne, zaspane oczy - krótkie poziome kreski
+    inkPolygon(ctx, s, [[0.6, 0.18], [0.7, 0.18], [0.7, 0.23], [0.6, 0.23]]);
+    inkPolygon(ctx, s, [[0.79, 0.18], [0.89, 0.18], [0.89, 0.23], [0.79, 0.23]]);
+    ctx.fillStyle = playerColor;
+  },
 };
 
 // =====================================================
