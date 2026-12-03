@@ -2,7 +2,7 @@
 
 Wszystkie nagrania pochodzą z [Freesound.org](https://freesound.org) i mają licencję **CC0 1.0**
 (autor zrzekł się praw – wolno ich używać do wszystkiego, także w publicznym repozytorium, bez podpisu).
-Licencję każdego nagrania sprawdziliśmy na jego stronie 2026-12-02. Pliki to podglądy mp3 z Freesound (bez zmian).
+Licencję każdego nagrania sprawdziliśmy na jego stronie 2026-12-02 (`zombie-*`: 2026-12-03). Pliki to podglądy mp3 z Freesound (bez zmian).
 Przycięcie i głośność ustawia `sound.js` (tabela `VOICE_CLIPS`).
 
 | Plik | Nagranie | Autor | Strona | Licencja |
@@ -28,6 +28,8 @@ Przycięcie i głośność ustawia `sound.js` (tabela `VOICE_CLIPS`).
 | `cat-1.mp3` | cat meow | tuberatanka | [freesound.org/s/110011](https://freesound.org/s/110011/) | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/) |
 | `frog-1.mp3` | Frog croaking sound effect | betterchinese | [freesound.org/s/354132](https://freesound.org/s/354132/) | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/) |
 | `hedgehog-1.mp3` | Angry hedgehog sniffing 1 | fthgurdy | [freesound.org/s/528183](https://freesound.org/s/528183/) | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/) |
+| `zombie-1.mp3` | Zombie Groan 0 | OwNathan | [freesound.org/s/754438](https://freesound.org/s/754438/) | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/) |
+| `zombie-2.mp3` | zombie moaning | N_dot_br33zy_xx | [freesound.org/s/797708](https://freesound.org/s/797708/) | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/) |
 | `townhall-1.mp3` | Hand Bell.wav | WebbFilmsUK | [freesound.org/s/200318](https://freesound.org/s/200318/) | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/) |
 | `barracks-1.mp3` | marching-concrete-loop.aif | stib | [freesound.org/s/240732](https://freesound.org/s/240732/) | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/) |
 | `barracks-2.mp3` | marching footsteps.wav | cognito%20perceptu | [freesound.org/s/36098](https://freesound.org/s/36098/) | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/) |

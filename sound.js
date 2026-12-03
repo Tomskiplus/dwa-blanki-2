@@ -376,6 +376,11 @@ const VOICE_CLIPS = {
   hedgehog: [
     { file: "hedgehog-1", start: 1.3, dur: 2.2, gain: 22.19 },
   ],
+  // zombiak (Chicken Jockey): jęk "uuurgh"
+  zombie: [
+    { file: "zombie-1", start: 0.14, dur: 0.72, gain: 3.06 },
+    { file: "zombie-2", start: 0.32, dur: 1.32, gain: 5.23 },
+  ],
   // ratusz: dzwonek
   townhall: [
     { file: "townhall-1", start: 0.14, dur: 2.5, gain: 1.27 },
@@ -513,8 +518,7 @@ for (const group of Object.keys(VOICE_CLIPS)) {
 
 // Kto jakim "głosem" mówi przy zaznaczeniu (każda jednostka i budynek MUSI tu być - pilnuje test)
 const SELECT_SOUND_GROUPS = {
-  // chickenJockey też: zombiakowe "hmm?" i "ugh" pasują jak ulał
-  peasant: ["chlop", "chlopUlepszony", "chickenJockey"],
+  peasant: ["chlop", "chlopUlepszony"],
   foot: ["piechur", "piechurUlepszony"],
   spear: ["wlocznik", "pikinier", "halabardnik", "podwojnyHalabardnik", "ulepszonyPodwHalabardnik"],
   eagle: ["wojownikOrlow", "eWojownikOrlow", "eWojownikOrlowUl"],
@@ -531,6 +535,7 @@ const SELECT_SOUND_GROUPS = {
   cat: ["kotAk"],
   frog: ["zaba"],
   hedgehog: ["jez"],
+  zombie: ["chickenJockey"],
   townhall: ["ratusz"],
   barracks: ["koszary"],
   range: ["strzelnica"],
