@@ -121,7 +121,7 @@ function submitChat() {
 
   // Tajne kody sprawdzamy PRZED strażnikiem - "AK-47_cat" ma cyfry,
   // więc strażnik by go zablokował. Kod nigdy nie trafia do czatu.
-  if (cheatCodeUnit(typed) || isDesignCode(typed) || isEraCode(typed)) {
+  if (cheatCodeUnit(typed) || isDesignCode(typed) || isEraCode(typed) || isTowerCode(typed)) {
     handleCheatCode(typed);
     return;
   }
@@ -191,6 +191,19 @@ function handleCheatCode(typed) {
       return;
     }
     addChatMessage("", "#1e8449", "🎄 " + player.colorName + " wchodzi do " + ERA_GENITIVE[eraResult.era] + "!", false);
+    closeChat();
+    return;
+  }
+
+  // Kod wieży: Chicken Jockeye dostają kolejnych jeźdźców (więcej ataków w turze)
+  if (isTowerCode(typed)) {
+    const towerResult = useTowerCode(game);
+    if (!towerResult.ok) {
+      showChatNotice(towerResult.reason);   // np. "Kod już użyty w tej turze."
+      return;
+    }
+    addChatMessage("", "#1e8449", "🗼 Wieża rośnie! " + UNIT_TYPES[TOWER_UNIT].name +
+      " dostaje +" + TOWER_RIDERS_ADD + " jeźdźców.", false);
     closeChat();
     return;
   }

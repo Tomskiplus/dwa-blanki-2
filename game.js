@@ -974,7 +974,7 @@ function drawUnit(unit, lighten) {
   const keep = lighten ? UNIT_HOVER_COLOR_KEEP : UNIT_COLOR_KEEP;
   const color = lightColor(game.players[unit.owner].color, keep);
   // shapeType = ulepszona jednostka, która jeszcze nie urosła - rysujemy ją po staremu
-  drawUnitPicture(unit.shapeType || unit.type, unit.cells, unit.rotation || 0, color);
+  drawUnitPicture(unit.shapeType || unit.type, unit.cells, unit.rotation || 0, color, unit);
 }
 
 // Mała cyfra z numerem gracza w lewym górnym rogu obiektu (białe kółko z czarną cyfrą)
@@ -1009,25 +1009,28 @@ function lightColor(hex, amount) {
 // Rysuje obrazek jednostki z drawings.js, obrócony tak jak jednostka.
 // Obrazki są narysowane dla kształtu PRZED obrotem, więc obracamy cały canvas:
 // najpierw przesuwamy "pędzel" w odpowiedni róg, potem obracamy o 90° tyle razy, ile trzeba.
-function drawUnitPicture(unitKey, cells, rotation, fillColor) {
+// obj = sama jednostka (niektóre rysunki zależą od niej, np. ilu jeźdźców ma Chicken Jockey);
+// gdy jej nie ma (np. podgląd przed postawieniem) - rysunek wygląda zwyczajnie
+function drawUnitPicture(unitKey, cells, rotation, fillColor, obj) {
   const draw = UNIT_DRAWINGS[unitKey];
   if (!draw) return; // brak rysunku - nic nie rysujemy
-  drawPicture(UNIT_TYPES[unitKey].shape, draw, cells, rotation, fillColor);
+  drawPicture(UNIT_TYPES[unitKey].shape, draw, cells, rotation, fillColor, obj);
 }
 
 // Wspólny "obracacz" rysunków - dla jednostek i budowli.
 // shape = kształt przed obrotem, draw = funkcja rysująca z drawings.js
-function drawPicture(shape, draw, cells, rotation, fillColor) {
+function drawPicture(shape, draw, cells, rotation, fillColor, obj) {
   // Lewy górny róg jednostki na planszy
   const minX = Math.min(...cells.map(c => c.x));
   const minY = Math.min(...cells.map(c => c.y));
   const corner = cellToPixel(minX, minY);
-  drawPictureAt(ctx, shape, draw, corner.x, corner.y, board.cell, rotation, fillColor);
+  drawPictureAt(ctx, shape, draw, corner.x, corner.y, board.cell, rotation, fillColor, obj);
 }
 
 // To samo, ale dowolnym pędzlem i w dowolnym miejscu (x, y = lewy górny róg, s = rozmiar kratki).
 // pen = pędzel (ctx) canvasu, na którym rysujemy - planszy albo np. małej ozdoby w menu (ui-menu.js).
-function drawPictureAt(pen, shape, draw, x, y, s, rotation, fillColor) {
+// obj = obiekt z planszy (może go nie być) - dostaje go funkcja rysująca jako trzeci argument
+function drawPictureAt(pen, shape, draw, x, y, s, rotation, fillColor, obj) {
   // Wymiary kształtu przed obrotem (w kratkach)
   const width = Math.max(...shape.map(([cx]) => cx)) + 1;
   const height = Math.max(...shape.map(([, cy]) => cy)) + 1;
@@ -1045,7 +1048,7 @@ function drawPictureAt(pen, shape, draw, x, y, s, rotation, fillColor) {
   pen.lineWidth = Math.max(1.5, s * 0.08);
   pen.lineCap = "round";
   pen.lineJoin = "round";
-  draw(pen, s);
+  draw(pen, s, obj);
   pen.restore(); // przywracamy pędzel (bez przesunięcia i obrotu)
 }
 

@@ -596,9 +596,11 @@ const UNIT_DRAWINGS = {
   },
 
   // Chicken Jockey 2×2 z boku: biały kurczak (dziobem w prawo),
-  // a na nim mały zielony zombiak w koszulce w kolorze gracza
-  chickenJockey: (ctx, s) => {
+  // a na nim mały zielony zombiak w koszulce w kolorze gracza.
+  // Po kodzie wieży (unit.riders > 1) zombiaki stoją jeden na drugim - jak wieża z klocków.
+  chickenJockey: (ctx, s, unit) => {
     const playerColor = ctx.fillStyle;
+    const riders = (unit && unit.riders) || 1;
     // --- KURCZAK ---
     // Żółte nóżki i stopy (rysujemy najpierw, żeby brzuch je przykrył od góry)
     ctx.fillStyle = "#f2d16b";
@@ -623,25 +625,75 @@ const UNIT_DRAWINGS = {
     // Oko kurczaka
     inkDot(ctx, s, 1.6, 0.7, 0.05);
 
-    // --- ZOMBIAK ---
-    // Ciemnoniebieskie spodnie: siedzi na grzbiecie, noga zwisa na boku
-    ctx.fillStyle = "#3949ab";
-    colorRect(ctx, s, 0.55, 0.78, 0.42, 0.27);
-    colorRect(ctx, s, 0.8, 1.0, 0.17, 0.32);
-    // Koszulka w KOLORZE GRACZA - po niej widać, czyja to jednostka
-    ctx.fillStyle = playerColor;
-    colorRect(ctx, s, 0.55, 0.38, 0.38, 0.42);
-    // Zielone ręce wyciągnięte do przodu (jak każdy porządny zombiak)
-    ctx.fillStyle = "#6aa84f";
-    colorRect(ctx, s, 0.85, 0.42, 0.55, 0.13);
-    // Zielona kwadratowa głowa
-    colorRect(ctx, s, 0.48, 0.03, 0.5, 0.4);
-    // Czarne, zaspane oczy - krótkie poziome kreski
-    inkPolygon(ctx, s, [[0.6, 0.18], [0.7, 0.18], [0.7, 0.23], [0.6, 0.23]]);
-    inkPolygon(ctx, s, [[0.79, 0.18], [0.89, 0.18], [0.89, 0.23], [0.79, 0.23]]);
+    // --- ZOMBIAKI (wieża) ---
+    // Rysujemy najwyżej 3 - więcej by się nie zmieściło w 2 kratkach wysokości.
+    // Im więcej zombiaków, tym są mniejsze (scale), żeby cała wieża weszła nad kurczaka.
+    // W bok pomniejszamy słabiej niż w górę - zombiaki są wtedy krępe jak klocki, a nie chude jak patyki.
+    const shown = Math.min(riders, 3);
+    const scaleY = 1 / shown;
+    const scaleX = (1 + scaleY) / 2;
+    const riderHeight = 1.02 * scaleY;  // wysokość jednego zombiaka (od głowy do siedzenia)
+    const backY = 1.05;                 // grzbiet kurczaka - tu siedzi najniższy zombiak
+    // Od dołu do góry: każdy następny stoi na głowie poprzedniego
+    for (let i = 0; i < shown; i++) {
+      const x = 0.73 - 0.25 * scaleX;             // środek głowy zawsze w tym samym miejscu
+      const y = backY - (i + 1) * riderHeight;     // lewy górny róg głowy
+      drawZombieRider(ctx, s, x, y, scaleX, scaleY, playerColor, i === 0);
+    }
+    // Wieża wyższa niż 3: liczba jeźdźców na lewo od wieży, np. "×7"
+    if (riders > 3) {
+      ctx.font = "bold " + Math.round(0.4 * s) + "px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = Math.max(2, s * 0.08);
+      ctx.strokeStyle = "#ffffff";   // biała obwódka, żeby liczbę było widać na każdym tle
+      ctx.strokeText("×" + riders, 0.24 * s, 0.68 * s);
+      ctx.fillStyle = "#1a1a1a";
+      ctx.fillText("×" + riders, 0.24 * s, 0.68 * s);
+      ctx.strokeStyle = "#1a1a1a";
+    }
     ctx.fillStyle = playerColor;
   },
 };
+
+// Jeden zombiak-jeździec Chicken Jockeya.
+// (x, y) = lewy górny róg głowy (w kratkach),
+// scaleX, scaleY = wielkość w bok i w górę (1 = pełny rozmiar),
+// legDown = true: noga zwisa na boku kurczaka (tylko najniższy zombiak, reszta stoi na głowach)
+function drawZombieRider(ctx, s, x, y, scaleX, scaleY, playerColor, legDown) {
+  // Prostokąt w "zombiakowych" współrzędnych: przesunięty do (x, y) i pomniejszony
+  function part(px, py, w, h) {
+    colorRect(ctx, s, x + px * scaleX, y + py * scaleY, w * scaleX, h * scaleY);
+  }
+  // Mała czarna kreska-oko (też przesunięta i pomniejszona)
+  function eye(px) {
+    inkPolygon(ctx, s, [
+      [x + px * scaleX, y + 0.15 * scaleY], [x + (px + 0.1) * scaleX, y + 0.15 * scaleY],
+      [x + (px + 0.1) * scaleX, y + 0.2 * scaleY], [x + px * scaleX, y + 0.2 * scaleY],
+    ]);
+  }
+  // Małe zombiaki rysujemy cieńszym długopisem - inaczej byłyby same kreski
+  const normalLine = ctx.lineWidth;
+  ctx.lineWidth = Math.max(1, normalLine * Math.max(scaleY, 0.5));
+
+  // Ciemnoniebieskie spodnie (siedzi okrakiem)
+  ctx.fillStyle = "#3949ab";
+  part(0.07, 0.75, 0.42, 0.27);
+  if (legDown) part(0.32, 0.97, 0.17, 0.32);
+  // Koszulka w KOLORZE GRACZA - po niej widać, czyja to jednostka
+  ctx.fillStyle = playerColor;
+  part(0.07, 0.35, 0.38, 0.42);
+  // Zielone ręce wyciągnięte do przodu (jak każdy porządny zombiak)
+  ctx.fillStyle = "#6aa84f";
+  part(0.37, 0.39, 0.55, 0.13);
+  // Zielona kwadratowa głowa
+  part(0, 0, 0.5, 0.4);
+  // Czarne, zaspane oczy - krótkie poziome kreski
+  eye(0.12);
+  eye(0.31);
+
+  ctx.lineWidth = normalLine;
+}
 
 // =====================================================
 //  RYSUNKI BUDOWLI (mury, bramy, wieże, zamek, dom)

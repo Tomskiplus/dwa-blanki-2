@@ -1439,6 +1439,49 @@ function botStepWithInfo(game) {
 }
 
 // =====================================================
+//  KOD WIEŻY: TowerHigher
+//  Każdy obecny Chicken Jockey gracza dostaje +2 jeźdźców, ilu jeźdźców - tyle ataków
+// =====================================================
+
+{
+  const game = createGame(2, "mala");
+  check("Kod wieży: wielkość liter ma znaczenie, spacje na brzegach nie",
+    !isTowerCode("towerhigher") && isTowerCode("  TowerHigher "));
+  const none = useTowerCode(game);
+  check("Kod wieży: bez Chicken Jockeya nie działa i nie zużywa kodu tury",
+    !none.ok && none.reason !== "" && !game.codeUsedThisTurn);
+
+  const mine = unitAt(game, "chickenJockey", 6, 10);
+  const mine2 = unitAt(game, "chickenJockey", 2, 12);
+  const theirs = unitAt(game, "chickenJockey", 8, 2, 0, 1);
+  const enemy = unitAt(game, "piechur", 8, 10, 0, 1);
+  check("Kod wieży: zwykły Chicken Jockey atakuje raz na turę", maxAttacks(game, mine) === 1);
+
+  const result = useTowerCode(game);
+  check("Kod wieży: oba moje jockeye mają 3 jeźdźców, jockey wroga bez zmian",
+    result.ok && result.count === 2 && mine.riders === 3 && mine2.riders === 3 && !theirs.riders);
+  check("Kod wieży: 3 jeźdźców = 3 ataki w turze", maxAttacks(game, mine) === 3);
+  check("Kod wieży: drugi kod w tej turze odrzucony (wspólny limit)",
+    !useTowerCode(game).ok && !useEraCode(game).ok && mine.riders === 3);
+
+  const hits = [attack(game, mine, enemy), attack(game, mine, enemy), attack(game, mine, enemy)];
+  check("Kod wieży: 3 ataki się udają, czwarty już nie",
+    hits.every(hit => hit.ok) && mine.hasAttacked && !attack(game, mine, enemy).ok);
+
+  endTurn(game);
+  endTurn(game);   // znowu tura gracza 0
+  enemy.hp = 50;   // żeby piechur przeżył kolejne ataki
+  attack(game, mine, enemy); attack(game, mine, enemy); attack(game, mine, enemy);
+  const again = useTowerCode(game);
+  check("Kod wieży: wieża rośnie (3 -> 5), a nowi jeźdźcy od razu mogą atakować",
+    again.ok && mine.riders === 5 && maxAttacks(game, mine) === 5 && !mine.hasAttacked &&
+    attack(game, mine, enemy).ok);
+
+  const fresh = unitAt(game, "chickenJockey", 12, 12);
+  check("Kod wieży: nowy jockey zaczyna od 1 jeźdźca", !fresh.riders && maxAttacks(game, fresh) === 1);
+}
+
+// =====================================================
 //  POPRAWKA: dług przy jednostkach z zamku (2026-11-22)
 //  Jak przy zamku: choć 1 punkt i tylko JEDNA rzecz na dług naraz
 // =====================================================
@@ -1687,7 +1730,7 @@ function botStepWithInfo(game) {
   check("Opisy: najwyżej 330 znaków" + (tooLong.length ? " (" + tooLong.join(", ") + ")" : ""), tooLong.length === 0);
 
   // Opis nie zdradza tajnych kodów
-  const leaks = all.filter(([, text]) => Object.keys(CHEAT_CODES).concat(ERA_CODE).some(code => text.includes(code))).map(([key]) => key);
+  const leaks = all.filter(([, text]) => Object.keys(CHEAT_CODES).concat(ERA_CODE, TOWER_CODE).some(code => text.includes(code))).map(([key]) => key);
   check("Opisy: nie zdradzają tajnych kodów" + (leaks.length ? " (" + leaks.join(", ") + ")" : ""), leaks.length === 0);
 }
 

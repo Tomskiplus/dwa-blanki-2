@@ -277,6 +277,13 @@ const UNIT_TYPES = {
 // (zasady autora gry: wspólny limit "jeden kod na turę" z jednostkami z kodów)
 const ERA_CODE = "all-i-want-for-christmas-is-next-age";
 
+// Tajny kod wieży: KAŻDY twój Chicken Jockey, który jest teraz na planszy, dostaje
+// dodatkowych jeźdźców (1 -> 3 -> 5...). Ilu jeźdźców, tyle ataków w turze.
+// Nowe jockeye zaczynają znowu od 1 jeźdźca. Wspólny limit "jeden kod na turę".
+const TOWER_CODE = "TowerHigher";
+const TOWER_UNIT = "chickenJockey";   // która jednostka dostaje jeźdźców
+const TOWER_RIDERS_ADD = 2;           // ilu jeźdźców przybywa za jednym razem
+
 const CHEAT_CODES = {
   "IAmNotTusk": "jez",
   "AK-47_cat": "kotAk",

@@ -443,6 +443,32 @@ function useEraCode(game) {
   return { ok: true, reason: "", era: player.era };
 }
 
+// Czy ten tekst to kod wieży? (wielkość liter ma znaczenie, spacje na brzegach - nie)
+function isTowerCode(text) {
+  return String(text).trim() === TOWER_CODE;
+}
+
+// Kod wieży: każdy Chicken Jockey gracza, który ma turę, dostaje TOWER_RIDERS_ADD jeźdźców więcej.
+// unit.riders = ilu jeźdźców siedzi na kurczaku (gdy go nie ma: 1).
+// Zwraca { ok, reason, count } - count = ilu jockeyów urosło
+function useTowerCode(game) {
+  if (game.codeUsedThisTurn) return { ok: false, reason: "Kod już użyty w tej turze.", count: 0 };
+  const jockeys = game.objects.filter(obj =>
+    obj.kind === "unit" && obj.type === TOWER_UNIT && obj.owner === game.current
+  );
+  if (jockeys.length === 0) {
+    return { ok: false, reason: "Nie masz na planszy jednostki " + UNIT_TYPES[TOWER_UNIT].name + ".", count: 0 };
+  }
+
+  for (const unit of jockeys) {
+    unit.riders = (unit.riders || 1) + TOWER_RIDERS_ADD;
+    // Nowi jeźdźcy od razu mogą atakować - nawet jeśli jockey już dziś atakował
+    unit.hasAttacked = (unit.attacksUsed || 0) >= maxAttacks(game, unit);
+  }
+  game.codeUsedThisTurn = true;   // wspólny limit z innymi kodami
+  return { ok: true, reason: "", count: jockeys.length };
+}
+
 // Szuka wolnego miejsca na kształt jak najbliżej podanych kratek (np. ratusza).
 // Sprawdza całą planszę: najpierw bez obrotu, potem obrócony o 90°.
 // Przy remisie wygrywa miejsce, którego środek jest najbliżej środka celu
@@ -778,9 +804,11 @@ function tooCloseForBuilding(game, attacker, target) {
 }
 
 // Ile razy w turze może atakować ten obiekt: kawaleria z Szarżą - 2 razy,
-// jednostki z attacksPerTurn (np. jeż) - tyle, ile tam wpisano, reszta - raz
+// jednostki z attacksPerTurn (np. jeż) - tyle, ile tam wpisano,
+// Chicken Jockey z wieżą jeźdźców - tyle, ilu ma jeźdźców, reszta - raz
 function maxAttacks(game, obj) {
   if (obj.kind !== "unit") return 1;
+  if (obj.riders) return obj.riders;
   const type = UNIT_TYPES[obj.type];
   if (type.attacksPerTurn) return type.attacksPerTurn;
   if (type.cavalry && game.players[obj.owner].research.szarza) return 2;
