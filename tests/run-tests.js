@@ -1482,6 +1482,29 @@ function botStepWithInfo(game) {
 }
 
 // =====================================================
+//  KOD BEZ LIMITU: 123... There are no limits for me
+//  Gracz, który go wpisze, do końca gry używa kodów bez limitu (inni dalej mają limit)
+// =====================================================
+
+{
+  const game = createGame(2, "mala");
+  check("Kod bez limitu: wielkość liter ma znaczenie, spacje na brzegach nie",
+    !isNoLimitCode("123... there are no limits for me") && isNoLimitCode(" 123... There are no limits for me  "));
+  check("Kod bez limitu: zwykle po jednym kodzie drugi jest odrzucony",
+    useCheatCode(game, "IAmNotTusk").ok && !useEraCode(game).ok);
+  check("Kod bez limitu: działa, nawet gdy w tej turze był już kod", useNoLimitCode(game).ok);
+  check("Kod bez limitu: potem kilka kodów w jednej turze",
+    useEraCode(game).ok && useCheatCode(game, "ILLfroggy").ok && useEraCode(game).ok && game.players[0].era === 3);
+  const twice = useNoLimitCode(game);
+  check("Kod bez limitu: drugi raz mówi, że limitu już nie ma", !twice.ok && twice.reason === "Już nie masz limitu kodów.");
+
+  endTurn(game);   // tura gracza 1 - on dalej ma limit
+  check("Kod bez limitu: inny gracz dalej ma limit", useEraCode(game).ok && !useEraCode(game).ok);
+  endTurn(game);   // znowu gracz 0 - bez limitu do końca gry
+  check("Kod bez limitu: w następnej turze dalej bez limitu", useEraCode(game).ok && useCheatCode(game, "IAmNotTusk").ok);
+}
+
+// =====================================================
 //  POPRAWKA: dług przy jednostkach z zamku (2026-11-22)
 //  Jak przy zamku: choć 1 punkt i tylko JEDNA rzecz na dług naraz
 // =====================================================
@@ -1730,7 +1753,7 @@ function botStepWithInfo(game) {
   check("Opisy: najwyżej 330 znaków" + (tooLong.length ? " (" + tooLong.join(", ") + ")" : ""), tooLong.length === 0);
 
   // Opis nie zdradza tajnych kodów
-  const leaks = all.filter(([, text]) => Object.keys(CHEAT_CODES).concat(ERA_CODE, TOWER_CODE).some(code => text.includes(code))).map(([key]) => key);
+  const leaks = all.filter(([, text]) => Object.keys(CHEAT_CODES).concat(ERA_CODE, TOWER_CODE, NO_LIMIT_CODE).some(code => text.includes(code))).map(([key]) => key);
   check("Opisy: nie zdradzają tajnych kodów" + (leaks.length ? " (" + leaks.join(", ") + ")" : ""), leaks.length === 0);
 }
 

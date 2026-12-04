@@ -121,7 +121,8 @@ function submitChat() {
 
   // Tajne kody sprawdzamy PRZED strażnikiem - "AK-47_cat" ma cyfry,
   // więc strażnik by go zablokował. Kod nigdy nie trafia do czatu.
-  if (cheatCodeUnit(typed) || isDesignCode(typed) || isEraCode(typed) || isTowerCode(typed)) {
+  if (cheatCodeUnit(typed) || isDesignCode(typed) || isEraCode(typed) || isTowerCode(typed) ||
+      isNoLimitCode(typed)) {
     handleCheatCode(typed);
     return;
   }
@@ -204,6 +205,19 @@ function handleCheatCode(typed) {
     }
     addChatMessage("", "#1e8449", "🗼 Wieża rośnie! " + UNIT_TYPES[TOWER_UNIT].name +
       " dostaje +" + TOWER_RIDERS_ADD + " jeźdźców.", false);
+    closeChat();
+    return;
+  }
+
+  // Kod bez limitu: od teraz ten gracz może używać kodów ile chce
+  if (isNoLimitCode(typed)) {
+    const player = game.players[game.current];
+    const limitResult = useNoLimitCode(game);
+    if (!limitResult.ok) {
+      showChatNotice(limitResult.reason);   // "Już nie masz limitu kodów."
+      return;
+    }
+    addChatMessage("", "#1e8449", "🔓 " + player.colorName + " nie ma już limitu kodów!", false);
     closeChat();
     return;
   }

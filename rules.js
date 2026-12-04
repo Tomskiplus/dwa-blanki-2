@@ -401,6 +401,14 @@ function cheatCodeUnit(text) {
   return CHEAT_CODES[code];
 }
 
+// Czy gracz, który ma turę, wykorzystał już kod w tej turze?
+// Gracz z kodem bez limitu (player.noCodeLimit) - nigdy.
+// Pilnują tego WSZYSTKIE kody z limitem (jednostki, era, wieża).
+function codeLimitReached(game) {
+  if (game.players[game.current].noCodeLimit) return false;
+  return Boolean(game.codeUsedThisTurn);
+}
+
 // Gracz, który ma turę, wpisał kod. Zwraca { ok, reason, unit }:
 //  - to nie kod             -> ok: false, reason: ""  (to po prostu wiadomość czatu)
 //  - kod, ale nie wolno     -> ok: false, reason: dlaczego
@@ -408,7 +416,7 @@ function cheatCodeUnit(text) {
 function useCheatCode(game, text) {
   const unitKey = cheatCodeUnit(text);
   if (!unitKey) return { ok: false, reason: "", unit: null };
-  if (game.codeUsedThisTurn) return { ok: false, reason: "Kod już użyty w tej turze.", unit: null };
+  if (codeLimitReached(game)) return { ok: false, reason: "Kod już użyty w tej turze.", unit: null };
 
   const townHall = game.objects.find(obj =>
     obj.kind === "building" && obj.type === "ratusz" && obj.owner === game.current
@@ -434,7 +442,7 @@ function isEraCode(text) {
 // Inaczej niż przycisk NASTĘPNA ERA: nie trzeba budynków i tura się NIE kończy.
 // Zwraca { ok, reason, era } - era = nowa era gracza
 function useEraCode(game) {
-  if (game.codeUsedThisTurn) return { ok: false, reason: "Kod już użyty w tej turze.", era: null };
+  if (codeLimitReached(game)) return { ok: false, reason: "Kod już użyty w tej turze.", era: null };
   const player = game.players[game.current];
   if (player.era >= MAX_ERA) return { ok: false, reason: "To już ostatnia era.", era: null };
 
@@ -452,7 +460,7 @@ function isTowerCode(text) {
 // unit.riders = ilu jeźdźców siedzi na kurczaku (gdy go nie ma: 1).
 // Zwraca { ok, reason, count } - count = ilu jockeyów urosło
 function useTowerCode(game) {
-  if (game.codeUsedThisTurn) return { ok: false, reason: "Kod już użyty w tej turze.", count: 0 };
+  if (codeLimitReached(game)) return { ok: false, reason: "Kod już użyty w tej turze.", count: 0 };
   const jockeys = game.objects.filter(obj =>
     obj.kind === "unit" && obj.type === TOWER_UNIT && obj.owner === game.current
   );
@@ -467,6 +475,21 @@ function useTowerCode(game) {
   }
   game.codeUsedThisTurn = true;   // wspólny limit z innymi kodami
   return { ok: true, reason: "", count: jockeys.length };
+}
+
+// Czy ten tekst to kod bez limitu? (wielkość liter ma znaczenie, spacje na brzegach - nie)
+function isNoLimitCode(text) {
+  return String(text).trim() === NO_LIMIT_CODE;
+}
+
+// Kod bez limitu: gracz, który ma turę, do końca gry może używać kodów bez limitu.
+// Sam ten kod limitu nie sprawdza (działa nawet po innym kodzie w tej turze).
+// Zwraca { ok, reason }
+function useNoLimitCode(game) {
+  const player = game.players[game.current];
+  if (player.noCodeLimit) return { ok: false, reason: "Już nie masz limitu kodów." };
+  player.noCodeLimit = true;
+  return { ok: true, reason: "" };
 }
 
 // Szuka wolnego miejsca na kształt jak najbliżej podanych kratek (np. ratusza).

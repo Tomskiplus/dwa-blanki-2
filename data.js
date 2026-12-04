@@ -284,6 +284,11 @@ const TOWER_CODE = "TowerHigher";
 const TOWER_UNIT = "chickenJockey";   // która jednostka dostaje jeźdźców
 const TOWER_RIDERS_ADD = 2;           // ilu jeźdźców przybywa za jednym razem
 
+// Tajny kod bez limitu: gracz, który go wpisze, może do KOŃCA GRY używać
+// dowolnie wielu kodów w każdej turze. Inni gracze dalej mają "jeden kod na turę".
+// Ten kod działa zawsze - nawet gdy w tej turze był już inny kod.
+const NO_LIMIT_CODE = "123... There are no limits for me";
+
 const CHEAT_CODES = {
   "IAmNotTusk": "jez",
   "AK-47_cat": "kotAk",
